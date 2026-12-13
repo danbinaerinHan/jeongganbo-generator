@@ -90,7 +90,7 @@
   // 게시판도 제 스위치(JGB_CLOUD.board)가 있어 아래 이른 반환보다 **앞에서** 여닫는다.
   // 마크업이 display:none으로 태어나므로 스위치를 안 켠 채 배포해도 빈 문이 안 보인다.
   (function () {
-    if (!ON || CFG.board === false) return;     // board.js의 ON과 같은 판정
+    if (!(CFG.url && KEY) || CFG.board === false) return;     // board.js의 ON과 같은 판정(file://도 연다 — home.js와 같이)
     ["btnBoard", "helpBoardLink"].forEach(function (id) { const e = $(id); if (e) e.style.display = ""; });
   })();
 
