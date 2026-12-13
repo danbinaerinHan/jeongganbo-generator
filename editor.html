@@ -1098,6 +1098,13 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
         </span>
       </div>
       <div id="staffBody"></div>
+      <div id="staffEntry" hidden>
+        <div class="entry-head">
+          <b>오선보 입력</b>
+          <span id="entryFrameInfo"></span>
+          <button id="entryDone" type="button" title="입력한 악보를 정간보에서 이어서 편집합니다">정간보 편집 →</button>
+        </div>
+      </div>
     </section>
     </div>
     <div id="editorDock">
@@ -1748,8 +1755,31 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
        뜬다. 정간보의 가장 기본적인 뼈대(정간 수·대강·총 각 수·제목·부제·장단 사용 여부)를
        먼저 정하고 시작하게 한다. -->
   <div id="newDocModal" class="modal-overlay" style="display:none;">
-    <div class="modal-box">
-      <h3>새 문서 만들기</h3>
+    <div class="nd-shell">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="ndHeading">
+      <div class="nd-heading">
+        <h3 id="ndHeading">새 문서 만들기</h3>
+        <button id="ndStaff" type="button" aria-controls="ndStaffForm" aria-describedby="ndStaffHelp"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>
+        <line x1="3" y1="14" x2="21" y2="14"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+        <ellipse cx="9" cy="15.5" rx="2.4" ry="1.8" fill="currentColor" stroke="none"></ellipse>
+        <line x1="11.4" y1="15.5" x2="11.4" y2="7"></line>
+      </svg>오선보로 시작</button>
+        <button id="ndHelp" type="button" aria-label="오선보로 시작 도움말" aria-expanded="false" aria-controls="ndStaffHelp">?</button>
+        <button id="ndBack" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>돌아가기</button>
+      </div>
+      <aside id="ndStaffHelp" hidden>
+        <strong>이럴 때 사용하세요</strong>
+        <p>오선보를 보고 옮겨 적을 때, 율명보다 도레미가 익숙할 때 편리해요.</p>
+        <p>아래에 음표와 가사를 넣으면 위 정간보에 바로 보여요. 정간보에서 선율이나 가사를 고치면 오선보 입력이 끝나요.</p>
+      </aside>
+      <div id="ndStaffForm" hidden>
+        <label>박자<select id="ndTime"><option value="3">3/4</option><option value="4">4/4</option></select></label>
+        <label>한 마디<select id="ndBar"><option value="daegang">한 대강</option><option value="gak">한 각</option></select></label>
+        <label>한 각<select id="ndGroups"><option value="2">2대강</option><option value="3">3대강</option><option value="4" selected>4대강</option><option value="6">6대강</option><option value="1" hidden>1마디</option></select></label>
+        <p id="ndSummary" aria-live="polite"></p>
+      </div>
+      <div id="ndRegular">
       <p class="hint">필요한 항목을 선택합니다. 선택하지 않으면 12정간·8각의 빈 악보로 시작합니다.</p>
       <div class="field">
         <label for="ndJangdanPreset">장단 (선택)</label>
@@ -1802,6 +1832,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
         <div class="hint"><ul class="guide-list"><li>비워 두면 악기 구분 없이 시작합니다 — 나중에 <b>설정 › 악기</b>에서 더할 수 있습니다.</li><li>둘 이상 선택하면 <b>총보</b>로 시작하고, 상단바에서 총보/파트보를 오갈 수 있습니다.</li></ul></div>
       </div>
       </details>
+      </div>
       <!-- [지금 틀 그대로 내용만 지우기] — 전체 초기화(2026-10-13 설정 탭에서 이리로). 둘 다 '처음부터
            다시'이고 틀을 새로 정하나(새 문서) 그대로 두나(초기화)만 다르다. 상단바 [새 문서]로 열 때만
            보인다(app.js openNewDocWizard). 강조색은 [기본 틀 만들기] 하나뿐이라 버튼줄 아래 글자 버튼으로 둔다. -->
@@ -1811,6 +1842,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
       </div>
       <button type="button" id="ndResetContent" class="nd-reset" style="display:none;"
         title="선율·장단·곁줄·텍스트·정간 서식을 모두 지웁니다 — 정간 수·각 수·용지·배치 등 틀은 그대로 둡니다. 되돌리기(⌘Z)로 복구할 수 있습니다.">⟲ 지금 틀 그대로 내용만 지우기</button>
+    </div>
     </div>
   </div>
 

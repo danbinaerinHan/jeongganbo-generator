@@ -16,7 +16,8 @@
   const ALTER_SIGN = { "-1": "♭", "0": "", "1": "♯" };
   const SOLFA = { C: "도", D: "레", E: "미", F: "파", G: "솔", A: "라", B: "시" };
   const HINT_GAP = 16;   // 빈 악보 안내와 첫 보표 사이(px)
-  let st = C.createState(S.load() || undefined, { mode: "name" });
+  const dock = window.parent !== window && new URLSearchParams(location.search).get("dock") === "1";
+  let st = C.createState(dock ? undefined : S.load() || undefined, { mode: "name" });
   // pickedId — 바로 입력에서 오선보의 음표를 눌러 고른 것(그 음표가 '고른 음표'로 남아 있는 동안만 산다).
   // 그동안은 길이·점·쉼표·A~G·건반이 새 음을 넣지 않고 그 음표를 고친다(keys lookupPicked).
   // pickReturn — 고르기 전에 넣던 자리. Esc·Enter로 고르기를 끝내면 그리로 돌아가 이어 친다
@@ -37,7 +38,7 @@
     if (docChanged && $("siPlayJg").classList.contains("on")) jg.play(false);
     if (modeChanged) syncMode();
     refresh(docChanged);
-    if (docChanged) scheduleSave();
+    if (docChanged && !dock) scheduleSave();
   }
 
   function events() { return st.doc.parts[st.part].events; }
@@ -90,9 +91,10 @@
       const measures = LY.layoutPart(st.doc, st.part);
       shown = { doc: st.doc, xml: X.build(st.doc), measures, pieces: LY.pieceIds(measures) };
       view.update(shown.xml);
-      jg.update(shown.xml, st.doc.jg);
+      if (dock) sendScore();
+      else jg.update(shown.xml, st.doc.jg);
       syncMeta();
-    }
+    } else if (dock) send({ type: "staff-entry-cursor", ...entryPosition() });
     view.mark(markOf());
     $("siStaff").classList.toggle("si-picked", picked());
     placeEmptyHint();
@@ -112,7 +114,8 @@
     hint.style.left = Math.round(r.left - b.left + host.scrollLeft) + "px";
     hint.style.top = Math.round(r.bottom - b.top + host.scrollTop + HINT_GAP) + "px";
     const below = staves.map(s => s.getBoundingClientRect().top).filter(t => t > r.bottom + 4);
-    const room = below.length ? Math.min(...below) - (r.bottom + HINT_GAP) - 6 : Infinity;
+    const bottom = dock ? Math.min(b.bottom, ...below) : Math.min(...below);
+    const room = bottom - (r.bottom + HINT_GAP) - 6;
     const lines = Array.from(hint.children);
     lines.forEach(p => { p.hidden = false; });
     [1, 2].forEach(i => { if (lines[i] && hint.offsetHeight > room) lines[i].hidden = true; });
@@ -202,7 +205,7 @@
     if (text) messageTimer = setTimeout(() => { $("siMsg").textContent = ""; }, 4000);
   }
   function buildSelects() {
-    TIMES.forEach(t => $("siTime").appendChild(new Option(t[0] + "/" + t[1], t[0] + "/" + t[1])));
+    TIMES.filter(t => !dock || (t[1] === 4 && [3, 4].includes(t[0]))).forEach(t => $("siTime").appendChild(new Option(t[0] + "/" + t[1], t[0] + "/" + t[1])));
     M.keyOptions().forEach(o => $("siKey").appendChild(new Option(o.label, String(o.value))));
   }
 
@@ -517,7 +520,7 @@
     $("siPlayStaff").addEventListener("click", function () {
       lyrics.stop();
       if (player.playing()) { player.stop(); return; }
-      jg.play(false);
+      if (!dock) jg.play(false);
       if (!player.play(st.doc)) showMsg("들려줄 음표가 없습니다. 음을 먼저 적으십시오.");
       focusStaff();
     });
@@ -561,12 +564,17 @@
     wireButtons();
     wireMeta();
     bars = BARS.wire({ $: $, get: function () { return st; }, dispatch: dispatch, focus: function () { $("siScore").close(); } });
-    wireActions();
-    jg = JG.create({ pane: $("siJg"), beforeLeave: function () { S.save(st.doc); },
+    if (!dock) wireActions();
+    if (!dock) jg = JG.create({ pane: $("siJg"), beforeLeave: function () { S.save(st.doc); },
                      onChoice: function (next) { dispatch(C.setMeta(st, { jg: next })); },
                      onPlaying: function (on) { setListenBtn("siPlayJg", on); } });
+    if (dock) {
+      $("siPiano").hidden = true;
+      $("siKeysBtn").setAttribute("aria-expanded", "false");
+      $("siEmptyHint").firstElementChild.textContent = "오선을 누르거나 A–G로 입력하세요. 가사는 음표를 두 번 누르세요.";
+    } else $("siJgFrame").src = $("siJgFrame").dataset.src;
     wireListen();
-    window.addEventListener("resize", function () { view.redraw(); jg.flush(false); });
+    window.addEventListener("resize", function () { view.redraw(); if (!dock) jg.flush(false); });
     st = Object.assign({}, st, { cursor: st.doc.parts[st.part].events.length });
     syncMode();
     refresh(true);
@@ -578,5 +586,61 @@
     });
   }
 
-  init();
+  // 편집기 하단에서만 쓰는 입력창. 독립 화면의 저장 문서와 미리보기를 사용하지 않는다.
+  const file = location.protocol === "file:";
+  const send = data => window.parent.postMessage(data, file ? "*" : location.origin);
+  let initial = true, sentDoc = null;
+  function entryPosition() {
+    if (st.gap) return { measure: MS.cursorMeasure(st), beat: 0 };
+    const idx = C.selIndex(st);
+    const measure = Math.max(0, shown.measures.findIndex(row => row.some(item => item.src === idx)));
+    const note = shown.measures[measure].find(item => item.src === idx);
+    return { measure, beat: note ? Math.floor(note.off / M.DIV) : 0 };
+  }
+  function sendScore() {
+    try {
+      const jg = st.doc.jg;
+      const result = window.JGB_MXL_IMPORT.convert(shown.xml, {
+        pitchMode: jg.mode, hwangMidi: +jg.hwang, beatUnit: jg.unit,
+        measuresPerGak: +jg.perGak, barMode: jg.bar, lyricsToGyeotjul: true
+      });
+      send({ type: "staff-entry-score", doc: st.doc, score: result.doc, initial,
+             ...entryPosition(), warning: result.warnings[0]?.msg });
+      sentDoc = st.doc;
+      initial = false;
+    } catch (err) {
+      send({ type: "staff-entry-error" });
+      console.error(err);
+    }
+  }
+  function receiveSource(e) {
+    if (e.source !== window.parent || (e.origin !== location.origin && !(file && e.origin === "null"))) return;
+    if (e.data?.type === "staff-entry-finish" && lyrics) {
+      lyrics.commit();
+      if (sentDoc !== st.doc) sendScore();
+      if (sentDoc === st.doc) send({ type: "staff-entry-finished" });
+      return;
+    }
+    if (e.data?.type !== "staff-entry-init" || lyrics) return;
+    const source = e.data.source;
+    let doc = S.validateDoc(source?.doc);
+    const cfg = source?.config;
+    if (!doc && cfg && [3, 4].includes(cfg.time) && [1, 2, 3, 4, 6].includes(cfg.count)) {
+      doc = M.createDoc({ time: { beats: cfg.time, beatType: 4 }, measureCount: 8 * cfg.count });
+      doc.jg.perGak = String(cfg.count);
+    }
+    if (!doc || doc.parts.length !== 1 || doc.time.beatType !== 4 || ![3, 4].includes(doc.time.beats) || ![1, 2, 3, 4, 6].includes(+doc.jg.perGak)) {
+      send({ type: "staff-entry-error", invalid: true });
+      return;
+    }
+    const perGak = String(doc.jg.perGak);
+    doc.jg = { mode: "absolute", hwang: "60", unit: "quarter", perGak, bar: perGak === "1" ? "gak" : "daegang" };
+    st = C.createState(doc, { mode: "name" });
+    init();
+  }
+  if (dock) {
+    document.body.classList.add("si-dock");
+    window.addEventListener("message", receiveSource);
+    send({ type: "staff-entry-ready" });
+  } else init();
 })();

@@ -2724,3 +2724,48 @@
   /* 편집 자리(노란 칸)·구간 선택 같은 화면 표시는 읽기 전용에서 뜻이 없다.
      재생 표시(.play-hi)만 남긴다 — 부모의 [▶ 정간보]로 들을 때 지금 칸을 짚어야 한다 */
   body.embed #sheet rect.no-print:not(.play-hi) { display: none; }
+
+/* 새 문서 — 정간보 양식과 만들기 버튼은 원래 자리에 둔다. */
+.nd-shell { position: relative; }
+#newDocModal [hidden] { display: none !important; }
+.nd-heading { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding-bottom: 11px;
+  border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.nd-heading h3 { margin: 0 auto 0 0; padding: 0; border: 0; }
+.nd-heading button { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 4px;
+  margin: -7.5px 0; color: var(--accent); border: 0; background: transparent; border-radius: 6px;
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.nd-heading button:is(:hover,:focus-visible), #ndHelp[aria-expanded=true] { background: var(--accent-soft); }
+.nd-heading svg { width: 18px; height: 18px; }
+#ndHelp { min-height: 0; height: 19px; width: 19px; border: 1px solid; border-radius: 50%;
+  justify-content: center; font-size: 12px; position: relative; }
+#ndHelp::after { content: ""; position: absolute; inset: -7px -6px; }
+#ndStaffHelp { background: var(--panel); color: var(--ink); line-height: 1.65; font-size: 13px;
+  word-break: keep-all; border-radius: 12px; border: 1px solid var(--line); padding: 18px; }
+#ndStaffHelp strong { color: var(--accent); font-size: 14px; }
+#ndStaffHelp p { margin: 8px 0 0; }
+@media (min-width: 910px) and (min-height: 410px) {
+  #ndStaffHelp { position: absolute; left: calc(100% + 12px); top: 0; width: 244px; box-shadow: var(--ui-shadow); }
+}
+@media (max-width: 909px), (max-height: 409px) {
+  #ndStaffHelp { background: var(--soft); font-size: 12px; padding: 12px; margin-bottom: 14px; border-radius: 6px; }
+  #ndStaffHelp p { margin-top: 4px; }
+}
+#ndStaffForm label { display: flex; align-items: center; justify-content: space-between; font-size: 13px; margin: 10px 0; }
+#ndStaffForm select { width: 60%; height: 36px; padding: 0 28px 0 10px; font: inherit; border: 1px solid var(--line); }
+#ndSummary { font-size: 13px; color: var(--accent); }
+
+#staffPane.entering :is(.staff-head, #staffBody), #staffEntry[hidden] { display: none; }
+#staffPane.entering #staffResizer { margin-bottom: 0; }
+#staffEntry { display: flex; flex: 1; flex-direction: column; min-height: 0; background: var(--panel); }
+#staffEntry iframe { flex: 1; min-height: 0; width: 100%; border: none; }
+.entry-head { display: flex; align-items: center; padding: 0 12px 4px; gap: 12px; font-size: 13px; }
+.entry-head b, #entryDone { flex: none; }
+#entryFrameInfo { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#entryDone { background: var(--accent-soft); color: var(--accent); border: none; margin-left: auto;
+  font: inherit; font-weight: 600; cursor: pointer; border-radius: 6px; padding: 6px 10px; }
+#entryDone:hover { background: var(--accent); color: white; }
+@media (max-width: 540px) {
+  .entry-head { padding-inline: 8px; gap: 6px; }
+  #entryFrameInfo { font-size: 11px; }
+  #entryDone { font-size: 12px; padding-inline: 6px; }
+}

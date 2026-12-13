@@ -1590,10 +1590,45 @@
   // (전체 초기화, 2026-10-13 설정 › 기본 탭에서 이리로)를 보이고 ② [기본 틀 만들기]에서 '지금 작업이
   // 사라진다'를 묻는다. 예전엔 창을 열기 **전에** 물었는데, 그러면 내용만 지우는 길을 고를 때
   // 확인 창이 두 번 뜬다. 첫 실행(지울 것이 없다)에는 둘 다 없다.
+  // 새 문서 창에서만 바꾸는 입력 방식. 돌아왔을 때 정간보 쪽 입력값은 그대로 둔다.
+  function staffStartForm(fromNewDoc) {
+    const help = $("ndStaffHelp"), groups = $("ndGroups");
+    let previous = "4";
+    function showHelp(on) {
+      help.hidden = !on;
+      $("ndHelp").setAttribute("aria-expanded", String(on));
+    }
+    function sync() {
+      const single = $("ndBar").value === "gak";
+      if (!groups.disabled) previous = groups.value;
+      groups.disabled = single;
+      groups.value = single ? "1" : previous;
+      $("ndSummary").textContent = "한 각 " + (+$("ndTime").value * +groups.value) + "정간 · 한 정간에 4분음표 1개";
+    }
+    function switchForm(on) {
+      $("ndHeading").textContent = on ? "오선보로 시작" : "새 문서 만들기";
+      $("ndStaff").hidden = $("ndHelp").hidden = $("ndRegular").hidden = on;
+      $("ndBack").hidden = $("ndStaffForm").hidden = !on;
+      $("ndResetContent").style.display = fromNewDoc && !on ? "" : "none";
+      $("ndCreate").textContent = on ? "시작하기" : "기본 틀 만들기";
+      showHelp(on);
+      sync();
+    }
+    $("ndHelp").onclick = () => showHelp(help.hidden);
+    $("ndStaff").onclick = () => { switchForm(true); $("ndTime").focus(); };
+    $("ndBack").onclick = () => { switchForm(false); $("ndStaff").focus(); };
+    $("ndTime").onchange = $("ndBar").onchange = groups.onchange = sync;
+    $("ndTime").value = "3";
+    $("ndBar").value = "daegang";
+    groups.disabled = false;
+    groups.value = "4";
+    switchForm(false);
+  }
+
   function openNewDocWizard(onCreate, opts) {
     const modal = $("newDocModal");
     const fromNewDoc = !!(opts && opts.fromNewDoc);
-    $("ndResetContent").style.display = fromNewDoc ? "" : "none";
+    staffStartForm(fromNewDoc);
     $("ndResetContent").onclick = function () {
       modal.style.display = "none";
       resetAllContent();   // 제 confirm + ⌘Z가 안전장치
@@ -1662,6 +1697,16 @@
                    name: row.querySelector("input").value.trim() };
         })
       };
+      if (!$("ndStaffForm").hidden) {
+        const time = +$("ndTime").value, count = +$("ndGroups").value;
+        answers.staff = { time, count };
+        answers.beats = time * count;
+        answers.daegang = Array(count).fill(time).join(" ");
+        answers.gakCount = 8;
+        answers.wantJangdan = false;
+        answers.jangdanPreset = null;
+        answers.parts = [];
+      }
       modal.style.display = "none";
       track("doc_new", { v: answers.beats + "beats" });
       onCreate(answers);
@@ -1681,6 +1726,7 @@
     $("titleLayout").value = a.titleLayout || "side";
     $("subtitle").value = a.subtitle;
     $("wantJangdan").checked = !!a.wantJangdan;
+    if (a.staff) startStaffEntry(a.staff);
     if (a.wantJangdan && a.jangdanPreset) {
       $("beats").value = a.jangdanPreset.beats;
       $("daegang").value = a.jangdanPreset.daegang || "";
@@ -8422,9 +8468,158 @@
              at: ms == null ? null : vrvNotesAt(ms), marked: staffNowKey };
   };
 
+  // 오선보로 시작한 문서만 아래 입력창을 쓴다. 정간보에는 매번 실제 선율과 곁줄을
+  // 기록한다. 이 둘이나 마디 구조를 위에서 직접 바꾸면 이전 오선보가 덮어쓰지 못하게 한다.
+  let entrySource = null, entryFrame = null, entryBase = null;
+  function entryKey() {
+    return [melodyFull, lyricsFull, parts.length, activePart, $("beats").value, $("gakCount").value,
+            $("gakBeats").value, $("daegang").value, $("hwangPitch").value, $("staffBar").value, $("staffUnit").value];
+  }
+  function entryMatches() {
+    return !entryBase || entryKey().every((value, i) => value === entryBase[i]);
+  }
+  function endStaffEntry() {
+    entrySource = entryBase = null;
+    if (entryFrame) entryFrame.remove();
+    entryFrame = null;
+    $("staffEntry").hidden = true;
+    $("staffPane").classList.remove("entering");
+    applyStaffOpen(false);
+  }
+  function staffEntryPanel(source) {
+    if (entrySource) endStaffEntry();
+    if (EMBED || !source) return;
+    entrySource = source;
+    const frame = document.createElement("iframe");
+    frame.title = "오선보 음표와 가사 입력";
+    frame.src = "staff-input.html?dock=1";
+    entryFrame = frame;
+    $("entryFrameInfo").textContent = "준비 중…";
+    $("entryDone").disabled = true;
+    $("staffEntry").hidden = false;
+    $("staffPane").classList.add("entering");
+    setStaffHeight(Math.max(300, Math.min(380, innerHeight * 0.39)), true);
+    applyStaffOpen(true);
+    $("staffEntry").appendChild(frame);
+  }
+  function startStaffEntry(config) {
+    $("staffUnit").value = "plain";
+    $("staffBar").value = config.count === 1 ? "auto" : "daegang";
+    $("pianoBase").value = $("hwangPitch").value = "60";
+    $("joPreset").value = "all";
+    buildPalette();
+    melodyFull = "쉼표";
+    lyricsFull = "";
+    reconcileMelody();
+    reconcileLyrics();
+    refreshEditorSlices();
+    staffEntryPanel({ config });
+    requestAnimationFrame(function () {
+      if (!entryFrame) return;
+      setSidebarOpen(false, false);
+      setCursorMode("input");
+      if (narrowPanels()) activateDirectPanel(null);
+      setEditorCursorToCell(0, 0, false);
+    });
+  }
+  $("entryDone").onclick = function () {
+    // 마지막 글자가 blur 때 확정된다. 자식 창이 그 악보를 보낸 뒤에만 창을 닫는다.
+    if (!entryFrame) return;
+    entryFrame.contentWindow.postMessage({ type: "staff-entry-finish" }, EMBED_TARGET);
+  };
+  function finishStaffEntry() {
+    commitUndoSnapshot();
+    endStaffEntry();
+    saveState();
+    setCursorMode("input");
+    setEditorCursorToCell(Math.max(0, activeGak), Math.max(0, activeCellIdx), false);
+  }
+  window.addEventListener("message", function (e) {
+    if (!entryFrame || e.source !== entryFrame.contentWindow ||
+        (e.origin !== location.origin && !(location.protocol === "file:" && e.origin === "null"))) return;
+    const data = e.data || {};
+    if (data.type === "staff-entry-ready") {
+      entryFrame.contentWindow.postMessage({ type: "staff-entry-init", source: entrySource }, EMBED_TARGET);
+      return;
+    }
+    if (data.type === "staff-entry-error") {
+      $("entryFrameInfo").textContent = "오선보를 반영하지 못했어요";
+      if (data.invalid) {
+        endStaffEntry();
+        saveState();
+      }
+      return;
+    }
+    if (data.type === "staff-entry-finished") {
+      finishStaffEntry();
+      return;
+    }
+    if (!entryMatches()) return;
+    if (data.type === "staff-entry-cursor") {
+      followStaffEntry(data);
+      return;
+    }
+    if (data.type !== "staff-entry-score") return;
+    const c = data.score.controls, p = data.score.parts[0];
+    // 저장 파일을 다시 열 때에는 정간보가 기준이다. 오래된 입력 자료로 바꾸지 않는다.
+    const normalize = text => text.trim().replace(/[ \t]*\|[ \t]*/g, "|").replace(/[|\s]+$/, "");
+    if (data.initial && entrySource.doc) {
+      if (parts.length !== 1 || c.beats !== $("beats").value || c.gakCount !== $("gakCount").value ||
+          normalize(melodyFull) !== normalize(p.melody) || normalize(lyricsFull) !== normalize(p.lyrics)) {
+        endStaffEntry();
+        saveState();
+        return;
+      }
+    } else {
+      commitUndoSnapshot();
+      melodyFull = p.melody;
+      lyricsFull = p.lyrics;
+      for (const key of ["beats", "gakBeats", "gakCount", "daegang", "staffBar", "staffUnit"]) $(key).value = c[key];
+      if (data.doc.tempo !== (entrySource.doc?.tempo || "") && c.tempoBpm) {
+        $("tempoBpm").value = c.tempoBpm;
+        $("tempoBpmGak").value = c.tempoBpmGak;
+      }
+      daegangAuto = data.score.daegangAuto;
+      gakUserSet = true;
+      reconcileLyrics();
+      entrySource = { doc: data.doc };
+      entryBase = entryKey();
+      render();
+      refreshEditorSlices();
+      commitUndoSnapshot();
+    }
+    $("entryDone").disabled = false;
+    const count = Number(data.doc.jg.perGak);
+    followStaffEntry(data);
+    $("entryFrameInfo").textContent = (count === 1 ? "한 마디 = 한 각" : "한 각 " + count + "대강") +
+      " · " + c.beats + "정간" + (data.warning ? " · " + data.warning : "");
+    $("entryFrameInfo").title = data.warning || "";
+  });
+
+  function followStaffEntry(data) {
+    const doc = entrySource?.doc;
+    if (!doc || !staffOpen) return;
+    const count = Number(doc.jg.perGak);
+    const gi = Math.floor(data.measure / count);
+    const ci = (data.measure % count) * doc.time.beats + data.beat;
+    const cell = cellGeom[gi]?.[ci];
+    if (cell) {
+      setEditorCursorToCell(gi, ci, false);
+      const area = $("sheetArea"), box = area.getBoundingClientRect();
+      const mark = pageHi[cell.page].getBoundingClientRect();
+      if (mark.height) {
+        // 처음엔 여백보다 정간이 먼저 보이게 하고, 그 뒤에는 현재 칸만 화면 안에 둔다.
+        if (data.initial || mark.top < box.top + 8 || mark.bottom > box.bottom - 8)
+          area.scrollTop += mark.top - box.top - Math.min(24 + ci * mark.height, box.height * 0.72);
+        if (mark.right > box.right - 8) area.scrollLeft += mark.right - box.right + 20;
+        else if (mark.left < box.left + 8) area.scrollLeft += mark.left - box.left - 20;
+      }
+    }
+  }
+
   function staffDraw() {
     const body = $("staffBody");
-    if (!body || !staffOpen) return;
+    if (!body || !staffOpen || entryFrame) return;
     updateStaffTimeOptions();   // 정간 수·정간 단위가 바뀌면 고를 수 있는 박자표도 달라진다
     if (!window.JGB_STAFF) { body.innerHTML = "<div class='staff-empty'>오선보 그리기를 불러오지 못했습니다.</div>"; return; }
     let scores;
@@ -8480,6 +8675,10 @@
     const pane = $("staffPane");
     if (pane) pane.hidden = !on;
     if ($("btnStaff")) $("btnStaff").classList.toggle("on", on);
+    if (entryFrame) {
+      if (on) entryFrame.contentWindow?.focus();
+      return;
+    }
     if (on) { loadVerovio(); staffDraw(); }   // 조판기는 여는 순간부터 뒤에서 불러 둔다
     else staffPlayMark(null);                 // 닫으면 재생 표시도 함께 걷는다
   }
@@ -8492,7 +8691,7 @@
   }
 
   function setStaffHeight(px, quiet) {
-    staffHeight = Math.min(window.innerHeight - 180, Math.max(90, px));
+    staffHeight = Math.min(window.innerHeight - 180, Math.max(entryFrame ? 240 : 90, px));
     if ($("staffPane")) $("staffPane").style.height = staffHeight + "px";
     if (!quiet) saveStaffPrefs();
   }
@@ -8988,13 +9187,15 @@
     grip.addEventListener("mousedown", function (e) {
       e.preventDefault();
       const y0 = e.clientY, h0 = $("staffPane").offsetHeight;
+      if (entryFrame) entryFrame.style.pointerEvents = "none";
       // 끄는 동안에는 저장하지 않는다 — 손을 뗄 때 한 번만(마우스가 움직일 때마다
       // localStorage를 쓰면 끌기가 뻑뻑해진다).
       const move = function (ev) { setStaffHeight(h0 + (y0 - ev.clientY), true); };
       const up = function () {
         document.removeEventListener("mousemove", move);
         document.removeEventListener("mouseup", up);
-        saveStaffPrefs();
+        if (entryFrame) entryFrame.style.pointerEvents = "";
+        else saveStaffPrefs();
         staffDraw();   // 높이가 바뀌면 보이는 줄 수가 달라진다
       };
       document.addEventListener("mousemove", move);
@@ -9048,6 +9249,7 @@
     // v:2 — 선율·곁줄·정간 서식·악기가 parts[]로 들어갔다(총보). 옛 v1의 루트
     // melody·lyrics·cellStyles·ornInstrument는 더 안 쓰고, 읽기(applyState)만 남긴다.
     return { v: 2, controls: c, jangdan: $("jangdan").value,
+             staffEntry: entrySource && entryMatches() ? entrySource : undefined,
              parts: parts, activePart: activePart, viewLayouts: viewLayouts, gakUserSet: gakUserSet,
              daegangAuto: daegangAuto, activeTab: at ? at.getAttribute("data-tab") : "input",
              customTexts: customTexts, palZoom: palZoom, ornPalZoom: ornPalZoom, edFontPx: edFontPx,
@@ -9059,6 +9261,7 @@
 
   function applyState(s) {
     if (!s || !s.controls) return;
+    if (entrySource || s.staffEntry) staffEntryPanel(s.staffEntry);
     // **문서에 없는 칸은 기본값으로 되돌린다**(CTRL_DEFAULTS 주석 참고) — 건너뛰면 앞서 보던
     // 악보의 값이 남아, 다른 악보를 열었을 때 각 길이·조·제목 같은 것이 뒤섞인다.
     CTRL_IDS.forEach(function (id) {
@@ -9193,6 +9396,10 @@
     return JSON.stringify(s);
   }
   function saveState() {
+    if (entrySource) {
+      if (!entryMatches()) endStaffEntry();
+      else if (!entryBase) entryBase = entryKey();
+    }
     try {
       const full = collectState();
       localStorage.setItem(LS_KEY, JSON.stringify(full));

@@ -302,3 +302,25 @@ body.si-page { padding: 0; font-size: 13px; --pad: clamp(12px, 1.7vw, 30px); }
   .si-tools button.si-key { width: calc((100vw - 26px)/13); }
   .si-page #brandBox img { height: 16px; }
 }
+
+/* 정간보 편집기 안에서는 위쪽 정간보가 문서다. 아래에 입력 도구만 남긴다. */
+body.si-dock { --pad: 10px; background: var(--panel); }
+.si-dock :is(.sc-top, .si-col-jg, .si-band h1), .si-dock .si-tools::after { display: none; }
+.si-dock .si-wrap { height: 100dvh; min-height: 215px; }
+.si-dock .si-split { display: flex; padding: 0; }
+.si-dock .si-col-staff { height: auto; flex: 1; border: 0; }
+.si-dock .si-tools { flex-wrap: nowrap; padding: 3px var(--pad); gap: 6px; justify-content: flex-start; overflow-x: auto; }
+.si-dock .si-tools .si-group { flex: none; order: 0; gap: 1px; }
+.si-dock .si-tools button.si-key { height: 43px; width: 32px; }
+.si-dock .si-tools button { padding-inline: 4px; }
+.si-dock .si-band { padding: 1px var(--pad); }
+.si-dock .si-status { padding: 2px var(--pad); }
+.si-dock .si-svg { padding: 4px 6px 35px; }
+.si-dock .si-empty-hint p:not(:first-child) { display: none; }
+.si-dock #siPiano { padding-block: 2px; }
+.si-dock #siKeys { height: 54px; }
+.si-dock dialog { max-height: calc(100dvh - 12px); }
+@media (max-width: 760px) {
+  .si-dock .si-tools .si-switches { order: -1; margin-left: 0; }
+  .si-dock #siModeHint { display: none; }
+}
