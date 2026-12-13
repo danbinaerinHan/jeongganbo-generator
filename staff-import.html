@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오선보 가져오기 · 우물사이</title>
+<meta name="description" content="악보 프로그램에서 MusicXML로 내보낸 오선보를 정간보로 옮깁니다.">
+<!-- 공유마당·문의·제안과 같은 껍데기(색 변수는 styles.css, 판짜임 되돌리기·머리말은 browse.css).
+     staff-import.css는 차례(1 파일 → 2 악보 → 3 옮기는 방식 → 4 확인)만 그린다.
+     app.js를 싣지 않는다 — 변환은 js/mxl-import*.js(순수 셈)가 하고, 결과는 편집기의
+     링크 열기(#s=1.…, app.js consumeShareHash)로 넘긴다. -->
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/browse.css">
+<link rel="stylesheet" href="css/staff-import.css">
+<link rel="stylesheet" href="css/mxl-options.css">
+</head>
+<body class="browse staff-import">
+
+<div class="sc-top">
+  <a class="sc-brandlink" href="index.html" title="우물사이 — 첫 화면으로">
+    <div id="brandBox" title="우물사이 Umulsai — 정간보 편집기">
+      <img id="brandLogo" src="" alt="우물사이 로고" hidden>
+      <div class="brand-txt">
+        <div class="brand-word"></div>
+        <span>정간보 편집기</span>
+      </div>
+    </div>
+  </a>
+  <nav class="sc-topnav">
+    <a class="sc-navlink" href="staff-input.html">오선보 입력</a>
+    <a class="sc-navlink" href="editor.html">정간보 편집기</a>
+  </nav>
+</div>
+
+<main class="si-main">
+  <header class="si-head">
+    <h1>오선보 가져오기</h1>
+    <p class="sc-lead">MusicXML을 정간보로 변환합니다. 파일은 이 브라우저에서만 읽습니다.</p>
+  </header>
+
+  <!-- 1 파일 -->
+  <section class="si-step" id="siFile">
+    <label class="si-drop" id="siDrop">
+      <input type="file" id="siInput" accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml">
+      <span class="si-drop-main">파일 선택 또는 끌어 놓기</span>
+      <span class="si-drop-sub">.musicxml · .xml · .mxl</span>
+    </label>
+    <p class="si-hint si-alt"><a href="staff-input.html">오선보 직접 입력 →</a></p>
+    <p class="si-error" id="siError" hidden></p>
+  </section>
+
+  <!-- 2 악보 — 읽은 내용 -->
+  <details class="si-step" id="siInfo" hidden>
+    <summary>악보 정보</summary>
+    <dl class="si-facts" id="siFacts"></dl>
+  </details>
+
+  <!-- 3 옮기는 방식 -->
+  <div class="mxl-quick" id="siFrQuick" role="group" aria-label="마디와 정간" hidden></div>
+  <details class="si-step" id="siOpts" hidden>
+    <summary>변환 설정</summary>
+
+    <div class="si-field">
+      <div class="si-label">율명 대응</div>
+      <div class="si-seg" role="radiogroup">
+        <label><input type="radio" name="siMode" value="scale" checked> 오음 음계에 맞추기</label>
+        <label><input type="radio" name="siMode" value="absolute"> 절대음 그대로</label>
+      </div>
+      <p class="si-hint" id="siModeHint"></p>
+    </div>
+
+    <div class="si-field" id="siScaleBox">
+      <div class="si-label">음계 틀</div>
+      <table class="si-table si-scales">
+        <thead><tr><th></th><th>틀</th><th>구성음</th><th class="num">들어맞는 음</th><th class="num">이조</th></tr></thead>
+        <tbody id="siScales"></tbody>
+      </table>
+    </div>
+
+    <div class="si-field" id="siHwangBox" hidden>
+      <label class="si-label" for="siHwang">황종 음높이</label>
+      <select id="siHwang"></select>
+      <p class="si-hint" id="siHwangHint"></p>
+    </div>
+
+    <!-- 정간보 짜임 — 한 각 마디 수·못갖춘마디·대강·장단. 오선보 입력과 같은 칸(js/mxl-options-ui.js) -->
+    <div id="siFrameOpts"></div>
+
+    <div class="si-field">
+      <div class="si-label">파트</div>
+      <div id="siParts" class="si-parts"></div>
+    </div>
+
+    <div class="si-field">
+      <label class="si-check"><input type="checkbox" id="siLyrics" checked> 가사를 곁줄에 옮기기</label>
+    </div>
+  </details>
+
+  <!-- 4 확인 -->
+  <section class="si-step" id="siResult" hidden>
+    <h2>정간보 미리보기</h2>
+    <p class="si-summary" id="siSummary"></p>
+    <pre class="si-preview" id="siPreview"></pre>
+    <details id="siWarnings" hidden>
+    <summary id="siWarnHead"></summary>
+    <table class="si-table si-warns" id="siWarns" hidden>
+      <thead><tr><th class="num">각</th><th>파트</th><th>내용</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </details>
+    <div class="si-actions">
+      <button type="button" class="si-primary" id="siOpen">정간보 편집기에서 열기</button>
+      <button type="button" class="si-secondary" id="siSave">정간보 저장</button>
+    </div>
+
+  </section>
+</main>
+
+<script src="js/analytics.js"></script>
+<script src="js/doc-brand.js"></script>
+<script src="js/mxl-zip.js"></script>
+<script src="js/mxl-import-xml.js"></script>
+<script src="js/mxl-import-score.js"></script>
+<script src="js/mxl-import-pitch.js"></script>
+<script src="js/mxl-import-cell.js"></script>
+<script src="js/mxl-import-line.js"></script>
+<script src="js/mxl-import.js"></script>
+<script src="js/mxl-import-convert.js"></script>
+<script src="js/jangdan-presets.js"></script>
+<script src="js/mxl-options.js"></script>
+<script src="js/mxl-options-ui.js"></script>
+<script src="js/staff-import.js"></script>
+</body>
+</html>

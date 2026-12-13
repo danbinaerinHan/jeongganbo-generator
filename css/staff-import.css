@@ -1,0 +1,108 @@
+/* ============================================================================
+   오선보 가져오기(staff-import.html) — 차례 넷: 1 파일 → 2 악보 → 3 옮기는 방식 → 4 확인
+   ============================================================================
+   색은 styles.css의 역할 변수만 쓴다(다크·테마가 그대로 따라온다). 강조색은 화면에 한 점 —
+   [편집기에서 열기] 하나뿐이다. 구획은 그림자·둥근 카드가 아니라 번호와 가는 선이 가른다.
+   ============================================================================ */
+
+.si-main { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+.si-head { padding: 32px 0 8px; }
+.si-head h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: .04em; }
+
+.si-step { border-top: 1px solid var(--line); padding: 20px 0 24px; }
+.si-step h2 {
+  margin: 0 0 14px; font-size: 15px; font-weight: 700; letter-spacing: .02em;
+  display: flex; align-items: baseline; gap: 12px;
+}
+details.si-step, .si-step details { padding: 12px 0; }
+.staff-import summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+.staff-import summary + * { margin-top: 14px; }
+#siDrop.loaded { padding: 12px; align-items: start; border-style: solid; overflow-wrap: anywhere; }
+#siDrop.loaded :is(.si-drop-sub), #siDrop.loaded + .si-alt { display: none; }
+#siDrop:focus-within { outline: 2px solid var(--accent); }
+#siWarnings summary { color: var(--accent); font-size: 13px; }
+#siOpts select { max-width: 100%; padding-right: 28px; }
+#siScaleBox { overflow-x: auto; }
+#siFacts dd { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- 1 파일 ---------- */
+.si-drop {
+  display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
+  padding: 26px 20px; border: 1px dashed var(--line); border-radius: 6px;
+  cursor: pointer; color: var(--ink); background: transparent;
+}
+.si-drop:hover, .si-drop.over { border-color: var(--accent); }
+.si-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.si-drop-main { font-size: 14px; }
+.si-drop-sub { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+.si-drop.loaded .si-drop-main { font-weight: 700; }
+.si-alt a { color: var(--accent); }
+.si-error { margin: 10px 0 0; color: var(--danger); font-size: 13px; }
+
+/* ---------- 2 악보 ---------- */
+.si-facts { display: grid; grid-template-columns: 7em 1fr; gap: 6px 16px; margin: 0; font-size: 13.5px; }
+.si-facts dt { color: var(--muted); }
+.si-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* ---------- 3 옮기는 방식 ---------- */
+.si-field { margin: 0 0 18px; }
+.si-label { display: block; font-size: 12px; color: var(--muted); margin: 0 0 6px; letter-spacing: .04em; }
+.si-hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.si-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.si-seg label { display: flex; align-items: center; gap: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+.si-seg label + label { border-left: 1px solid var(--line); }
+.si-seg input { margin: 0; accent-color: var(--accent); }
+.si-field select {
+  padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px;
+  background-color: var(--panel); color: var(--ink); font-size: 13px; font-family: inherit;
+}
+.si-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.si-check input { accent-color: var(--accent); }
+.si-parts { display: flex; flex-direction: column; gap: 6px; }
+
+.si-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.si-table th {
+  text-align: left; font-weight: 600; font-size: 11.5px; color: var(--muted);
+  padding: 6px 10px; border-bottom: 1px solid var(--line); letter-spacing: .04em;
+}
+.si-table td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.si-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.si-scales tr { cursor: pointer; }
+.si-scales tr:hover td { background: var(--hover); }
+.si-scales input { accent-color: var(--accent); margin: 0; }
+.si-yul { font-family: var(--yul-font, 'Kaiti SC', 'STKaiti', 'KaiTi', 'GungSeo', 'Batang', serif); letter-spacing: .1em; }
+.si-best { font-size: 11px; color: var(--accent); margin-left: 6px; }
+
+/* ---------- 4 확인 ---------- */
+.si-summary { margin: 0 0 10px; font-size: 13.5px; line-height: 1.7; }
+.si-preview {
+  margin: 0 0 16px; padding: 12px 14px; max-height: 12em; overflow: auto;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--soft);
+  font-size: 12.5px; line-height: 1.7; white-space: pre; user-select: text;
+  font-family: var(--mono);
+}
+.si-warn-head { font-size: 13px; margin: 0 0 6px; }
+.si-warns { margin: 0 0 18px; }
+.si-warns td:first-child { color: var(--muted); }
+.si-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 0; }
+.si-actions button {
+  padding: 9px 18px; border-radius: 6px; font-size: 13.5px; font-weight: 700;
+  font-family: inherit; cursor: pointer;
+}
+.si-primary { background: var(--accent); border: 1px solid var(--accent); color: #fff; }  /* 강조색 위 흰 글자는 고정 */
+.si-primary:hover { opacity: .9; }
+.si-primary:disabled { opacity: .5; cursor: default; }
+.si-secondary { background: var(--panel); border: 1px solid var(--line); color: var(--ink); }
+.si-secondary:hover { border-color: var(--muted); background: var(--hover); }
+
+@media (max-width: 600px) {
+  .si-facts { grid-template-columns: 5.5em 1fr; }
+  .staff-import .sc-top { flex-wrap: wrap; gap: 10px; padding: 12px; }
+  .si-seg { flex-wrap: wrap; }
+  .si-seg label + label { border: none; }
+  .si-main { padding: 0 14px; }
+  .si-scales th:nth-child(3), .si-scales td:nth-child(3) { display: none; }
+}
+/* 파일을 직접 열어 공통 문패를 가져올 수 없을 때에도 홈 링크를 표시한다. */
+.staff-import #brandBox img[hidden] { display: none; }
+.staff-import .brand-word:empty::before { content: "우물사이"; display: block; font-size: 17px; font-weight: 700; line-height: 1.1; letter-spacing: .36em; }

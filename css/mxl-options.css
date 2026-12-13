@@ -1,0 +1,43 @@
+/* 오선보 입력과 MusicXML 가져오기의 마디 대응 설정 */
+.mxl-quick {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.32fr;
+  gap: 10px;
+  padding: 10px 16px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.mxl-quick[hidden], .mxl-quick [hidden] { display: none !important; }
+.mxl-control { min-width: 0; }
+.mxl-control label {
+  display: block;
+  color: var(--muted);
+  margin: 0 0 5px 1px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.mxl-quick .mxl-control :is(select, input) {
+  display: block;
+  width: 100%;
+  height: 32px;
+  min-width: 0;
+  padding: 0 22px 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  background-position: right 8px center;
+}
+.mxl-control select:enabled { cursor: pointer; }
+.mxl-control select:disabled { opacity: .65; }
+.mxl-control select:enabled:hover { border-color: var(--accent); }
+#siFrQuick { padding-inline: 0; border: 0; }
+@media (max-width: 1120px) {
+  .mxl-quick { padding: 9px 10px; gap: 7px; }
+  .mxl-quick .mxl-control :is(select, input) { font-size: 12px; padding-inline: 6px 19px; background-position: right 5px center; }
+}
+@media (max-width: 390px) {
+  .mxl-quick { gap: 5px; padding-inline: 7px; grid-template-columns: 1fr .9fr 1.45fr; }
+}

@@ -3,6 +3,26 @@
   const NS = "http://www.w3.org/2000/svg";
   const CJK = "'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 
+  // 끼워 보기(editor.html?embed=1) — 다른 페이지(오선보 입력)가 iframe으로 악보만 그려 보이는 길.
+  // **브라우저 저장소를 읽지도 쓰지도 않는다** — 이 IIFE 안의 `localStorage`를 메모리 대역으로
+  // 가린다(진짜 저장소에 닿는 이름이 이 파일엔 이것 하나뿐이다). 그래서 사용자의 편집기 작업
+  // (jgb_state_v1)·임시 저장·온보딩 기록이 끼워 보기 때문에 덮이거나 읽히는 일이 없다.
+  // 문서는 부모가 postMessage로 넣는다(아래 '끼워 보기' 절, init 끝).
+  // 파일로 열면(file://) 출처가 "null"이라 그 값으로는 못 보낸다 — 그때만 "*"(받는 쪽은 창으로 가린다)
+  const EMBED = (function () {
+    try { return new URLSearchParams(location.search).get("embed") === "1"; } catch (e) { return false; }
+  })();
+  const EMBED_TARGET = location.origin === "null" || location.protocol === "file:" ? "*" : location.origin;
+  const localStorage = EMBED ? (function () {
+    const m = new Map();
+    return {
+      getItem: function (k) { return m.has(k) ? m.get(k) : null; },
+      setItem: function (k, v) { m.set(k, String(v)); },
+      removeItem: function (k) { m.delete(k); },
+      clear: function () { m.clear(); },
+    };
+  })() : (function () { try { return window.localStorage; } catch (e) { return null; } })();
+
   // 익명 사용 통계(js/analytics.js) — 래퍼가 없거나 실패해도 앱은 그대로 돌게 안전 호출만 한다
   const track = function (name, props) {
     try { if (window.jgbTrack) window.jgbTrack(name, props); } catch (e) { /* 통계는 앱 동작에 영향 주지 않음 */ }
@@ -5134,7 +5154,7 @@
       // 동시에 떠야 하므로(2026-08-16 사용자 제보) 페이지당 사각형 하나로는 모자란다.
       const phs = [];
       for (let k = 0; k < P; k++) {
-        const ph = rect(0, 0, 0, 0, 0, { fill: "#60a5fa", "fill-opacity": "0.5", stroke: "none", class: "no-print" });
+        const ph = rect(0, 0, 0, 0, 0, { fill: "#60a5fa", "fill-opacity": "0.5", stroke: "none", class: "no-print play-hi" });
         ph.style.display = "none"; svg.appendChild(ph); phs.push(ph);
       }
       playHi.push(phs);
@@ -6646,6 +6666,10 @@
 
   // 재생 버튼 하나가 상태에 따라 재생↔일시정지↔이어하기를 겸한다(별도 일시정지 버튼 없음)
   function updatePlayButtons() {
+    // 끼워 보기면 부모(오선보 입력)의 [▶ 정간보] 버튼이 켜짐/꺼짐을 따라가게 알린다
+    if (EMBED && window.parent !== window) {
+      window.parent.postMessage({ type: "jgb-embed-playing", on: playing }, EMBED_TARGET);
+    }
     if (!$("btnPlay")) return;
     $("btnPlayIco").textContent = (!playing || paused) ? "▶" : "⏸";
     $("btnPlayLbl").textContent = !playing ? "재생" : (paused ? "이어하기" : "일시정지");
@@ -9473,6 +9497,78 @@
       strip();
       alert("링크의 악보를 읽지 못했습니다. 링크가 중간에 잘려 복사되었을 수 있습니다.");
     }
+  }
+
+  // 다른 페이지가 넘겨준 문서 열기 — `sessionStorage["jgb_doc_handoff"]` + `editor.html#handoff`.
+  // 오선보 입력(staff-input.html)의 [편집기에서 열기]가 쓴다. 규칙은 링크(#s=)와 같다:
+  // 해시와 넘긴 값은 쓰자마자 지우고(새로고침에 되풀이되지 않게), 작업 중이면 묻고 보관한 뒤 교체.
+  const DOC_HANDOFF_KEY = "jgb_doc_handoff";
+  async function consumeDocHandoff(hadWork) {
+    if (EMBED || location.hash !== "#handoff") return;
+    history.replaceState(null, "", location.pathname + location.search);
+    let state = null;
+    try {
+      const raw = sessionStorage.getItem(DOC_HANDOFF_KEY);
+      sessionStorage.removeItem(DOC_HANDOFF_KEY);
+      state = raw ? JSON.parse(raw) : null;
+    } catch (e) { state = null; }
+    if (!state || typeof state !== "object") {
+      alert("넘겨받은 악보가 없습니다. 오선보 입력 화면에서 다시 열어 주십시오.");
+      if (!hadWork) openNewDocWizard(applyNewDocAnswers);
+      return;
+    }
+    await adoptState(state, hadWork, "오선보 입력에서 옮긴 악보를 엽니다.", "오선보 입력에서 열기 전 자동 저장");
+  }
+
+  // ---------- 끼워 보기 (editor.html?embed=1) ----------
+  // 부모 페이지가 iframe으로 악보만 보이는 길. 상단바·레일·기능바·설정은 CSS(body.embed)가 숨기고,
+  // 악보는 폭 맞춤·읽기 전용이다. 문서는 **같은 출처의 부모**가 보내는 postMessage로만 받는다:
+  //   부모 → { type: "jgb-embed-doc", doc }   ·   이쪽 → { type: "jgb-embed-ready"(+instruments) | "jgb-embed-drawn" }
+  function startEmbed() {
+    document.body.classList.add("embed");
+    // 각의 길이나 마디 대응을 바꾸면 새 격자를 다시 맞춘다.
+    // 같은 짜임에서 음표와 가사를 이어 쓸 때는 사용자가 읽는 위치를 유지한다.
+    let layoutKey = "";
+    function centerPreview() {
+      const area = $("sheetArea"), svg = $("sheet").querySelector(".page svg");
+      const first = svg && svg.querySelector("line");
+      if (!first) return;
+      const page = svg.getBoundingClientRect(), top = area.getBoundingClientRect().top;
+      const mid = page.top + page.height / 2 - area.clientHeight / 2;
+      area.scrollTop += Math.min(mid, first.getBoundingClientRect().top - 28) - top;
+    }
+    window.addEventListener("resize", function () {
+      requestAnimationFrame(function () { fitZoom("width"); centerPreview(); });
+    });
+    // 읽기 전용 — 단축키(되돌리기·붙여넣기 등)가 악보를 바꾸지 않게 캡처 단계에서 막는다
+    window.addEventListener("keydown", function (e) { e.stopImmediatePropagation(); }, true);
+    window.addEventListener("message", function (e) {
+      // 파일로 열면 메시지 출처가 "null"로 온다(location.origin은 "file://") — 그때는 보낸 창만 본다
+      const sameOrigin = e.origin === location.origin || (EMBED_TARGET === "*" && e.origin === "null");
+      if (!sameOrigin || e.source !== window.parent) return;
+      const d = e.data;
+      // 듣기 — 부모가 켜고 끈다(오선보 입력의 [▶ 정간보]). 켜짐/꺼짐은 updatePlayButtons가 알린다.
+      if (d && d.type === "jgb-embed-play") {
+        stopPlayback();
+        if (d.on) playMelody();
+        return;
+      }
+      if (!d || d.type !== "jgb-embed-doc" || !d.doc || typeof d.doc !== "object") return;
+      try {
+        restoreFromState(d.doc);
+        fitZoom("width");
+        const c = d.doc.controls || {};
+        const key = [c.beats, c.gakBeats, c.staffBar, c.staffUnit].join("|");
+        if (key !== layoutKey) { centerPreview(); layoutKey = key; }
+        window.parent.postMessage({ type: "jgb-embed-drawn",
+          pages: document.querySelectorAll("#sheet .page").length }, EMBED_TARGET);
+      } catch (err) {
+        window.parent.postMessage({ type: "jgb-embed-drawn", error: String(err && err.message || err) }, EMBED_TARGET);
+      }
+    });
+    fitZoom("width");
+    if (window.parent !== window) window.parent.postMessage({ type: "jgb-embed-ready",
+      instruments: Object.keys(INSTRUMENT_PRIORITY) }, EMBED_TARGET);   // 악기 이름의 정본은 이 표 하나
   }
 
   // ---------- 숫자 입력 확정([확인] 버튼 / Enter) ----------
@@ -12720,6 +12816,7 @@
   //  · 파라미터는 쓰자마자 주소에서 뗀다 — 안 그러면 이 주소를 북마크·공유해 두고 새로고침할
   //    때마다 작업이 날아간다.
   function consumeFirstVisitParam() {
+    if (EMBED) return;
     let on = false;
     try { on = new URLSearchParams(location.search).has("first"); } catch (e) { return; }
     if (!on) return;
@@ -12743,8 +12840,11 @@
   // 응답을 기다리느라 한 박자 뒤인데, 그 사이에 아래 새 문서 마법사가 열리면 [만들기]를
   // 누르는 순간 applyNewDocAnswers가 방금 받은 악보의 제목·정간 수·각 수를 덮어쓴다.
   // 형식을 늘릴 땐 이 낱말도 함께 늘릴 것.
-  const incomingDoc = /^#(s|va?)=/.test(location.hash);
-  consumeShareHash(restored);   // 링크(#s=…)로 받은 악보 열기 — 비동기, 작업 중이면 confirm 후 교체
+  // `#handoff`는 다른 페이지(오선보 입력)가 sessionStorage에 문서를 놓고 보낸 것이다(consumeDocHandoff).
+  // 끼워 보기도 문서가 곧 실려 오므로 같은 갈래다.
+  const incomingDoc = EMBED || location.hash === "#handoff" || /^#(s|va?)=/.test(location.hash);
+  consumeShareHash(restored);
+  consumeDocHandoff(restored);   // 링크(#s=…)로 받은 악보 열기 — 비동기, 작업 중이면 confirm 후 교체
   // 새 문서 마법사 결과 적용(방금 '새 문서'로 리로드된 직후 한 번) — 없으면 저장된 작업이
   // 아예 없는 첫 실행인지 보고, 맞으면 같은 마법사를 바로 띄운다(임시저장 물어볼 것도 없음).
   let newDocPending = null;
@@ -12765,7 +12865,9 @@
   // 하나' 싶어 부담스럽다. gakUserSet을 켜 두는 건 페이지 채움(capacity)이 이 값을 덮지 않게
   // 하려는 것 — 사용자가 총 각 수를 직접 적은 것과 같은 상태다.
   // 아래 마법사가 돌면 그쪽 답이 이 값을 덮는다(마법사도 기본 8각).
-  if (!restored) { $("gakCount").value = 8; gakUserSet = true; }
+  // 주소·다른 페이지로 악보가 실려 오면(incomingDoc) 그 문서의 각 수를 그대로 둔다 — #handoff는
+  // 위 consumeDocHandoff가 await 없이 곧장 들이므로, 여기서 8을 쓰면 방금 들인 각 수를 덮는다.
+  if (!restored && !incomingDoc) { $("gakCount").value = 8; gakUserSet = true; }
   if (newDocPending) applyNewDocAnswers(newDocPending);
   else if (!restored && !firstVisit && !incomingDoc) openNewDocWizard(applyNewDocAnswers);
 
@@ -12787,6 +12889,7 @@
   // 악보를 받아 온 사람(공유 링크·게시물)에게는 환영 카드도 띄우지 않는다 — 어떤 선택을 해도
   // 새 문서 마법사로 수렴해 방금 받은 악보를 덮기 때문이다. 카드는 다음에 그냥 들어올 때 뜬다.
   if (firstVisit && !incomingDoc) showWelcome();
+  if (EMBED) startEmbed();
   // 이제 지금 모양이 다 섰다 — editor.html head가 감춰 둔 #appRow를 보인다(jgb-boot).
   document.documentElement.classList.remove("jgb-boot");
 })();

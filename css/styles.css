@@ -2711,3 +2711,16 @@
     body.ribbon-left #melodyRibbon .ribbon-btn span { font-size: 11px; }
     #melodyRibbon #gakInsertN { width: 34px; }
   }
+
+  /* ---------- 끼워 보기(editor.html?embed=1, app.js startEmbed) ----------
+     다른 페이지의 iframe 안에서 악보만 보인다 — 편집 도구는 전부 숨기고 종이는 읽기 전용. */
+  body.embed #topBar, body.embed #cloudBanner, body.embed #appRail, body.embed #sidebar,
+  body.embed #editorDock, body.embed #melodyRibbon, body.embed #leftDock, body.embed #leftDockResizer,
+  body.embed #paletteToggle, body.embed #playSeek, body.embed #staffPane, body.embed .direct-win,
+  body.embed #ornPanel, body.embed #textPanel, body.embed .modal-overlay, body.embed #tourLayer,
+  body.embed #ribbonTipFloat, body.embed #numConfirmBtn { display: none !important; }
+  body.embed #sheetArea { padding: 8px; }
+  body.embed #sheet { pointer-events: none; transition: none; }
+  /* 편집 자리(노란 칸)·구간 선택 같은 화면 표시는 읽기 전용에서 뜻이 없다.
+     재생 표시(.play-hi)만 남긴다 — 부모의 [▶ 정간보]로 들을 때 지금 칸을 짚어야 한다 */
+  body.embed #sheet rect.no-print:not(.play-hi) { display: none; }

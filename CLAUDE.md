@@ -85,6 +85,40 @@ OS 동일). 다시 뜨려면 `python3 tools/gen-wordmark.py` → 출력을 edito
     특히). app.js init **맨 끝**이 걷고, 스크립트가 터져도 4초 뒤엔 저절로 보인다.
     init 끝에 무엇을 더할 땐 그 줄보다 **앞에** 둘 것. 첫 화면(index.html)의 정지 로고도 같은
     수법이다(`hm-boot` — js/home-magpie.js가 준비·실패 때 걷고, 2.5초 안전장치).
+  · **끼워 보기 `editor.html?embed=1`**(2026-12, app.js 맨 위 `EMBED` · '끼워 보기' 절 `startEmbed` · styles.css 맨 끝 `body.embed`):
+    오선보 입력(staff-input.html)이 iframe으로 정간보 그림만 보인다. **브라우저 저장소를 읽지도 쓰지도 않는다** —
+    IIFE 안의 `localStorage`를 메모리 대역으로 가린다(사용자의 jgb_state_v1·임시 저장·온보딩 키가 안전하다).
+    환영 카드·마법사·둘러보기 없음, 도구 전부 숨김, 폭 맞춤·읽기 전용(키 입력을 캡처 단계에서 막는다).
+    문서는 **같은 출처의 부모**가 `postMessage({type:"jgb-embed-doc", doc})`로만 넣고(restoreFromState),
+    이쪽은 `jgb-embed-ready`·`jgb-embed-drawn`을 돌려준다. 앱에 `localStorage`를 새로 쓰는 자리를 더해도 이 대역을 지난다.
+  · **`editor.html#handoff`** — 다른 페이지가 `sessionStorage["jgb_doc_handoff"]`에 문서(JSON)를 놓고 보낸 것(app.js
+    `consumeDocHandoff`). #s=와 같은 규칙(해시·값은 쓰자마자 지움, 작업 중이면 묻고 보관 후 교체)이고
+    `incomingDoc`에도 들어 있다. 오선보 입력의 [편집기에서 열기]가 쓴다. 루트 넘김 정규식(index.html)과는 무관하다.
+- `staff-input.html` + `css/staff-input.css` + `js/staff-input*.js` — **오선보 입력**(자판으로 오선보를 적고 옆 칸에
+  정간보로 옮겨 보임). 정간보 칸은 `js/staff-input-jg.js`(옮기기는 js/mxl-import*.js, 방식 문구·기본값은
+  `js/mxl-options.js`, 짜임 칸은 `js/mxl-options-ui.js` — **오선보 가져오기 화면과 한 벌**이다).
+  · **마디**: `doc.measureCount`(새 악보 8) — 보이는 마디 = max(내용, 마디 수), 빈 마디는 온쉼표, 넘치면 저절로 는다.
+    옛 저장분(값 없음)은 내용만. 명령·빈 마디 건너뛰기(state.gap)는 `js/staff-input-measures.js`(순수 셈), 마디 수
+    칸은 `js/staff-input-bars.js`, 빈 마디 누르기는 staff-input.js `hitAt`. 붙임줄·셋잇단이 마디선에 걸리면
+    지우기·끼우기를 거절한다.
+  · **못갖춘마디는 두지 않는다**(2026-12-13 사용자 확정) — 마디는 모두 같은 길이(`measureLen`)이고 MusicXML 마디
+    번호는 1부터다. 옛 저장분의 `pickup`은 읽을 때 버린다(store `validateDoc`). 가져온 MusicXML의 못갖춘마디는
+    변환기(`pickupMode`)가 그대로 다루므로 **오선보 가져오기 화면에는 그 칸이 남는다**.
+  · **음표를 눌러 고르면 넣기 키가 고치기 키가 된다**(바로 입력, 2026-12-13). 오선보의 음표를 누르면 '고른 음표'
+    (옅은 상자 `.si-pickbox` · `#siStaff.si-picked`)가 되고, 그동안 A~G·건반·1~6·`.`·0이 새 음을 끼우지 않고 그
+    음표를 바꾼다(keys `lookupPicked` → commands `setSelLetter`·`setSelPitch`·`setSelDuration`·`toggleSelDot`·
+    `setSelRest`). ← →는 옆 음표를 고르고, **Esc·Enter로 끝내면 고르기 전에 넣던 자리로 돌아간다**(`pickReturn` —
+    고친 음표 뒤에 커서가 남으면 꽉 찬 마디라 다음 음이 '자리가 부족합니다'에 걸렸다). 고른 상태는 문서가 아니라
+    화면 쪽(`pickedId`)에만 있다. 예전엔 음표를 눌러도 툴바가 '다음에 넣을 길이'를 보여 주고 글자를 치면 엉뚱한
+    마디에 새 음이 들어갔다. 커서 입력 방식은 이 갈래가 없다(커서 위 음표가 늘 고칠 대상이라서).
+  · 빈 악보엔 첫 보표 아래 안내(`#siEmptyHint` · `placeEmptyHint`)가 뜨고 음을 하나 넣으면 사라진다. 다음 줄
+    오선을 덮지 않게 **들어가는 만큼만** 보인다(글쇠 줄 → 고치기 줄 차례로 빼고, 첫 줄도 안 들어가면 숨김).
+  · **정간보 짜임**(한 각 ½·1·2·4마디 · 대강 · 장단 · 악기)은
+    `doc.jg`에 저장된다(되돌리기 됨, MusicXML엔 안 실림). 변환기 옵션은 `measuresPerGak`·`pickupMode`(가져오기 화면만)·
+    `daegang`·`jangdan`·`instrument`(js/mxl-import.js `groupGaks` · convert `frameOf`) — **기본값이면 예전 결과와 같다**.
+    대강을 비우면 편집기 DAEGANG_PRESET(변환기에 사본, check-mxl-import가 app.js와 대조). 악기 목록의 정본은
+    app.js `INSTRUMENT_PRIORITY` — 끼워 보기가 `jgb-embed-ready`에 실어 보낸다(가져오기 화면은 악기 칸 없음).
+  검사는 `node tools/check-staff-input.mjs` · `node tools/check-staff-input-measures.mjs`.
 - `js/app.js` (8천 줄대) — 단일 IIFE. **섹션 마커로 탐색**: `grep -n "// ----------" js/app.js`
   가 목차 역할을 한다 (렌더/에디터/팔레트/재생/저장/되돌리기 등 30여 섹션).
 - `js/cloud.js` + `js/cloud-config.js` — 악보 게시(서버에 올리고 `#v=<id>` 주소로 열기).
