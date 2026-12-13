@@ -5181,10 +5181,7 @@
                                    : (musicRightEdge - (gakW - cell));
         const musicLeft = musicRightEdge - (nMusic * gakW + (nMusic - 1) * pgGap) - bandJdExtra;
 
-        // 밴드 위/아래 통줄의 오른쪽 끝.
-        // 제목이 있는 페이지는 모든 밴드의 통줄이 제목 칸 세로선까지 쭉 이어진다(예시 악보 방식).
-        // 제목이 없으면 격자 오른쪽 끝까지 — 가사를 켰지만 맨 오른쪽 각의 가사가
-        // 비어 있으면 그 빈 가사 자리는 선에서 뺀다.
+        // 격자 오른쪽 끝. 가사를 켰지만 맨 오른쪽 각의 가사가 비어 있으면 그 폭을 뺀다.
         let capBase = musicRightEdge;
         let closeLyricCol = false;   // 맨 오른쪽이 내용 있는 가사 열이면 오른쪽 마감 세로선을 긋는다
         if (wantJangdan && gakAccum === 0) {
@@ -5199,10 +5196,10 @@
           if (!firstLyHasContent || titleTopMode) capBase = musicRightEdge - lyExtraFull;
           else closeLyricCol = true;
         }
-        const capRight = page.hasTitle ? (bandRight - titleWidth) : capBase;
-        // '페이지 채움'이 켜져 있으면 구획 가로선이 왼쪽 테두리까지 닿는다(예시 악보 방식).
-        // 0%(꺼짐)면 지금처럼 격자(각과 각을 잇는 범위)까지만 그린다.
-        const capLeft = (wantFrame && pageFillPct > 0) ? boxLeft : musicLeft;
+        // 페이지 채움은 양쪽에 함께 적용한다. 세로 제목 칸 안으로는 선을 긋지 않는다.
+        const extendCaps = wantFrame && pageFillPct > 0;
+        const capRight = extendCaps ? (page.hasTitle ? bandRight - titleWidth : boxRight) : capBase;
+        const capLeft = extendCaps ? boxLeft : musicLeft;
 
         if (wantHeader) svg.appendChild(line(capLeft, bandTop, capRight, bandTop, T_THICK));
 
@@ -5783,18 +5780,20 @@
             const gi = gakAccum - nMusic + m;   // gakAccum은 위에서 이미 nMusic만큼 늘었다
             const gRight = musicRightEdge - m * pgSlot - bandJdExtra;
             const yb = gridTop + beatsAt(gi) * cell;
-            svg.appendChild(line(gRight - gakW, yb, gRight, yb, T_THICK));
-            structuralSegs.push([gRight - gakW, yb, gRight, yb, T_THICK]);
+            const left = m === nMusic - 1 ? capLeft : gRight - gakW;
+            const right = m === 0 && !jdBand ? capRight : gRight;
+            svg.appendChild(line(left, yb, right, yb, T_THICK));
+            structuralSegs.push([left, yb, right, yb, T_THICK]);
           }
           if (bandJdExtra || jdBand) {   // 장단 칸은 제 높이(표준 각)로 따로 마감
             const jdR = jdRightX, yb = gridTop + defBeats() * cell;
-            svg.appendChild(line(jdR - jdW, yb, jdR, yb, T_THICK));
-            structuralSegs.push([jdR - jdW, yb, jdR, yb, T_THICK]);
+            svg.appendChild(line(jdR - jdW, yb, capRight, yb, T_THICK));
+            structuralSegs.push([jdR - jdW, yb, capRight, yb, T_THICK]);
           }
         }
         // 맨 오른쪽이 내용 있는 가사 열이면, 통줄이 그 자리까지 덮으므로 오른쪽 끝을 세로선으로 마감.
-        // 제목이 있는 페이지는 통줄이 제목 칸 세로선까지 이어져 그 선이 마감을 겸하므로 긋지 않는다.
-        if (closeLyricCol && !page.hasTitle) {
+        // 통줄이 제목 칸까지 이어질 때는 제목 칸의 세로선이 마감을 겸한다.
+        if (closeLyricCol && !(page.hasTitle && extendCaps)) {
           svg.appendChild(line(musicRightEdge, gridTop, musicRightEdge, gridBottom, T_THICK));
         }
 
@@ -5838,7 +5837,7 @@
       cellBorderSegs.forEach(function (s) { drawBorderStroke(svg, s); });
 
       // 제목 칸(세로 표기) — 예시 악보처럼 프레임 위에서 아래까지 한 통짜리 세로 칸으로 그린다.
-      // 왼쪽 세로선 하나만 긋고, 오른쪽 경계는 바깥 테두리가 겸한다. 밴드 통줄이 이 선까지 이어진다.
+      // 왼쪽 세로선 하나만 긋고, 오른쪽 경계는 바깥 테두리가 겸한다. 페이지 채움 시 통줄이 여기까지 이어진다.
       // 바깥 테두리를 껐을 땐 기댈 프레임이 없으므로 밴드마다 그 높이만큼만 끊어 긋는다
       // (밴드 사이 빈 공간을 가로지르는 선이 남지 않게).
       if (page.hasTitle && titleGak > 0) {
