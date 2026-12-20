@@ -192,7 +192,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     if (!intro() || !doc) return;
     $("lsArt").replaceChildren();
     for (const pane of ["next","cur"]) {
-      const svg = doc.querySelector(".ef-" + pane + " svg")?.cloneNode(true);
+      const svg = doc.querySelector(".ef-" + pane + ":not([hidden]) svg")?.cloneNode(true);
       if (!svg) continue;
       svg.querySelectorAll(".ef-hit").forEach(el => el.remove());
       $("lsArt").append(svg);
@@ -614,14 +614,15 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     }
     const gak = sp ? sp.gak : preview;
     if (next == null && gak != null) next = SYNC.nextGak(t, gak, cur.anchors);
-    const key = (sp ? sp.gak + ":" + sp.cell + ":" + sp.frac.toFixed(3) : "idle:" + preview) + ":" + next;
+    const prev = gak == null ? -1 : SYNC.prevGak(t, gak, cur.anchors);
+    const key = (sp ? sp.gak + ":" + sp.cell + ":" + sp.frac.toFixed(3) : "idle:" + preview) + ":" + next + ":" + prev;
     if (key === lastMark && !always) return;
     lastMark = key;
-    frame.contentWindow.postMessage({ type: "jgb-embed-head", gak: gak, nextGak: next, idle: !sp,
+    frame.contentWindow.postMessage({ type: "jgb-embed-head", gak: gak, prevGak: prev, nextGak: next, idle: !sp,
       cell: sp && sp.cell, frac: sp && sp.frac, follow: true, cols: columnInfo() }, location.origin);
   }
   // ---------- 보기 방식 · 곡 목록 여닫기 ----------
-  // 보기 둘: '악보 전체'(악보 위로 막대가 흐른다) · '각별 확대'(지금 각 하나를 크게, 왼쪽에 다음 각, 오른쪽에 장단).
+  // 보기 둘: '악보 전체'(악보 위로 막대가 흐른다) · '각별 확대'(지금 각과 장단을 크게, 왼쪽에 다음 각, 오른쪽에 이전 각).
   // 그리는 일은 끼워 보기가 한다(jgb-embed-view). 둘 다 이 브라우저에 기억한다 — 감상 페이지 전용 키.
   const LS_VIEW = "jgb_listen_view_v1", LS_LIST = "jgb_listen_list_v1";
   // 기본은 '각별 확대'(2026-12-20 사용자 확정) — '악보 전체'를 골라 둔 경우만 그쪽으로 연다.

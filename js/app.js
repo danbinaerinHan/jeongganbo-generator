@@ -9838,7 +9838,7 @@
     // 복제해 viewBox로 잘랐는데, 머리의 빠르기·각 이름이 걸려 들어오고 장단을 딴 칸에 두니 창 폭에 따라 두 칸의
     // 배율이 갈려 위아래가 안 맞았다. 지금은 **한 그림**(svg 하나)에 [악기 열 묶음][장단 열]을 같은 정간 크기로
     // 놓는다 — 위끝·아래끝·정간 줄이 늘 맞는다. 율명·시김새·구음은 악보와 같은 drawCell·drawJangdanCell이
-    // 그리므로 글씨는 악보 그대로다. 왼쪽엔 다음 각을 작게·흐리게(같은 그리기, 장단·이름 없이).
+    // 그리므로 글씨는 악보 그대로다. 왼쪽엔 다음 각, 오른쪽엔 이전 각을 장단·이름 없이 작게 그린다.
     // 열 차례는 악보와 같다(목록 위 파트가 오른쪽). 각 위에는 악기 이름 + 막대와 같은 색의 짧은 띠.
     let viewMode = "sheet", lastHead = null;
     const EF_C = 11;   // 그림 단위 정간 크기 — 선 굵기(T_*)가 악보 기본 정간(11mm)에 맞춰져 있어 같은 값
@@ -9858,7 +9858,7 @@
       ef.box = document.createElement("div"); ef.box.id = "embedFocus";
       ef.label = document.createElement("div"); ef.label.className = "ef-label";
       ef.stage = document.createElement("div"); ef.stage.className = "ef-stage";
-      ["next", "cur"].forEach(function (n) { ef.stage.appendChild(efPane(n).wrap); });
+      ["next", "cur", "prev"].forEach(function (n) { ef.stage.appendChild(efPane(n).wrap); });
       ef.box.appendChild(ef.label); ef.box.appendChild(ef.stage);
       document.body.appendChild(ef.box);
     }
@@ -9881,7 +9881,11 @@
       const W = P * C, jx = W + C * 0.55, right = hasJd ? jx + C : W;
       const rows = Math.max(nb, hasJd ? jb : 0);
       const top = withJd ? C * 0.95 : C * 0.3, M = C * 0.35;
-      pane.svg.setAttribute("viewBox", [-M, -top, right + M * 2, rows * C + top + M].join(" "));
+      const width = right + M * 2, height = rows * C + top + M;
+      pane.svg.setAttribute("viewBox", [-M, -top, width, height].join(" "));
+      pane.wrap.dataset.gak = String(g + 1);
+      pane.wrap.style.setProperty("--ratio", width / height);
+      if (withJd) ef.stage.style.setProperty("--main-ratio", width / height);
       host.appendChild(rect(-M, -top, right + M * 2, rows * C + top + M, 0, { fill: "#fff", stroke: "none" }));
       const cols = [];
       ornCollect = false;   // 시김새 수정 목록에 넣지 않는다(읽기 전용 그림)
@@ -10022,30 +10026,73 @@
         it.tip.textContent = (info.name || "") + (info.dim ? " 음소거 해제" : " 음소거");
       });
     }
+    // 각 경계에서만 이전 배치를 읽는다. 실제 악보 크기가 달라도 같은 각이 옮겨 가도록
+    // 출발 위치와 도착 위치의 중심을 맞추고, 재생선은 새 각 안에서 계속 움직인다.
+    function efTurn(direction) {
+      if (!ef.stage.getAnimations || !ef.panes.cur.svg.animate) return null;
+      ef.stage.getAnimations({ subtree: true }).forEach(a => a.cancel());
+      if (!direction || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+      const incoming = direction > 0 ? ef.panes.next : ef.panes.prev;
+      const outgoing = direction > 0 ? ef.panes.prev : ef.panes.next;
+      const center = ef.panes.cur.svg.getBoundingClientRect();
+      const side = incoming.svg.getBoundingClientRect();
+      if (!center.width || !side.width) return null;
+      const timing = { duration: 430, easing: "cubic-bezier(.22,.7,.24,1)" };
+      function move(pane, from, opacity) {
+        const to = pane.svg.getBoundingClientRect();
+        if (!to.width) return;
+        const dx = from.left + from.width / 2 - to.left - to.width / 2;
+        const scale = Math.min(from.width / to.width, from.height / to.height);
+        pane.svg.animate([
+          { transform: "translateX(" + dx + "px) scale(" + scale + ")", opacity: opacity },
+          { transform: "translateX(0) scale(1)", opacity: getComputedStyle(pane.svg).opacity }
+        ], timing);
+      }
+      return function () {
+        move(ef.panes.cur, side, 0.55);
+        move(outgoing, center, 0.95);
+        if (!incoming.wrap.hidden) incoming.svg.animate([
+          { transform: "translateX(" + direction * -45 + "%)", opacity: 0 },
+          { transform: "translateX(0)", opacity: getComputedStyle(incoming.svg).opacity }
+        ], timing);
+      };
+    }
     function focusUpdate(d) {
       if (viewMode !== "focus") return;
       efBuild();
-      if (ef.src !== pageSvgs[0]) { ef.src = pageSvgs[0]; ef.gak = -1; ef.next = null; }   // 악보를 다시 그렸다
-      const g = typeof d.gak === "number" ? d.gak : 0;
-      // 같은 각도 반복 차례에 따라 다음에 들릴 각이 달라진다.
-      const next = Number.isInteger(d.nextGak) ? d.nextGak : g + 1;
-      if (next !== ef.next) {
-        const hasNext = next >= 0 && next < efGakCount();
-        ef.panes.next.wrap.style.display = hasNext ? "" : "none";
-        if (hasNext) efDraw(ef.panes.next, next, false);
-        ef.next = next;
+      if (ef.src !== pageSvgs[0]) {
+        ef.src = pageSvgs[0]; ef.gak = -1; ef.next = ef.prev = null;
       }
+      const g = typeof d.gak === "number" ? d.gak : 0;
+      const next = Number.isInteger(d.nextGak) ? d.nextGak : g + 1;
+      const prev = Number.isInteger(d.prevGak) ? d.prevGak : g - 1;
+      let turn;
       if (g !== ef.gak) {
+        const forward = ef.next === g && prev === ef.gak;
+        const backward = ef.prev === g && next === ef.gak;
+        turn = efTurn(forward ? 1 : backward ? -1 : 0);
         efDraw(ef.panes.cur, g, true);
         const nm = gakNames && gakNames[g] ? "  ·  " + gakNameDisplay(gakNames[g]) : "";
         ef.label.textContent = (g + 1) + "각" + nm;
-        if (ef.gak >= 0) { ef.stage.classList.remove("turn"); void ef.stage.offsetWidth; ef.stage.classList.add("turn"); }
         ef.gak = g;
         ef.namesKey = "";
+      }
+      // 같은 각도 반복 차례에 따라 양쪽에 올 각이 다르다.
+      if (prev !== ef.prev || next !== ef.next) {
+        const count = efGakCount();
+        for (const [name, at] of [["prev", prev], ["next", next]]) {
+          if (at === ef[name]) continue;
+          const pane = ef.panes[name];
+          pane.wrap.hidden = at < 0 || at >= count;
+          if (!pane.wrap.hidden) efDraw(pane, at, false);
+          else delete pane.wrap.dataset.gak;
+          ef[name] = at;
+        }
       }
       const key = JSON.stringify((d.cols || []).map(function (c) { return [c.name, c.color, c.dim, c.toggle]; }));
       if (key !== ef.namesKey) { efNames(ef.panes.cur, d.cols); ef.namesKey = key; }
       efLine(ef.panes.cur, d);
+      if (turn) turn();
     }
     function setViewMode(m) {
       viewMode = m === "focus" ? "focus" : "sheet";

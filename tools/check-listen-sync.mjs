@@ -60,12 +60,20 @@ eq(S.spotAt(41, first, sang), { gak: 1, cell: 6 }, "각 안의 빠르기 변화"
 eq(S.spotAt(130, first, sang), null, "반복 전주");
 eq(S.spotAt(136.35, first, sang), { gak: 0, cell: 0 }, "두 번째 연주");
 
+eq(S.prevGak(0, 0, first), -1, "첫 전주에 이전 각 없음");
+eq(S.prevGak(35.55, 1, first), 0, "둘째 각에서 첫 각을 표시");
+eq(S.prevGak(130, 0, first), 3, "반복 전주에는 직전 연주의 마지막 각");
+eq(S.prevGak(136.35, 0, first), 3, "두 번째 연주 시작");
+eq(S.prevGak(0, 11, recorded("0008", pyeong)), -1, "장 중간부터 시작하는 녹음의 첫 각");
+eq(S.prevGak(217.8, 16, recorded("0008", pyeong)), 15, "마지막 여운에도 이전 각 유지");
+
 const garak = [...Array(9).fill(10), 8], third = recorded("0036", garak);
 eq(third.length, 18, "가락덜이 3장 아홉 번");
 for (let k = 1; k < 9; k++) {
   const t = third[2 * k].t;
   eq(S.spotAt(t - 0.001, third, garak), { gak: 9, cell: 7 }, "반복 직전");
   eq(S.nextGak(t - 0.001, 9, third), 7, "반복 미리 보기");
+  eq(S.prevGak(t, 7, third), 9, "반복할 때 이전에 들은 마지막 각");
   eq(S.spotAt(t, third, garak), { gak: 7, cell: 0 }, "같은 시각에 처음으로");
 }
 eq(S.nextGak(325, 9, third), -1, "마지막 연주에는 미리 보기 없음");
@@ -76,6 +84,10 @@ const moved = recorded("0048", ujo);
 for (const [t, gak, next] of [[108.1,17,26], [108.2,26,18], [111.2,18,19], [159.1,25,27], [159.2,27,28]]) {
   eq(S.spotAt(t, moved, ujo).gak, gak, "우조가락도드리 연주 순서");
   eq(S.nextGak(t, gak, moved), next, "우조가락도드리 다음 각");
+}
+
+for (const [t, gak, prev] of [[108.2,26,17], [111.2,18,26], [159.2,27,25]]) {
+  eq(S.prevGak(t, gak, moved), prev, "우조가락도드리 실제 연주 순서로 이전 각 표시");
 }
 
 // 녹음별 표의 단위, 연주 범위, 경계 순서 검사. 음원 파일 없이도 실행한다.

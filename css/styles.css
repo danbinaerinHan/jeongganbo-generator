@@ -2724,31 +2724,41 @@
   /* 편집 자리(노란 칸)·구간 선택 같은 화면 표시는 읽기 전용에서 뜻이 없다.
      재생 표시(.play-hi)만 남긴다 — 부모의 [▶ 정간보]로 들을 때 지금 칸을 짚어야 한다 */
   body.embed #sheet rect.no-print:not(.play-hi) { display: none; }
-  /* 각별 확대(감상 도구) — 악보 위를 덮는 무대. [다음 각(작게·흐리게)] [지금 각 + 장단]을 오른쪽→왼쪽 읽기대로
-     놓는다. 지금 각과 장단은 **한 svg**라 배율이 늘 같다(app.js efDraw). 각이 넘어가면 무대가 한 번 옅어졌다 돌아온다(.turn). */
-  #embedFocus { display: none; }
-  body.embed-focus #embedFocus {
-    display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 50;
-    background: var(--bg); padding: 10px 16px 14px;
-  }
+  /* 각별 확대 — 가운데 각의 위치를 고정하고 정간보 순서에 따라 오른쪽으로 넘긴다. */
+  #embedFocus, #embedFocus .ef-label, #embedFocus .ef-pane[hidden] { display: none; }
   body.embed-focus #sheetArea { visibility: hidden; }
-  #embedFocus .ef-label {
-    flex: none; text-align: right; font: 600 12px var(--mono); letter-spacing: .12em; color: var(--muted);
-    padding: 0 4px 6px;
+  body.embed-focus #embedFocus {
+    display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 50; overflow: hidden;
+    background: radial-gradient(ellipse at center, #fcfbf6, #f5f2e9); padding: 26px 14px 24px;
   }
   #embedFocus .ef-stage {
-    flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 2.5%;
+    flex: 1; min-height: 0; position: relative; container-type: size;
+    --center: min(48cqw, 100cqh * var(--main-ratio));
+    --gap: clamp(10px, 3.5cqw, 36px);
   }
-  #embedFocus .ef-pane { height: 100%; display: flex; align-items: center; justify-content: center; min-width: 0; }
+  #embedFocus .ef-pane {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: min((100cqw - var(--center)) / 2 - var(--gap), 60cqh * var(--ratio));
+  }
   #embedFocus .ef-pane svg {
-    height: 100%; width: auto; max-width: 100%; display: block;
-    background: #fff; box-shadow: 0 1px 0 var(--line), 0 0 0 1px var(--line);
+    width: 100%; height: auto; display: block; background: white; opacity: .54;
+    box-shadow: 0 0 0 1px #d6d0c3, 0 3px 6px #5943290b, 0 12px 30px #5943290c;
   }
-  #embedFocus .ef-cur { flex: 0 1 auto; }
-  #embedFocus .ef-next { flex: 0 1 auto; height: 62%; opacity: .38; }
-  #embedFocus .ef-stage.turn .ef-cur svg { animation: efTurn .28s ease-out; }
-  @keyframes efTurn { from { opacity: .35; } to { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { #embedFocus .ef-stage.turn .ef-cur svg { animation: none; } }
+  #embedFocus .ef-cur { width: var(--center); left: calc(50% - var(--center) / 2); z-index: 1; }
+  #embedFocus .ef-cur svg { opacity: 1; }
+  #embedFocus .ef-next { right: calc(50% + var(--center) / 2 + var(--gap)); }
+  #embedFocus .ef-prev { left: calc(50% + var(--center) / 2 + var(--gap)); }
+  #embedFocus .ef-prev svg { opacity: .42; }
+  #embedFocus .ef-prev::before, #embedFocus .ef-next::before {
+    display: block; position: absolute; bottom: calc(100% + 10px); width: 100%;
+    text-align: center; white-space: nowrap; color: #776e5e; font: 500 12px -apple-system, sans-serif;
+  }
+  #embedFocus .ef-prev::before { content: "이전 각"; }
+  #embedFocus .ef-next::before { content: "다음 각"; }
+  @media(max-width: 680px), (max-height: 555px) {
+    body.embed-focus #embedFocus { padding: 91px 10px 20px; }
+    #embedFocus .ef-stage { --gap: 2.7cqw; --center: min(52cqw, 100cqh * var(--main-ratio)); }
+  }
   /* 악보에서 악기 끄고 켜기(감상 도구) — 누를 자리만 포인터를 받는다(#sheet는 통째로 pointer-events:none) */
   #embedFocus .ef-pane svg { pointer-events: none; }
   #embedFocus .ef-hit, body.embed #sheet .embed-tog .tog-hit {
@@ -2801,13 +2811,3 @@
   #entryFrameInfo { font-size: 11px; }
   #entryDone { font-size: 12px; padding-inline: 6px; }
 }
-
-/* 합주 감상 — 각별 확대 */
-
-body.embed-focus #embedFocus{background:radial-gradient(ellipse at 54% 42%,#fcfbf6,#f5f2e9);padding:26px 14px 24px}
-#embedFocus .ef-label{display:none}
-#embedFocus .ef-stage{gap:34px}
-#embedFocus .ef-pane svg{box-shadow:0 0 0 1px #d6d0c3,0 3px 6px #5943290b,0 12px 30px #5943290c}
-#embedFocus .ef-next{position:relative;opacity:.45;height:68%}
-#embedFocus .ef-next:before{content:"다음 각";position:absolute;top:-25px;font:600 12px -apple-system,sans-serif;letter-spacing:1px;color:#544938}
-@media(max-width:565px){body.embed-focus #embedFocus{padding:91px 12px 20px}#embedFocus .ef-stage{gap:19px}#embedFocus .ef-next{height:61%}}

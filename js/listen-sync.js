@@ -103,6 +103,19 @@
     return anchors;
   }
 
+  // 한 구간의 시작 각에서는 직전에 연주한 구간의 끝을 본다.
+  // 반복 전주에는 다음 구간의 첫 각을, 마지막 여운에는 끝난 구간의 마지막 각을 표시한다.
+  function prevGak(t, gak, anchors) {
+    let start = 0;
+    for (let i = 0; i + 1 < anchors.length && anchors[i].t <= t; i++) {
+      if (anchors[i].end) start = i + 1;
+    }
+    if (!anchors.length || gak > anchors[start].gak) return gak - 1;
+    if (!start) return -1;
+    const end = anchors[start - 1];
+    return end.gak - (end.cell > 0 ? 0 : 1);
+  }
+
   // 현재 구간의 마지막 각에서는 실제 다음 연주를 예고한다. -1은 다음 각이 없다는 뜻.
   function nextGak(t, gak, anchors) {
     const i = anchors.findIndex(function (a) { return a.end && a.t > t; });
@@ -133,7 +146,7 @@
   }
 
   const api = { gakBeatsOf: gakBeatsOf, gakStarts: gakStarts, spotAt: spotAt, posAt: posAt, spotOfPos: spotOfPos,
-    guessAnchors: guessAnchors, nextGak: nextGak };
+    guessAnchors: guessAnchors, nextGak: nextGak, prevGak: prevGak };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.JGB_LISTEN_SYNC = api;
 })(this);
