@@ -50,6 +50,14 @@
   // 정적이고 게시판도 파일로 연 페이지에서 그대로 불러온다.
   if (CFG.url && KEY && CFG.board !== false) $("hmBoard").hidden = false;
 
+  // ---------- ⑤ 합주 감상 ----------
+  // 재생 가능한 곡이 있는 경우에만 감상 화면으로 연결한다.
+  if (location.protocol !== "file:" && window.JGB_LISTEN_API && $("hmListen")) {
+    window.JGB_LISTEN_API.songs()
+      .then(function (j) { if (j && j.songs && j.songs.length) $("hmListen").hidden = false; })
+      .catch(function () {});
+  }
+
   // ---------- ③ 공유마당 곡 수 ----------
   // 목록은 부르지 않고 수만 센다(p_limit 1 — total만 쓴다). 못 받으면 조용히 그 줄을 비워 둔다.
   function rpc(fn, body) {

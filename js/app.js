@@ -9730,7 +9730,11 @@
   // ---------- 끼워 보기 (editor.html?embed=1) ----------
   // 부모 페이지가 iframe으로 악보만 보이는 길. 상단바·레일·기능바·설정은 CSS(body.embed)가 숨기고,
   // 악보는 폭 맞춤·읽기 전용이다. 문서는 **같은 출처의 부모**가 보내는 postMessage로만 받는다:
-  //   부모 → { type: "jgb-embed-doc", doc }   ·   이쪽 → { type: "jgb-embed-ready"(+instruments) | "jgb-embed-drawn" }
+  //   부모 → { type: "jgb-embed-doc", doc } | { type: "jgb-embed-mark", gak, cell, follow }
+  //          | { type: "jgb-embed-head", gak, cell, frac, follow, cols }(재생 막대 — 감상 도구)
+  //          | { type: "jgb-embed-view", mode: "sheet" | "focus" }(감상 도구의 보기 방식)
+  //   이쪽 → { type: "jgb-embed-ready"(+instruments) | "jgb-embed-drawn" }
+  //          | { type: "jgb-embed-toggle", part }(감상 도구 — 악보에서 악기 이름·열을 눌러 그 악기 소리 끄고 켜기)
   function startEmbed() {
     document.body.classList.add("embed");
     // 각의 길이나 마디 대응을 바꾸면 새 격자를 다시 맞춘다.
@@ -9745,8 +9749,310 @@
       area.scrollTop += Math.min(mid, first.getBoundingClientRect().top - 28) - top;
     }
     window.addEventListener("resize", function () {
-      requestAnimationFrame(function () { fitZoom("width"); centerPreview(); });
+      requestAnimationFrame(function () {
+        fitZoom("width");
+        // 일시정지한 채로 창이나 곡 목록을 여닫아도 현재 각을 놓치지 않는다.
+        if (viewMode === "sheet" && lastHead && lastHead.follow) showHead(lastHead);
+        else centerPreview();
+      });
     });
+    // 짚은 칸이 화면 밖이면 그 칸이 위에서 1/3쯤에 오게 굴린다(안이면 가만둔다 — 읽는 눈을 안 흔든다)
+    function embedScrollTo(spot) {
+      const first = playGeom[Object.keys(playGeom)[0]];
+      const cg = first && first[spot.gak] && first[spot.gak][spot.cell];
+      const arr = cg && playHi[cg.page];
+      if (arr && arr[0]) embedScrollToEl(arr[0]);
+    }
+    function embedScrollToEl(h) {
+      const area = $("sheetArea"), r = h.getBoundingClientRect(), a = area.getBoundingClientRect();
+      if (!r.width && !r.height) return;
+      const inside = r.top >= a.top && r.bottom <= a.bottom && r.left >= a.left && r.right <= a.right;
+      if (inside) return;
+      area.scrollTop += r.top - a.top - area.clientHeight / 3;
+      area.scrollLeft += r.left - a.left - area.clientWidth / 2;
+    }
+    // ---- 재생 막대(감상 도구) ----
+    // 칸 하나를 칠하는 대신 두 겹으로 짚는다: ① 지금 각 — 각 묶음 전체에 아주 옅은 바탕(어느 각인지)
+    // ② 재생 막대 — 묶음을 가로지르는 선이 정간 안을 위에서 아래로 흘러 내려간다(어디쯤인지).
+    // 막대는 **악기 열마다 그 악기 색**이다(부모가 cols[파트] = {color, dim}으로 보낸다). 끈 악기는 흐리게.
+    // 굵기·진하기는 고정이다 — 소리에 따라 출렁이게 하고 꼬리·번짐·정간 줄 바탕까지 얹었더니 정신이
+    // 없었다(2026-12-20 사용자 지적). 지금 누가 소리 내는지는 감상 도구의 음량 막대 한 곳만 맡는다.
+    // 모두 내용(율명) **아래** 층이라 글자를 가리지 않는다 — playHi 바로 뒤에 끼운다. 악보를 다시 그리면
+    // svg가 새로 생기므로 붙어 있는지(isConnected) 보고 다시 만든다. 인쇄엔 안 나온다(no-print).
+    const HEAD_WASH = "#c8962e";
+    let head = null;
+    function hideHead() { if (head) head.g.style.display = "none"; }
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    function svgMk(tag, at) {
+      const el = document.createElementNS(SVG_NS, tag);
+      Object.keys(at || {}).forEach(function (k) { el.setAttribute(k, at[k]); });
+      return el;
+    }
+    function svgSet(el, at) { Object.keys(at).forEach(function (k) { el.setAttribute(k, at[k]); }); }
+    function buildHead(page) {
+      const svg = pageSvgs[page], hs = playHi[page];
+      if (!svg || !hs || !hs.length) return null;
+      const g = svgMk("g", { class: "no-print play-head", "pointer-events": "none" });
+      const gakWash = svgMk("rect", { fill: HEAD_WASH, "fill-opacity": "0.07" });
+      const segs = svgMk("g");
+      g.appendChild(gakWash); g.appendChild(segs);
+      hs[hs.length - 1].after(g);
+      return { page: page, g: g, gakWash: gakWash, segs: segs, seg: [] };
+    }
+    function showHead(d) {
+      if (typeof d.gak !== "number") { hideHead(); return; }
+      const cell = d.cell | 0, frac = Math.max(0, Math.min(1, +d.frac || 0));
+      const cols = [];
+      Object.keys(playGeom).forEach(function (k) {
+        const row = playGeom[k][d.gak];
+        if (!row || !row[cell]) return;
+        const js = Object.keys(row).map(Number);
+        cols.push({ pi: Number(k), cg: row[cell], first: row[Math.min.apply(null, js)], last: row[Math.max.apply(null, js)] });
+      });
+      if (!cols.length) { hideHead(); return; }
+      const page = cols[0].cg.page;
+      const same = cols.filter(function (c) { return c.cg.page === page; }).sort(function (a, b) { return a.cg.x - b.cg.x; });
+      const x0 = same[0].cg.x, x1 = same[same.length - 1].cg.x + same[same.length - 1].cg.w;
+      const cg = same[0].cg, u = cg.h;
+      const y = cg.y + frac * cg.h, gTop = same[0].first.y, gBot = same[0].last.y + same[0].last.h;
+      if (!head || head.page !== page || !head.g.isConnected) { if (head) head.g.remove(); head = buildHead(page); }
+      if (!head) return;
+      svgSet(head.gakWash, { x: x0, y: gTop, width: x1 - x0, height: gBot - gTop });
+      const th = Math.max(0.25, u * 0.07);
+      while (head.seg.length < same.length) { const ln = svgMk("rect"); head.segs.appendChild(ln); head.seg.push(ln); }
+      head.seg.forEach(function (ln, i) {
+        const c = same[i];
+        if (!c) { ln.style.display = "none"; return; }
+        ln.style.display = "";
+        const info = (d.cols && d.cols[c.pi]) || {};
+        svgSet(ln, { x: c.cg.x, y: y - th / 2, width: c.cg.w, height: th, fill: info.color || "#3a332c",
+                     "fill-opacity": info.dim ? 0.25 : 0.9 });
+      });
+      head.g.style.display = "";
+      if (d.follow) embedScrollToEl(head.seg[0]);
+      if (d.idle) hideHead();
+    }
+
+    // ---- 각별 확대(감상 도구의 둘째 보기) ----
+    // 악보를 잘라 오지 않고 **지금 각 하나를 장단과 함께 새로 그린다**(2026-12-20 사용자 요청). 예전엔 쪽 svg를
+    // 복제해 viewBox로 잘랐는데, 머리의 빠르기·각 이름이 걸려 들어오고 장단을 딴 칸에 두니 창 폭에 따라 두 칸의
+    // 배율이 갈려 위아래가 안 맞았다. 지금은 **한 그림**(svg 하나)에 [악기 열 묶음][장단 열]을 같은 정간 크기로
+    // 놓는다 — 위끝·아래끝·정간 줄이 늘 맞는다. 율명·시김새·구음은 악보와 같은 drawCell·drawJangdanCell이
+    // 그리므로 글씨는 악보 그대로다. 왼쪽엔 다음 각을 작게·흐리게(같은 그리기, 장단·이름 없이).
+    // 열 차례는 악보와 같다(목록 위 파트가 오른쪽). 각 위에는 악기 이름 + 막대와 같은 색의 짧은 띠.
+    let viewMode = "sheet", lastHead = null;
+    const EF_C = 11;   // 그림 단위 정간 크기 — 선 굵기(T_*)가 악보 기본 정간(11mm)에 맞춰져 있어 같은 값
+    const ef = { box: null, stage: null, label: null, panes: {}, src: null, gak: -1 };
+    function efPane(name) {
+      if (ef.panes[name]) return ef.panes[name];
+      const wrap = document.createElement("div");
+      wrap.className = "ef-pane ef-" + name;
+      const svg = svgMk("svg", { preserveAspectRatio: "xMidYMid meet" });
+      const holder = svgMk("g"), over = svgMk("g");
+      svg.appendChild(holder); svg.appendChild(over);
+      wrap.appendChild(svg);
+      return (ef.panes[name] = { wrap: wrap, svg: svg, holder: holder, over: over, geo: null, segs: [] });
+    }
+    function efBuild() {
+      if (ef.box) return;
+      ef.box = document.createElement("div"); ef.box.id = "embedFocus";
+      ef.label = document.createElement("div"); ef.label.className = "ef-label";
+      ef.stage = document.createElement("div"); ef.stage.className = "ef-stage";
+      ["next", "cur"].forEach(function (n) { ef.stage.appendChild(efPane(n).wrap); });
+      ef.box.appendChild(ef.label); ef.box.appendChild(ef.stage);
+      document.body.appendChild(ef.box);
+    }
+    function efDgSet(n) {   // 대강 자리(정간 번호) — render의 dgSetFor와 같은 셈
+      const set = new Set(), g = parseDaegang(daegangTextFor(n), n).groups;
+      if (g) { let a = 0; for (let k = 0; k < g.length - 1; k++) { a += g[k]; set.add(a); } }
+      return set;
+    }
+    function efGakCount() {
+      const k = Object.keys(playGeom)[0];
+      return k == null ? 0 : Object.keys(playGeom[k]).length;
+    }
+    // 한 각 그리기 — 돌려주는 것은 겹그림(이름·막대·누르기)이 쓸 자리
+    function efDraw(pane, g, withJd) {
+      const host = pane.holder, C = EF_C;
+      host.textContent = "";
+      pane.over.textContent = ""; pane.segs = [];
+      const P = parts.length, nb = beatsAt(g), jb = defBeats();
+      const hasJd = withJd && $("wantJangdan").checked && /[^\s|]/.test($("jangdan").value || "");
+      const W = P * C, jx = W + C * 0.55, right = hasJd ? jx + C : W;
+      const rows = Math.max(nb, hasJd ? jb : 0);
+      const top = withJd ? C * 0.95 : C * 0.3, M = C * 0.35;
+      pane.svg.setAttribute("viewBox", [-M, -top, right + M * 2, rows * C + top + M].join(" "));
+      host.appendChild(rect(-M, -top, right + M * 2, rows * C + top + M, 0, { fill: "#fff", stroke: "none" }));
+      const cols = [];
+      ornCollect = false;   // 시김새 수정 목록에 넣지 않는다(읽기 전용 그림)
+      try {
+        parts.forEach(function (p, pi) {
+          const x = W - (pi + 1) * C;
+          cols.push({ pi: pi, x: x });
+          const parsed = parseMelodyOffsets(pi === activePart ? melodyFull : (p.melody || ""));
+          const cells = parsed[g] || [];
+          const st = ((pi === activePart ? cellStyles : p.cellStyles) || {})[g] || {};
+          for (let j = 0; j < nb; j++) {
+            if (st[j] && st[j].fill) host.appendChild(rect(x, j * C, C, C, 0, { fill: st[j].fill, stroke: "none" }));
+          }
+          for (let j = 0; j < Math.min(nb, cells.length); j++) {
+            const t = cells[j] && cells[j].text;
+            if (t) drawCell(host, x, j * C, C, t, g, j, 0);
+          }
+          host.appendChild(line(x, 0, x, nb * C, pi === P - 1 ? T_THICK : T_THIN));
+          host.appendChild(line(x + C, 0, x + C, nb * C, pi === 0 ? T_THICK : T_THIN));
+        });
+        // 가로줄 — 위·아래는 굵게, 대강은 대강선, 나머지는 가는 줄(악보와 같은 굵기)
+        function hLines(x0, x1, n, dg) {
+          for (let j = 0; j <= n; j++) {
+            const w = (j === 0 || j === n) ? T_THICK : dg.has(j) ? T_DAEGANG : T_THIN;
+            host.appendChild(line(x0, j * C, x1, j * C, w));
+          }
+        }
+        hLines(0, W, nb, efDgSet(nb));
+        if (hasJd) {
+          const jcells = (parseMelodyOffsets($("jangdan").value)[0]) || [];
+          for (let j = 0; j < Math.min(jb, jcells.length); j++) {
+            const t = jcells[j] && jcells[j].text;
+            if (t) drawJangdanCell(host, jx, j * C, C, C, t);
+          }
+          host.appendChild(line(jx, 0, jx, jb * C, T_THICK));
+          host.appendChild(line(jx + C, 0, jx + C, jb * C, T_THICK));
+          hLines(jx, jx + C, jb, efDgSet(jb));
+          const lab = svgMk("text", { x: jx + C / 2, y: -top * 0.44, "text-anchor": "middle",
+            "font-size": (C * 0.27).toFixed(3), "font-family": CJK, fill: "#a39a8e" });
+          lab.textContent = "장단";
+          host.appendChild(lab);
+        }
+      } finally { ornCollect = true; }
+      pane.geo = { C: C, top: top, nb: nb, jb: jb, jx: hasJd ? jx : null, cols: cols };
+    }
+    // 지금 각 위의 악기 이름 — 이름은 먹색, 그 밑에 막대와 같은 색의 짧은 띠.
+    // 열(이름 + 그 악기의 정간)을 누르면 그 악기 소리를 끄고 켠다(부모에게 jgb-embed-toggle). 소리가 꺼진
+    // 악기는 열을 흰 막으로 흐리게 덮는다 — 무엇이 꺼졌는지 악보에서 바로 보이게.
+    function efNames(pane, cols) {
+      const geo = pane.geo;
+      pane.over.querySelectorAll(".ef-name").forEach(function (n) { n.remove(); });
+      if (!geo) return;
+      const C = geo.C, top = geo.top;
+      geo.cols.forEach(function (c) {
+        const info = (cols && cols[c.pi]) || {};
+        const cx = c.x + C / 2;
+        const first = pane.over.firstChild;   // 이름·막은 재생 막대 **아래** 층
+        const add = function (n) { pane.over.insertBefore(n, first); };
+        if (info.dim) add(svgMk("rect", { class: "ef-name", x: c.x, y: 0, width: C, height: geo.nb * C,
+          fill: "#fff", "fill-opacity": 0.6 }));
+        const t = svgMk("text", { class: "ef-name", x: cx, y: -top * 0.44, "text-anchor": "middle",
+          "font-size": (C * 0.27).toFixed(3), "font-family": CJK, fill: info.dim ? "#a39a8e" : "#3a332c" });
+        t.textContent = info.name || "";
+        const bar = svgMk("rect", { class: "ef-name", x: cx - C * 0.2, y: -top * 0.27, width: C * 0.4,
+          height: C * 0.045, rx: C * 0.022, fill: info.color || "#3a332c", "fill-opacity": info.dim ? 0.3 : 0.9 });
+        add(t); add(bar);
+        if (info.toggle) {
+          const hit = svgMk("rect", { class: "ef-name ef-hit", x: c.x, y: -top, width: C, height: geo.nb * C + top });
+          const tip = svgMk("title"); tip.textContent = (info.name || "") + (info.dim ? " 음소거 해제" : " 음소거");
+          hit.appendChild(tip);
+          hit.addEventListener("click", function () { sendToggle(c.pi); });
+          pane.over.appendChild(hit);   // 누르기는 맨 위
+        }
+      });
+    }
+    // 재생 막대 — 악기 열마다 그 색, 장단 열엔 옅은 먹색(같은 높이에 같이 흐른다)
+    function efLine(pane, d) {
+      const geo = pane.geo;
+      if (!geo) return;
+      const n = geo.cols.length + (geo.jx != null ? 1 : 0);
+      while (pane.segs.length < n) {
+        const ln = svgMk("rect", { "pointer-events": "none" });
+        const hit = pane.over.querySelector(".ef-hit");
+        pane.over.insertBefore(ln, hit); pane.segs.push(ln);
+      }
+      const ok = typeof d.gak === "number" && !d.idle;
+      const C = geo.C, cell = d.cell | 0, frac = Math.max(0, Math.min(1, +d.frac || 0));
+      const y = (cell + frac) * C, th = C * 0.05;
+      pane.segs.forEach(function (ln, i) {
+        const c = geo.cols[i];
+        if (!ok || (c && cell >= geo.nb) || (!c && cell >= geo.jb)) { ln.style.display = "none"; return; }
+        ln.style.display = "";
+        const info = c ? ((d.cols && d.cols[c.pi]) || {}) : {};
+        svgSet(ln, { x: c ? c.x : geo.jx, y: y - th / 2, width: C, height: th,
+          fill: c ? (info.color || "#3a332c") : "#3a332c",
+          "fill-opacity": c ? (info.dim ? 0.25 : 0.9) : 0.35 });
+      });
+    }
+    function sendToggle(pi) {
+      if (window.parent !== window) window.parent.postMessage({ type: "jgb-embed-toggle", part: pi }, EMBED_TARGET);
+    }
+    // '악보 전체'에서는 밴드마다 맨 오른쪽 각 위의 **악기 이름**을 누른다(열 전체를 누르게 하면 악보를
+    // 훑다 잘못 누르기 쉽다). 꺼진 악기는 그 이름을 흰 막으로 흐리게 덮는다. 악보를 다시 그리면 새로 단다.
+    let tog = null;
+    function sheetToggles(cols) {
+      if (!tog || tog.src !== pageSvgs[0] || (tog.items[0] && !tog.items[0].g.isConnected)) {
+        if (tog) tog.items.forEach(function (it) { it.g.remove(); });
+        tog = { src: pageSvgs[0], items: [], key: "" };
+        const spots = {};   // 밴드(쪽·윗선) × 파트 → 그 밴드에서 가장 오른쪽 각의 첫 정간
+        if (Object.keys(playGeom).length > 1) Object.keys(playGeom).forEach(function (k) {   // 이름은 총보에만 있다
+          Object.keys(playGeom[k]).forEach(function (g) {
+            const row = playGeom[k][g], c = row[Math.min.apply(null, Object.keys(row).map(Number))];
+            if (!c) return;
+            const key = c.page + ":" + c.y.toFixed(2) + ":" + k;
+            if (!spots[key] || c.x > spots[key].c.x) spots[key] = { pi: Number(k), c: c };
+          });
+        });
+        Object.keys(spots).forEach(function (key) {
+          const sp = spots[key], c = sp.c, svg = pageSvgs[c.page];
+          if (!svg) return;
+          const g = svgMk("g", { class: "no-print embed-tog" });
+          const at = { x: c.x, y: c.y - c.h * 0.46, width: c.w, height: c.h * 0.44 };
+          const veil = svgMk("rect", Object.assign({ fill: "#fff", "fill-opacity": 0.75, "pointer-events": "none" }, at));
+          const hit = svgMk("rect", Object.assign({ class: "tog-hit" }, at));
+          const tip = svgMk("title"); hit.appendChild(tip);
+          hit.addEventListener("click", function () { sendToggle(sp.pi); });
+          g.appendChild(veil); g.appendChild(hit); svg.appendChild(g);
+          tog.items.push({ pi: sp.pi, g: g, veil: veil, tip: tip });
+        });
+      }
+      const key = JSON.stringify((cols || []).map(function (c) { return [c.name, !!c.dim, !!c.toggle]; }));
+      if (key === tog.key) return;
+      tog.key = key;
+      tog.items.forEach(function (it) {
+        const info = (cols && cols[it.pi]) || {};
+        it.g.style.display = info.toggle ? "" : "none";
+        it.veil.style.display = info.dim ? "" : "none";
+        it.tip.textContent = (info.name || "") + (info.dim ? " 음소거 해제" : " 음소거");
+      });
+    }
+    function focusUpdate(d) {
+      if (viewMode !== "focus") return;
+      efBuild();
+      if (ef.src !== pageSvgs[0]) { ef.src = pageSvgs[0]; ef.gak = -1; ef.next = null; }   // 악보를 다시 그렸다
+      const g = typeof d.gak === "number" ? d.gak : 0;
+      // 같은 각도 반복 차례에 따라 다음에 들릴 각이 달라진다.
+      const next = Number.isInteger(d.nextGak) ? d.nextGak : g + 1;
+      if (next !== ef.next) {
+        const hasNext = next >= 0 && next < efGakCount();
+        ef.panes.next.wrap.style.display = hasNext ? "" : "none";
+        if (hasNext) efDraw(ef.panes.next, next, false);
+        ef.next = next;
+      }
+      if (g !== ef.gak) {
+        efDraw(ef.panes.cur, g, true);
+        const nm = gakNames && gakNames[g] ? "  ·  " + gakNameDisplay(gakNames[g]) : "";
+        ef.label.textContent = (g + 1) + "각" + nm;
+        if (ef.gak >= 0) { ef.stage.classList.remove("turn"); void ef.stage.offsetWidth; ef.stage.classList.add("turn"); }
+        ef.gak = g;
+        ef.namesKey = "";
+      }
+      const key = JSON.stringify((d.cols || []).map(function (c) { return [c.name, c.color, c.dim, c.toggle]; }));
+      if (key !== ef.namesKey) { efNames(ef.panes.cur, d.cols); ef.namesKey = key; }
+      efLine(ef.panes.cur, d);
+    }
+    function setViewMode(m) {
+      viewMode = m === "focus" ? "focus" : "sheet";
+      document.body.classList.toggle("embed-focus", viewMode === "focus");
+      if (viewMode === "focus") focusUpdate(lastHead || {});
+    }
+
     // 읽기 전용 — 단축키(되돌리기·붙여넣기 등)가 악보를 바꾸지 않게 캡처 단계에서 막는다
     window.addEventListener("keydown", function (e) { e.stopImmediatePropagation(); }, true);
     window.addEventListener("message", function (e) {
@@ -9760,6 +10066,27 @@
         if (d.on) playMelody();
         return;
       }
+      // 짚기 — 부모가 정한 자리(각·정간)를 재생 하이라이트로 비춘다(감상 도구 listen.html이
+      // 음원 시각을 각·정간으로 바꿔 보낸다). 보이는 악기 열 전부에 같은 자리가 뜬다.
+      // gak이 없으면 지운다. follow면 그 칸이 화면 밖일 때 보이는 곳으로 굴린다.
+      if (d && d.type === "jgb-embed-mark") {
+        if (playing) return;   // 편집기 제 재생이 우선
+        if (typeof d.gak !== "number") { highlightPlay([]); return; }
+        const spot = { gak: d.gak, cell: d.cell | 0 };
+        highlightPlay(Object.keys(playGeom).map(function () { return spot; }));
+        if (d.follow) embedScrollTo(spot);
+        return;
+      }
+      if (d && d.type === "jgb-embed-head") {
+        if (playing) return;
+        highlightPlay([]);
+        lastHead = d;
+        if (viewMode === "focus") { showHead(Object.assign({}, d, { follow: false })); focusUpdate(d); }
+        else showHead(d);
+        if (d.cols) sheetToggles(d.cols);
+        return;
+      }
+      if (d && d.type === "jgb-embed-view") { setViewMode(d.mode); return; }
       if (!d || d.type !== "jgb-embed-doc" || !d.doc || typeof d.doc !== "object") return;
       try {
         restoreFromState(d.doc);
@@ -9767,10 +10094,12 @@
         const c = d.doc.controls || {};
         const key = [c.beats, c.gakBeats, c.staffBar, c.staffUnit].join("|");
         if (key !== layoutKey) { centerPreview(); layoutKey = key; }
-        window.parent.postMessage({ type: "jgb-embed-drawn",
+        lastHead = null;
+        if (viewMode === "focus") focusUpdate({});
+        window.parent.postMessage({ type: "jgb-embed-drawn", version: d.version,
           pages: document.querySelectorAll("#sheet .page").length }, EMBED_TARGET);
       } catch (err) {
-        window.parent.postMessage({ type: "jgb-embed-drawn", error: String(err && err.message || err) }, EMBED_TARGET);
+        window.parent.postMessage({ type: "jgb-embed-drawn", version: d.version, error: String(err && err.message || err) }, EMBED_TARGET);
       }
     });
     fitZoom("width");

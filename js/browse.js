@@ -79,6 +79,7 @@
     const a = document.createElement("a");
     a.className = "sc-card";
     a.href = editorUrl(s.id, s.kind);
+    a.dataset.title = String(s.title || "").normalize("NFC");   // 합주 감상 표시(decorateListen)가 곡을 찾는 열쇠
 
     const thumb = document.createElement("div");
     thumb.className = "sc-thumb" + (s.kind === "perc" ? " sc-thumb-perc" : "");
@@ -137,6 +138,47 @@
     return a;
   }
 
+  // ---------- 합주 감상(감상 화면으로) ----------
+  // 국악원 정악보 가운데 합주 녹음이 있는 곡의 카드에 '▶ 합주 감상'을 단다(감상 화면 listen.html로 간다).
+  // 재생 가능한 곡이 있는 경우에만 감상 화면으로 연결한다.
+  // 짝이 짐작인 곡(가곡 남녀창 미확인)은 달지 않는다. 한 정간보에 녹음이 여럿(장별)이면 번호가 가장 앞선 것으로 간다.
+  let listenAsk = null;
+  function askListen() {
+    if (!listenAsk) {
+      listenAsk = window.JGB_LISTEN_API.songs()
+        .then(function (j) {
+          const m = new Map();
+          ((j && j.songs) || []).filter(function (x) { return x.score && !/미확인/.test(x.why || ""); })
+            .sort(function (a, b) { return a.num.localeCompare(b.num); })
+            .forEach(function (x) { const k = x.score.normalize("NFC"); if (!m.has(k)) m.set(k, x.num); });
+          return m;
+        })
+        .catch(function () { return new Map(); });
+    }
+    return listenAsk;
+  }
+  function decorateListen() {
+    if (tab !== "ngc" || !window.JGB_LISTEN_API) return;
+    askListen().then(function (m) {
+      if (!m.size || tab !== "ngc") return;
+      document.querySelectorAll("#scGrid .sc-card[data-title]").forEach(function (a) {
+        const num = m.get(a.dataset.title);
+        if (!num || a.querySelector(".sc-listen")) return;
+        // 카드 전체가 링크(<a>)라 안에 <a>를 또 둘 수 없다 — 누르면 카드의 이동을 막고 감상 화면으로 보낸다
+        const b = document.createElement("span");
+        b.className = "sc-listen";
+        b.setAttribute("role", "link");
+        b.tabIndex = 0;
+        b.textContent = "▶ 합주 감상";
+        b.title = "이 곡의 합주 음원을 정간보와 함께 감상합니다";
+        const go = function (e) { e.preventDefault(); e.stopPropagation(); location.href = "listen.html#" + num; };
+        b.addEventListener("click", go);
+        b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") go(e); });
+        a.querySelector(".sc-thumb").appendChild(b);   // 미리보기 그림 오른쪽 아래 — 꼬리표 줄에 끼우면 '본 횟수'가 밀려 줄이 넘쳤다
+      });
+    });
+  }
+
   // ---------- 목록 ----------
   function setStatus(msg, kind) {
     const el = $("scStatus");
@@ -177,6 +219,7 @@
         const grid = $("scGrid");
         items.forEach(function (s) { grid.appendChild(cardEl(s)); });
         offset += items.length;
+        decorateListen();
 
         if (total === 0) {
           setStatus(q ? ("'" + q + "'에 해당하는 악보가 없습니다.")

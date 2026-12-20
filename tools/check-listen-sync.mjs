@@ -1,0 +1,97 @@
+// 감상 도구의 시간 셈(js/listen-sync.js) 검사 — node tools/check-listen-sync.mjs
+import { readFileSync } from "fs";
+import vm from "vm";
+import assert from "assert/strict";
+
+const box = { module: { exports: {} } };
+vm.runInNewContext(readFileSync(new URL("../js/listen-timing.js", import.meta.url), "utf8"), box);
+vm.runInNewContext(readFileSync(new URL("../js/listen-sync.js", import.meta.url), "utf8"), box);
+const S = box.module.exports;
+const eq = (a, b, msg) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b, msg);
+
+// 각별 정간 수: 기본 20, 첫 각 15
+const doc = { controls: { beats: 20, gakBeats: "1:15", gakCount: 3 }, parts: [{ melody: "a\nb\nc" }] };
+const beats = S.gakBeatsOf(doc);
+eq(beats, [15, 20, 20], "gakBeats 예외");
+eq(S.gakStarts(beats), [0, 15, 35, 55], "각 시작");
+
+// 맞춤 둘: 0초=0각, 15초=1각 → 1정간/초
+const A = [{ t: 0, gak: 0 }, { t: 15, gak: 1 }];
+eq(S.spotAt(-1, A, beats), null, "첫 맞춤 앞은 비움");
+eq(S.spotAt(0, A, beats), { gak: 0, cell: 0 }, "시작");
+eq(S.spotAt(14.9, A, beats), { gak: 0, cell: 14 }, "첫 각 끝");
+eq(S.spotAt(15, A, beats), { gak: 1, cell: 0 }, "둘째 각 시작");
+eq(S.spotAt(20.5, A, beats), { gak: 1, cell: 5 }, "끝 뒤는 마지막 빠르기로");
+eq(S.spotAt(60, A, beats), null, "곡 끝을 넘으면 비움");
+// 각 길이가 달라도 정간 단위로 보간한다: 0초=1각, 10초=2각 → 2정간/초
+eq(S.spotAt(5, [{ t: 0, gak: 1 }, { t: 10, gak: 2 }], beats), { gak: 1, cell: 10 }, "정간 단위 보간");
+// 맞춤 하나면 fallbackRate
+eq(S.spotAt(3, [{ t: 1, gak: 2 }], beats, 2), { gak: 2, cell: 4 }, "맞춤 하나");
+
+// 소수 자리: 2.25초 = 2.25정간 → 0각 2정간의 1/4 지점. 각 경계(15정간)는 다음 각의 맨 위
+eq(S.posAt(2.25, A, beats), 2.25, "소수 자리");
+eq(S.spotOfPos(2.25, beats), { gak: 0, cell: 2, frac: 0.25 }, "정간 안 몫");
+eq(S.spotOfPos(15, beats), { gak: 1, cell: 0, frac: 0 }, "각 경계");
+eq(S.spotOfPos(55, beats), null, "곡 끝");
+
+// 짐작: 같은 정간보를 길이 1:1로 나눈 두 음원
+const sib = [{ num: "0001", duration: 100 }, { num: "0002", duration: 100 }];
+const b4 = [10, 10, 10, 10];
+eq(S.guessAnchors(sib[0], sib, b4), [{ t: 0, gak: 0 }, { t: 100, gak: 2 }], "앞 음원");
+eq(S.guessAnchors(sib[1], sib, b4), [{ t: 0, gak: 2 }, { t: 100, gak: 4 }], "뒤 음원");
+
+// 장이 빠져도 그 음원의 범위를 쓴다. 수록본이나 정간 수가 달라지면 녹음별 값을 쓰지 않는다.
+function recorded(num, beats, changes) {
+  const r = box.JGB_LISTEN_TIMING[num];
+  const song = { num, score: r.name, duration: r.duration, ...changes };
+  return S.guessAnchors(song, [song], beats);
+}
+const pyeong = Array(17).fill(20);
+eq(recorded("0008", pyeong)[0].gak, 11, "평조회상 상령산 4장");
+eq(recorded("0008", pyeong, { duration: 230 })[0].gak, 0, "다른 길이");
+eq(recorded("0008", pyeong, { score: "다른 악보" })[0].gak, 0, "다른 악보");
+eq(recorded("0008", [...pyeong.slice(1), 18])[0].gak, 0, "달라진 정간 수");
+const sang = [15, ...Array(13).fill(20)], first = recorded("0001", sang);
+eq(S.spotAt(8.5, first, sang), null, "장단 전주");
+eq(S.spotAt(17.6, first, sang), { gak: 0, cell: 5 }, "피리 진입");
+eq(S.spotAt(24.8, first, sang), { gak: 0, cell: 9 }, "대금 진입");
+eq(S.spotAt(35.55, first, sang), { gak: 1, cell: 0 }, "둘째 각");
+eq(S.spotAt(41, first, sang), { gak: 1, cell: 6 }, "각 안의 빠르기 변화");
+eq(S.spotAt(130, first, sang), null, "반복 전주");
+eq(S.spotAt(136.35, first, sang), { gak: 0, cell: 0 }, "두 번째 연주");
+
+const garak = [...Array(9).fill(10), 8], third = recorded("0036", garak);
+eq(third.length, 18, "가락덜이 3장 아홉 번");
+for (let k = 1; k < 9; k++) {
+  const t = third[2 * k].t;
+  eq(S.spotAt(t - 0.001, third, garak), { gak: 9, cell: 7 }, "반복 직전");
+  eq(S.nextGak(t - 0.001, 9, third), 7, "반복 미리 보기");
+  eq(S.spotAt(t, third, garak), { gak: 7, cell: 0 }, "같은 시각에 처음으로");
+}
+eq(S.nextGak(325, 9, third), -1, "마지막 연주에는 미리 보기 없음");
+eq(S.spotAt(326, third, garak), null, "마지막 여운");
+const ujo = Array(36).fill(12);
+ujo[26] = 6;
+const moved = recorded("0048", ujo);
+for (const [t, gak, next] of [[108.1,17,26], [108.2,26,18], [111.2,18,19], [159.1,25,27], [159.2,27,28]]) {
+  eq(S.spotAt(t, moved, ujo).gak, gak, "우조가락도드리 연주 순서");
+  eq(S.nextGak(t, gak, moved), next, "우조가락도드리 다음 각");
+}
+
+// 녹음별 표의 단위, 연주 범위, 경계 순서 검사. 음원 파일 없이도 실행한다.
+for (const r of Object.values(box.JGB_LISTEN_TIMING)) {
+  assert.ok(0 <= r.from && r.from < r.to && r.to <= r.size, r.num);
+  assert.ok(r.start >= 0 && r.unit > 0 && r.count >= 1, r.num);
+  const pts = r.points || [[0, 0], [r.cells, r.cells]];
+  eq(pts[0], [0, 0], r.num);
+  eq(pts.at(-1)[1], r.cells, r.num);
+  const length = pts.at(-1)[0] * r.unit;
+  const period = r.period || length;
+  assert.ok(period >= length && r.start + (r.count - 1) * period + length <= r.duration + 0.25, r.num);
+  for (let i = 1; i < pts.length; i++) {
+    const [pulse, cell] = pts[i], [prev, before] = pts[i - 1];
+    assert.ok(pulse >= prev && cell >= 0 && cell <= r.cells, r.num);
+    assert.ok(pulse === prev || cell > before, r.num);
+  }
+}
+console.log("check-listen-sync: 통과");

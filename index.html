@@ -115,6 +115,23 @@ setTimeout(function () { document.documentElement.classList.remove("hm-boot"); }
       <span class="hm-extra" id="hmCounts" hidden></span>
     </a>
 
+    <!-- 합주 감상 — 문의·제안과 같은 낮은 띠(2026-12-20 사용자 확정 — 문을 넷으로 늘리지 않는다).
+         감상 서버에서 재생 가능한 목록을 받은 뒤 표시한다. -->
+    <a class="hm-bar" href="listen.html" id="hmListen" hidden>
+      <!-- 정간 한 줄 + 퍼져 나가는 소리 -->
+      <svg class="hm-bar-ill" viewBox="0 0 48 36" aria-hidden="true">
+        <g class="hm-sheet"><rect x="6" y="3" width="14" height="30"/></g>
+        <path class="hm-grid" d="M6 10.5 H20 M6 18 H20 M6 25.5 H20"/>
+        <g class="hm-ink"><circle cx="13" cy="14.2" r="1.6"/></g>
+        <path class="hm-grid" d="M27 12 Q31 18 27 24 M33 8 Q39 18 33 28 M39 4 Q47 18 39 32" fill="none"/>
+      </svg>
+      <span class="hm-bar-text">
+        <span class="hm-name">합주 감상</span>
+        <span class="hm-desc">국립국악원 정악 합주 음원을 악기별로 조절하며 정간보와 함께 감상할 수 있습니다.</span>
+      </span>
+      <span class="hm-bar-go" aria-hidden="true">→</span>
+    </a>
+
     <!-- 문의·제안 — 두 문 **아래 길게 한 줄**(2026-10-01 사용자 요청, 예전엔 윗줄 오른쪽의
          작은 글자 링크라 눈에 안 띄었다). 문 두 짝과 무게를 맞추지 않고 낮은 띠로 둔다 —
          악보를 쓰고 나누는 일이 아니라 앱에 대해 묻는 곳이라서. 칸 전체가 링크인 것은 문과 같다.
@@ -143,7 +160,8 @@ setTimeout(function () { document.documentElement.classList.remove("hm-boot"); }
 
 <script src="js/analytics.js"></script>
 <script src="js/cloud-config.js"></script>
-<script src="js/home.js"></script>
+<script src="js/listen-service.js"></script>
+<script src="js/home.js?v=listen1"></script>
 <script src="assets/brand/animation-v3/model.js?v=25"></script>
 <script src="js/home-magpie.js?v=19"></script>
 </body>

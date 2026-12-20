@@ -1,0 +1,208 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>우물사이 · 곡별 악기 사진</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#f8f7f3;color:#28251e;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+header{background:white;border-bottom:1px solid #e6e2d8}
+main,header div{width:min(92%,1110px);margin:auto}
+header div{display:flex;align-items:center;gap:10px;height:62px}
+header img{width:66px;height:auto}
+#brandWord{width:91px}
+header span{font-size:14px;border-left:1px solid #ded9cd;margin-left:8px;padding-left:18px;color:#665d4e}
+main{padding:28px 0 48px}
+h1,h2{font:700 26px/1.4 AppleMyungjo,"Nanum Myeongjo",serif;margin:0;letter-spacing:-.6px}
+button{font:600 14px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;border:0;border-radius:6px;background:none;padding:9px 14px;color:#645e54;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #926330;outline-offset:3px}
+button:hover{background:#ece9df}
+.switch{background:#ebe8df;padding:3px;border-radius:8px;display:flex;align-items:center}
+.switch button[aria-pressed=true]{color:#704e1d;background:white;box-shadow:0 1px 3px #43392122}
+a{color:inherit;text-underline-offset:3px}
+a:hover{color:#85591e}
+
+#lib{scroll-margin-top:20px}#lib h1{margin-bottom:8px}.albumhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 10px}
+#strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:20px}
+#strip button{border:1px solid #e2dbce;background:#fff;padding:5px 5px 10px}#strip img{width:100%;aspect-ratio:1.5;object-fit:contain;border-radius:4px;margin-bottom:10px;cursor:pointer}
+#strip button[aria-pressed=true]{outline:2px solid #946c32;color:#674410;background:#fff8eb}
+#album{margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:white;border:1px solid #e3dbcb;border-radius:7px;overflow:hidden}
+#album .selected{background:#eeeae2;display:grid;align-items:center}
+#big{width:100%;max-height:430px;object-fit:contain;cursor:auto}
+aside{padding:clamp(16px,3vw,36px);align-self:center}aside h3{font:700 26px AppleMyungjo,serif;margin:0 0 10px}aside a{display:inline-block;font-size:14px;margin:10px 18px 0 0}
+#roll{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:16px 0}#roll button{border:0;padding:0;border-radius:2px}#roll button[aria-pressed=true]{outline:2px solid #946c32}#roll img{cursor:pointer;aspect-ratio:1.5;object-fit:contain;width:100%}
+#count{font-size:14px;color:#765323}#lib p,section p{margin:10px 0}
+@media(max-width:760px){#album{grid-template-columns:1fr}#strip{grid-template-columns:repeat(3,1fr)}#strip button{font-size:12px}.albumhead .switch{margin:0}.albumhead button{padding:9px 10px;font-size:12px}#strip img{margin-bottom:4px}}
+
+#lib .albumhead{margin:0 0 14px}
+#lib h1{margin:0}
+#suites{display:flex;gap:4px 22px;flex-wrap:wrap;border-bottom:1px solid #dcd6c9;margin-bottom:13px}
+#suites button{border-radius:0;padding:10px 2px;color:#686359;border-bottom:2px solid transparent;font-size:15px}
+#suites button[aria-pressed=true]{border-color:#805f2d;color:#76521f;font-weight:750}
+#works{display:grid;gap:6px}
+#works button{font-weight:500;background:#fffefa;color:#5a5349;display:flex;align-items:center;gap:20px;border:1px solid #e3ded3;text-align:left;padding:12px 16px;line-height:1.7}
+#works button[aria-pressed=true]{color:#684617;border-color:#b49a70;background:#faf3e4}
+#works button:hover{border-color:#947342}
+#works button strong{flex:none;display:flex;align-items:center;gap:10px;min-width:60px}
+#works button strong:before{content:'';display:inline-block;width:12px;height:12px;border:1px solid #bfb4a3;border-radius:50%}
+#works button[aria-pressed=true] strong:before{box-shadow:inset 0 0 0 3px #faf3e4;background:#87652d;border-color:#87652d}
+#works span{display:flex;flex-wrap:wrap;gap:3px 0}
+#works em{font-style:normal;white-space:nowrap}
+#works em:not(:last-child):after{content:'·';margin:0 9px;color:#af9a75}
+#lib #count{font-size:13px;margin:13px 0 0;color:#686256}
+#strip{margin-top:13px}
+#strip h4{grid-column:1/-1;margin:6px 0 0;font-size:14px;color:#786038}
+@media(max-width:760px){#suites{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:10px}#suites button{font-size:13px;padding:10px 1px}#suites button[aria-pressed=true]{background:#ece5d7;border-radius:5px;border-color:transparent}#works button{font-size:13px;gap:8px;padding:10px}#works button strong{min-width:52px;gap:6px}#works em:not(:last-child):after{margin:0 6px}#lib .albumhead{gap:8px}}
+#lib #count:empty{display:none}
+#strip{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+#strip button{max-width:190px;width:100%;justify-self:start}
+#strip button:hover{border-color:#af956d}
+#album{scroll-margin-top:15px}
+.selected{position:relative}
+.selected button{position:absolute;top:50%;transform:translateY(-50%);height:40px;width:40px;padding:0;border-radius:50%;background:#ffffffdf;color:#342d25;box-shadow:0 1px 4px #332a1d22;display:grid;place-items:center}
+.selected button:hover{background:white}
+.prev{left:12px}.next{right:12px}
+#save svg,.selected svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.title,.meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#info{font:13px ui-monospace,Menlo,monospace;color:#706a5d}
+#roll{margin:23px 0;gap:10px}
+#roll button{overflow:hidden;border-radius:4px}
+#roll img{display:block}
+.meta{border-top:1px solid #e9e5dc;padding-top:12px;color:#6b655b}
+.meta a{margin:0;font-size:inherit}
+.meta small{font-size:12px}
+#save{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f6f4ee;flex:none}
+@media(max-width:760px){header div{height:50px}header img{width:49px}#brandWord{width:76px}header span{font-size:12px}main{padding:20px 0 30px}h1,h2{font-size:22px}#strip{grid-template-columns:repeat(3,1fr)}#roll{gap:8px;margin:16px 0}#range{width:100%}#range button{flex:1;padding:10px 2px;font-size:13px}.meta small{font-size:11px}#album{margin-top:18px}.selected button{width:34px;height:34px}.prev{left:7px}.next{right:7px}}
+</style></head><body><header><div><img alt="" src="data:image/png;base64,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"><svg id="brandWord" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4011 776" role="img" aria-label="우물사이"><path fill="currentColor" d="M0 553V456H835V553ZM489 650C489 669 482 687 469 700C455 715 438 722 418 722C396 722 380 715 366 700C353 687 346 669 346 650C346 630 353 614 366 599C380 586 396 578 418 578C438 578 455 586 469 599C482 614 489 630 489 650ZM304 199C304 214 307 228 313 240C319 254 326 265 337 274C347 284 359 292 374 297C387 303 402 305 418 305C433 305 448 303 462 297C476 292 487 284 498 274C508 265 516 254 522 240C528 228 531 214 531 199C531 185 528 172 522 158C516 145 508 134 498 124C487 114 476 107 462 101C448 95 433 92 418 92C402 92 387 95 374 101C359 107 347 114 337 124C326 134 319 145 313 158C307 172 304 185 304 199ZM204 199C204 172 210 146 222 121C232 98 248 77 267 58C287 41 309 26 335 15C360 6 388 0 418 0C447 0 474 6 500 15C525 26 548 41 568 58C587 77 603 98 614 121C625 146 631 172 631 199C631 226 625 252 614 275C603 301 587 322 568 339C548 358 525 372 500 382C474 393 447 398 418 398C388 398 360 393 335 382C309 372 287 358 267 339C248 322 232 301 222 275C210 252 204 226 204 199ZM1075 383V291H1910V383H1549C1553 393 1556 401 1556 407C1556 423 1549 436 1535 446H1861V654H1227V689H1861V776H1124V568H1758V533H1124V446H1449C1443 441 1438 435 1435 429C1431 423 1429 415 1429 407C1429 399 1431 391 1436 383ZM1153 247V14H1832V247ZM1256 155H1729V107H1256ZM2878 747H2775V19H2878ZM3056 337C3056 357 3050 373 3037 387C3023 401 3007 407 2987 407C2965 407 2949 401 2936 387C2923 373 2917 357 2917 337C2917 318 2923 302 2936 288C2949 274 2965 268 2987 268C3007 268 3023 274 3037 288C3050 302 3056 318 3056 337ZM2403 68 2684 582 2597 640 2403 271 2218 640 2131 582ZM4011 747H3908V19H4011ZM3225 349C3225 312 3231 277 3245 244C3256 213 3275 185 3298 162C3320 139 3348 120 3380 107C3411 94 3445 87 3482 87C3519 87 3554 94 3586 107C3617 120 3643 139 3667 162C3689 185 3707 213 3721 244C3734 277 3740 312 3740 349C3740 387 3734 422 3721 453C3707 486 3689 513 3667 536C3643 560 3617 578 3586 591C3554 604 3519 611 3482 611C3445 611 3411 604 3380 591C3348 578 3320 560 3298 536C3275 513 3256 486 3245 453C3231 422 3225 387 3225 349ZM3328 349C3328 372 3331 395 3339 414C3345 434 3355 452 3369 466C3382 482 3398 494 3417 501C3436 510 3457 514 3482 514C3506 514 3528 510 3547 501C3566 494 3582 482 3596 466C3610 452 3619 434 3627 414C3634 395 3638 372 3638 349C3638 326 3634 304 3627 284C3619 265 3610 247 3596 232C3582 217 3566 206 3547 197C3528 189 3506 184 3482 184C3457 184 3436 189 3417 197C3398 206 3382 217 3369 232C3355 247 3345 265 3339 284C3331 304 3328 326 3328 349Z"/></svg><span><a style="text-decoration:none;color:inherit" href="listen.html">합주 감상</a></span></div></header>
+<main id="lib"><div class="albumhead"><h1>곡별 악기 사진</h1><div role="group" aria-label="편성 범위" class="switch" id="range"><button>개별 감상 악기</button><button>전체 편성</button><button>모든 악기</button></div></div>
+<div id="browsePhotos"><div id="suites" role="group" aria-label="모음곡"></div><div id="works" role="group" aria-label="악기 구성이 같은 곡"></div></div><p id="count" aria-live="polite"></p><div id="strip"></div>
+
+<div id="album">
+<div class="selected">
+<img id="big" alt="">
+<button class="prev" aria-label="이전 사진" id="prev"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<button class="next" aria-label="다음 사진" id="next"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</div>
+<aside>
+<div class="title"><h2 id="name" aria-live="polite"></h2><span id="info" aria-live="polite"></span></div>
+<div id="roll" role="group" aria-label="다른 사진"></div>
+<div class="meta">
+<small>사진　<a id="orig" target="_blank" rel="noopener">국립국악원, 2017</a> · <a href="https://www.kogl.or.kr/info/licenseType1.do" target="_blank" rel="noopener">공공누리 제1유형</a></small>
+<a id="save" download aria-label="현재 사진 저장" title="사진 저장"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+</div>
+</aside>
+</div>
+</main><script>const lib={"7현아쟁": {"id": 3542, "url": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=3542", "title": "7현아쟁", "year": "2017", "license": "1", "credit": "국립국악원, 2017, 「7현아쟁」, 공공누리 제1유형", "files": ["7현아쟁_01_3542.jpg", "7현아쟁_02_3542.jpg", "7현아쟁_03_3542.jpg", "7현아쟁_04_3542.jpg", "7현아쟁_05_3542.jpg", "7현아쟁_06_3542.jpg", "7현아쟁_07_3542.jpg", "7현아쟁_08_3542.jpg", "7현아쟁_09_3542.jpg", "7현아쟁_10_3542.jpg", "7현아쟁_11_3542.jpg"], "images": ["assets/instruments/3542-01.jpg", "assets/instruments/3542-02.jpg", "assets/instruments/3542-03.jpg", "assets/instruments/3542-04.jpg", "assets/instruments/3542-05.jpg", "assets/instruments/3542-06.jpg", "assets/instruments/3542-07.jpg", "assets/instruments/3542-08.jpg", "assets/instruments/3542-09.jpg", "assets/instruments/3542-10.jpg", "assets/instruments/3542-11.jpg"]}, "9현아쟁": {"id": 3543, "url": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=3543", "title": "9현아쟁", "year": "2017", "license": "1", "credit": "국립국악원, 2017, 「9현아쟁」, 공공누리 제1유형", "files": ["9현아쟁_01_3543.jpg", "9현아쟁_02_3543.jpg", "9현아쟁_03_3543.jpg", "9현아쟁_04_3543.jpg", "9현아쟁_05_3543.jpg", "9현아쟁_06_3543.jpg", "9현아쟁_07_3543.jpg", "9현아쟁_08_3543.jpg", "9현아쟁_09_3543.jpg", "9현아쟁_10_3543.jpg", "9현아쟁_11_3543.jpg", "9현아쟁_12_3543.jpg"], "images": ["assets/instruments/3543-01.jpg", "assets/instruments/3543-02.jpg", "assets/instruments/3543-03.jpg", "assets/instruments/3543-04.jpg", "assets/instruments/3543-05.jpg", "assets/instruments/3543-06.jpg", "assets/instruments/3543-07.jpg", "assets/instruments/3543-08.jpg", "assets/instruments/3543-09.jpg", "assets/instruments/3543-10.jpg", "assets/instruments/3543-11.jpg", "assets/instruments/3543-12.jpg"]}, "거문고": {"id": 3544, "url": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=3544", "title": "거문고", "year": "2017", "license": "1", "credit": "국립국악원, 2017, 「거문고」, 공공누리 제1유형", "files": ["거문고_01_3544.jpg", "거문고_02_3544.jpg", "거문고_03_3544.jpg", "거문고_04_3544.jpg", "거문고_05_3544.jpg", "거문고_06_3544.jpg", "거문고_07_3544.jpg"], "images": ["assets/instruments/3544-01.jpg", "assets/instruments/3544-02.jpg", "assets/instruments/3544-03.jpg", "assets/instruments/3544-04.jpg", "assets/instruments/3544-05.jpg", "assets/instruments/3544-06.jpg", "assets/instruments/3544-07.jpg"]}, "단소": {"id": 3554, "url": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=3554", "title": "단소", "year": "2017", "license": "1", "credit": "국립국악원, 2017, 「단소」, 공공누리 제1유형", "files": ["단소_01_3554.jpg", "단소_02_3554.jpg", "단소_03_3554.jpg", "단소_04_3554.jpg", "단소_05_3554.jpg", "단소_06_3554.jpg", "단소_07_3554.jpg"], "images": ["assets/instruments/3554-01.jpg", "assets/instruments/3554-02.jpg", "assets/instruments/3554-03.jpg", "assets/instruments/3554-04.jpg", "assets/instruments/3554-05.jpg", "assets/instruments/3554-06.jpg", "assets/instruments/3554-07.jpg"]}, "당피리": {"id": 3556, "url": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=3556", "title": "당피리", "year": "2017", "license": "1", "credit": "국립국악원, 2017, 「당피리」, 공공누리 제1유형", "files": ["당피리_01_3556.jpg", "당피리_02_3556.jpg", "당피리_03_3556.jpg", "당피리_04_3556.jpg", "당피리_05_3556.jpg", "당피리_06_3556.jpg", "당피리_07_3556.jpg", "당피리_08_3556.jpg", "당피리_09_3556.jpg"], "images": ["assets/instruments/3556-01.jpg", "assets/instruments/3556-02.jpg", "assets/instruments/3556-03.jpg", "assets/instruments/3556-04.jpg", "assets/instruments/3556-05.jpg", "assets/instruments/3556-06.jpg", "assets/instruments/3556-07.jpg", "assets/instruments/3556-08.jpg", "assets/instruments/3556-09.jpg"]}, "세피리": {"id": 3570, "url": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=3570", "title": "세피리", "year": "2017", "license": "1", "credit": "국립국악원, 2017, 「세피리」, 공공누리 제1유형", "files": ["세피리_01_3570.jpg", "세피리_02_3570.jpg", "세피리_03_3570.jpg", "세피리_04_3570.jpg", "세피리_05_3570.jpg", "세피리_06_3570.jpg", "세피리_07_3570.jpg", "세피리_08_3570.jpg", "세피리_09_3570.jpg", "세피리_10_3570.jpg"], "images": ["assets/instruments/3570-01.jpg", "assets/instruments/3570-02.jpg", "assets/instruments/3570-03.jpg", "assets/instruments/3570-04.jpg", "assets/instruments/3570-05.jpg", "assets/instruments/3570-06.jpg", "assets/instruments/3570-07.jpg", "assets/instruments/3570-08.jpg", "assets/instruments/3570-09.jpg", "assets/instruments/3570-10.jpg"]}, "소금": {"id": 3574, "url": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=3574", "title": "소금", "year": "2017", "license": "1", "credit": "국립국악원, 2017, 「소금」, 공공누리 제1유형", "files": ["소금_01_3574.jpg", "소금_02_3574.jpg", "소금_03_3574.jpg", "소금_04_3574.jpg", "소금_05_3574.jpg", "소금_06_3574.jpg", "소금_07_3574.jpg", "소금_08_3574.jpg"], "images": ["assets/instruments/3574-01.jpg", "assets/instruments/3574-02.jpg", "assets/instruments/3574-03.jpg", "assets/instruments/3574-04.jpg", "assets/instruments/3574-05.jpg", "assets/instruments/3574-06.jpg", "assets/instruments/3574-07.jpg", "assets/instruments/3574-08.jpg"]}, "양금": {"id": 3581, "url": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=3581", "title": "양금", "year": "2017", "license": "1", "credit": "국립국악원, 2017, 「양금」, 공공누리 제1유형", "files": ["양금_01_3581.jpg", "양금_02_3581.jpg", "양금_03_3581.jpg", "양금_04_3581.jpg", "양금_05_3581.jpg", "양금_06_3581.jpg", "양금_07_3581.jpg", "양금_08_3581.jpg", "양금_09_3581.jpg", "양금_10_3581.jpg", "양금_11_3581.jpg", "양금_12_3581.jpg"], "images": ["assets/instruments/3581-01.jpg", "assets/instruments/3581-02.jpg", "assets/instruments/3581-03.jpg", "assets/instruments/3581-04.jpg", "assets/instruments/3581-05.jpg", "assets/instruments/3581-06.jpg", "assets/instruments/3581-07.jpg", "assets/instruments/3581-08.jpg", "assets/instruments/3581-09.jpg", "assets/instruments/3581-10.jpg", "assets/instruments/3581-11.jpg", "assets/instruments/3581-12.jpg"]}, "정악대금": {"id": 3591, "url": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=3591", "title": "정악대금", "year": "2017", "license": "1", "credit": "국립국악원, 2017, 「정악대금」, 공공누리 제1유형", "files": ["정악대금_01_3591.jpg", "정악대금_02_3591.jpg", "정악대금_03_3591.jpg", "정악대금_04_3591.jpg", "정악대금_05_3591.jpg", "정악대금_06_3591.jpg", "정악대금_07_3591.jpg", "정악대금_08_3591.jpg"], "images": ["assets/instruments/3591-01.jpg", "assets/instruments/3591-02.jpg", "assets/instruments/3591-03.jpg", "assets/instruments/3591-04.jpg", "assets/instruments/3591-05.jpg", "assets/instruments/3591-06.jpg", "assets/instruments/3591-07.jpg", "assets/instruments/3591-08.jpg"]}, "정악장구": {"id": 3594, "url": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=3594", "title": "정악장구", "year": "2017", "license": "1", "credit": "국립국악원, 2017, 「정악장구」, 공공누리 제1유형", "files": ["정악장구_01_3594.jpg", "정악장구_02_3594.jpg", "정악장구_03_3594.jpg", "정악장구_04_3594.jpg", "정악장구_05_3594.jpg", "정악장구_06_3594.jpg"], "images": ["assets/instruments/3594-01.jpg", "assets/instruments/3594-02.jpg", "assets/instruments/3594-03.jpg", "assets/instruments/3594-04.jpg", "assets/instruments/3594-05.jpg", "assets/instruments/3594-06.jpg"]}, "좌고": {"id": 3595, "url": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=3595", "title": "좌고", "year": "2017", "license": "1", "credit": "국립국악원, 2017, 「좌고」, 공공누리 제1유형", "files": ["좌고_01_3595.jpg", "좌고_02_3595.jpg", "좌고_03_3595.jpg", "좌고_04_3595.jpg", "좌고_05_3595.jpg", "좌고_06_3595.jpg", "좌고_07_3595.jpg", "좌고_08_3595.jpg", "좌고_09_3595.jpg"], "images": ["assets/instruments/3595-01.jpg", "assets/instruments/3595-02.jpg", "assets/instruments/3595-03.jpg", "assets/instruments/3595-04.jpg", "assets/instruments/3595-05.jpg", "assets/instruments/3595-06.jpg", "assets/instruments/3595-07.jpg", "assets/instruments/3595-08.jpg", "assets/instruments/3595-09.jpg"]}, "풍류가야금": {"id": 3606, "url": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=3606", "title": "풍류가야금", "year": "2017", "license": "1", "credit": "국립국악원, 2017, 「풍류가야금」, 공공누리 제1유형", "files": ["풍류가야금_01_3606.jpg", "풍류가야금_02_3606.jpg", "풍류가야금_03_3606.jpg", "풍류가야금_04_3606.jpg", "풍류가야금_05_3606.jpg", "풍류가야금_06_3606.jpg", "풍류가야금_07_3606.jpg", "풍류가야금_08_3606.jpg"], "images": ["assets/instruments/3606-01.jpg", "assets/instruments/3606-02.jpg", "assets/instruments/3606-03.jpg", "assets/instruments/3606-04.jpg", "assets/instruments/3606-05.jpg", "assets/instruments/3606-06.jpg", "assets/instruments/3606-07.jpg", "assets/instruments/3606-08.jpg"]}, "해금": {"id": 3608, "url": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=3608", "title": "해금", "year": "2017", "license": "1", "credit": "국립국악원, 2017, 「해금」, 공공누리 제1유형", "files": ["해금_01_3608.jpg", "해금_02_3608.jpg", "해금_03_3608.jpg", "해금_04_3608.jpg", "해금_05_3608.jpg", "해금_06_3608.jpg", "해금_07_3608.jpg"], "images": ["assets/instruments/3608-01.jpg", "assets/instruments/3608-02.jpg", "assets/instruments/3608-03.jpg", "assets/instruments/3608-04.jpg", "assets/instruments/3608-05.jpg", "assets/instruments/3608-06.jpg", "assets/instruments/3608-07.jpg"]}, "향피리": {"id": 3610, "url": "https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=3610", "title": "향피리", "year": "2017", "license": "1", "credit": "국립국악원, 2017, 「향피리」, 공공누리 제1유형", "files": ["향피리_01_3610.jpg", "향피리_02_3610.jpg", "향피리_03_3610.jpg", "향피리_04_3610.jpg", "향피리_05_3610.jpg", "향피리_06_3610.jpg", "향피리_07_3610.jpg", "향피리_08_3610.jpg", "향피리_09_3610.jpg"], "images": ["assets/instruments/3610-01.jpg", "assets/instruments/3610-02.jpg", "assets/instruments/3610-03.jpg", "assets/instruments/3610-04.jpg", "assets/instruments/3610-05.jpg", "assets/instruments/3610-06.jpg", "assets/instruments/3610-07.jpg", "assets/instruments/3610-08.jpg", "assets/instruments/3610-09.jpg"]}},rows=[{"num":"0001","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 상령산 1장","score":"관악영산회상 상령산","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0002","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 상령산 2장","score":"관악영산회상 상령산","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0003","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 상령산 3장","score":"관악영산회상 상령산","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0004","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 상령산 4장","score":"관악영산회상 상령산","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0005","title":"평조회상(유초신지곡) 중 상령산 1장","score":"평조회상 상령산","tracks":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"],"show":["거문고","가야금","아쟁","해금","피리","대금","장구"]},{"num":"0006","title":"평조회상(유초신지곡) 중 상령산 2장","score":"평조회상 상령산","tracks":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"],"show":["거문고","가야금","아쟁","해금","피리","대금","장구"]},{"num":"0008","title":"평조회상(유초신지곡) 중 상령산 4장","score":"평조회상 상령산","tracks":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"],"show":["거문고","가야금","아쟁","해금","피리","대금","장구"]},{"num":"0009","title":"현악영산회상(중광지곡) 상령산 1장","score":null,"tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["가야금","거문고","단소","대금","양금","장구","피리","해금"]},{"num":"0010","title":"현악영산회상(중광지곡) 상령산 2장","score":null,"tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["가야금","거문고","단소","대금","양금","장구","피리","해금"]},{"num":"0011","title":"현악영산회상(중광지곡) 상령산 3장","score":null,"tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["가야금","거문고","단소","대금","양금","장구","피리","해금"]},{"num":"0012","title":"현악영산회상(중광지곡) 상령산 4장","score":null,"tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["가야금","거문고","단소","대금","양금","장구","피리","해금"]},{"num":"0013","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 중령산 1장","score":"관악영산회상 중령산","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0014","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 중령산 2장","score":"관악영산회상 중령산","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0015","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 중령산 3장","score":"관악영산회상 중령산","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0016","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 중령산 4장","score":"관악영산회상 중령산","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0017","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 중령산 5장","score":"관악영산회상 중령산","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0020","title":"평조회상(유초신지곡) 중 중령산 3장","score":null,"tracks":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"],"show":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"]},{"num":"0021","title":"평조회상(유초신지곡) 중 중령산 4장","score":null,"tracks":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"],"show":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"]},{"num":"0022","title":"평조회상(유초신지곡) 중 중령산 5장","score":null,"tracks":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"],"show":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"]},{"num":"0023","title":"현악영산회상(중광지곡) 중령산 1장","score":"현악영산회상 중령산","tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["거문고","가야금","해금","피리","대금","장구"]},{"num":"0024","title":"현악영산회상(중광지곡) 중령산 2장","score":"현악영산회상 중령산","tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["거문고","가야금","해금","피리","대금","장구"]},{"num":"0025","title":"현악영산회상(중광지곡) 중령산 3장","score":"현악영산회상 중령산","tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["거문고","가야금","해금","피리","대금","장구"]},{"num":"0027","title":"현악영산회상(중광지곡) 중령산 5장","score":"현악영산회상 중령산","tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["거문고","가야금","해금","피리","대금","장구"]},{"num":"0029","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 세령산 3장~4장","score":"관악영산회상 세령산","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0030","title":"평조회상(유초신지곡) 중 세령산 1장~2장","score":"평조회상 세령산","tracks":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"],"show":["거문고","가야금","아쟁","해금","피리","대금","장구"]},{"num":"0032","title":"현악영산회상(중광지곡) 세령산 1장~2장","score":"현악영산회상 세령산","tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["거문고","가야금","해금","피리","대금","장구"]},{"num":"0034","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 가락덜이 1장","score":"관악영산회상 가락덜이","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0035","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 가락덜이 2장","score":"관악영산회상 가락덜이","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0036","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 가락덜이 3장","score":"관악영산회상 가락덜이","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0037","title":"평조회상(유초신지곡) 중 가락덜이 1장~3장","score":"평조회상 가락덜이","tracks":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"],"show":["거문고","가야금","아쟁","해금","피리","대금","장구"]},{"num":"0038","title":"현악영산회상(중광지곡) 가락덜이 1장~3장","score":"현악영산회상 가락덜이","tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["거문고","가야금","해금","피리","대금","장구"]},{"num":"0039","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 삼현도드리 1장~2장","score":"관악영산회상 상현도드리","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0040","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 삼현도드리 3장~4장","score":"관악영산회상 상현도드리","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0041","title":"평조회상(유초신지곡) 중 상현도드리 1장~2장","score":"평조회상 상현도드리","tracks":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"],"show":["거문고","가야금","아쟁","해금","피리","대금","장구"]},{"num":"0042","title":"평조회상(유초신지곡) 중 상현도드리 3장~4장","score":"평조회상 상현도드리","tracks":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"],"show":["거문고","가야금","아쟁","해금","피리","대금","장구"]},{"num":"0043","title":"현악영산회상(중광지곡) 상현도드리 1장~2장","score":null,"tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["가야금","거문고","단소","대금","양금","장구","피리","해금"]},{"num":"0044","title":"현악영산회상(중광지곡) 상현도드리 3장~4장","score":null,"tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["가야금","거문고","단소","대금","양금","장구","피리","해금"]},{"num":"0046","title":"천년만세 중 계면가락도드리","score":null,"tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["가야금","거문고","단소","대금","양금","장구","피리","해금"]},{"num":"0048","title":"천년만세 중 우조가락도드리","score":"천년만세 우조가락도드리","tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["거문고","가야금","해금","피리","대금"]},{"num":"0049","title":"현악영산회상(중광지곡) 하현도드리 1장~2장","score":"현악영산회상 하현도드리","tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["거문고","가야금","해금","피리","대금","장구"]},{"num":"0050","title":"현악영산회상(중광지곡) 하현도드리 3장~4장","score":"현악영산회상 하현도드리","tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["거문고","가야금","해금","피리","대금","장구"]},{"num":"0051","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 염불도드리 1장~2장 accel. 전까지","score":"관악영산회상 염불도드리","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0052","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 염불도드리 2장 accel. 부분~ 4장","score":"관악영산회상 염불도드리","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0053","title":"평조회상(유초신지곡) 중 염불도드리 1장~2장 accel. 전까지","score":null,"tracks":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"],"show":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"]},{"num":"0054","title":"평조회상(유초신지곡) 중 염불도드리 2장 accel. 부분~ 4장","score":null,"tracks":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"],"show":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"]},{"num":"0055","title":"현악영산회상(중광지곡) 염불도드리 1장~2장 accel. 전까지","score":"현악영산회상 염불도드리","tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["거문고","가야금","해금","피리","대금","장구"]},{"num":"0056","title":"현악영산회상(중광지곡) 염불도드리 2장accel. 부분~ 4장","score":"현악영산회상 염불도드리","tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["거문고","가야금","해금","피리","대금","장구"]},{"num":"0057","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 타령 1장~2장","score":"관악영산회상 타령","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0058","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 타령 3장~4장","score":"관악영산회상 타령","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0059","title":"현악영산회상(중광지곡) 타령 1장~2장","score":"현악영산회상 타령","tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["거문고","가야금","해금","피리","대금","장구"]},{"num":"0060","title":"현악영산회상(중광지곡) 타령 3장~4장","score":"현악영산회상 타령","tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["거문고","가야금","해금","피리","대금","장구"]},{"num":"0061","title":"관악영산회상(삼현영산회상,표정만방지곡) 중 군악 1장~4장","score":"관악영산회상 군악","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금","장구"]},{"num":"0062","title":"평조회상(유초신지곡) 중 군악 1장~4장","score":"평조회상 군악","tracks":["가야금","거문고","단소","대금","소금","아쟁","양금","장구","피리","해금"],"show":["거문고","가야금","아쟁","해금","피리","대금","장구"]},{"num":"0063","title":"현악영산회상(중광지곡) 군악 1장~4장","score":"현악영산회상 군악","tracks":["가야금","거문고","단소","대금","양금","장구","피리","해금"],"show":["거문고","가야금","해금","피리","대금","장구"]},{"num":"0123","title":"보허자(장춘불로지곡)1~2장","score":null,"tracks":["대금","아쟁","장구","좌고","피리","해금"],"show":["대금","아쟁","장구","좌고","피리","해금"]},{"num":"0139","title":"동동","score":"동동","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금"]},{"num":"0140","title":"수제천(빗가락정읍) 1장","score":"수제천","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금"]},{"num":"0141","title":"수제천(빗가락정읍) 2장","score":"수제천","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금"]},{"num":"0142","title":"수제천(빗가락정읍) 3장","score":"수제천","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금"]},{"num":"0144","title":"만파정식지곡(취타)","score":"취타 취타","tracks":["가야금","거문고","단소","대금","소금","아쟁","장구","좌고","피리","해금"],"show":["거문고","가야금","아쟁","해금","피리","대금","장구"]},{"num":"0145","title":"절화(길군악)","score":"취타 길군악","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금"]},{"num":"0149","title":"일승월향(길타령)","score":"취타 길타령","tracks":["대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금"]},{"num":"0150","title":"금전악(별우조타령)","score":"취타 별우조타령","tracks":["단소","대금","소금","아쟁","장구","좌고","피리","해금"],"show":["아쟁","해금","피리","대금"]}];
+const find=id=>document.getElementById(id);
+const base={'가야금':'풍류가야금','대금':'정악대금','장구':'정악장구','아쟁':'7현아쟁'};
+const rep={'7현아쟁':5,'9현아쟁':3,'거문고':2,'단소':2,'당피리':2,'세피리':5,'소금':3,'양금':8,'정악대금':4,'정악장구':2,'좌고':4,'풍류가야금':3,'해금':2,'향피리':3};
+const ranges=[...find('range').querySelectorAll('button')];
+let currentPhoto=0,scope=0,detail='풍류가야금';
+const el=(name,caption='')=>{const e=document.createElement(name);e.textContent=caption;return e};
+const suites=new Map();
+function identify(row){
+ const simple=row.title.replace(/\s*\d+(?:~\d+)?장.*$/,'').trim();
+ const match=simple.match(/^(관악영산회상|평조회상|현악영산회상|천년만세)(?:\([^)]*\))?\s+(?:중\s+)?(.+)$/);
+ if(match)return match.slice(1);
+ if(row.score?.startsWith('취타 '))return ['취타',row.score.slice(3)];
+ return ['그 밖의 곡',simple.split('(')[0]]
+}
+function photo(n,row){
+ if(n==='피리')return /현악영산회상|천년만세/.test(row.title)?'세피리':/보허자/.test(row.title)?'당피리':'향피리';
+ return base[n]||n
+}
+const lineup=(r,mode)=>(mode===1?r.tracks:r.show).map(n=>photo(n,r)).sort().join('|');
+const families={'현악기':['풍류가야금','거문고','양금','해금','7현아쟁','9현아쟁'],'관악기':['정악대금','소금','단소','향피리','세피리','당피리'],'타악기':['정악장구','좌고']};
+for(const row of rows){
+ const [suite,title]=identify(row);
+ if(!suites.has(suite))suites.set(suite,new Map());
+ const works=suites.get(suite),prev=works.get(title);
+ if(!prev)works.set(title,row);
+ else if([0,1].some(mode=>lineup(prev,mode)!==lineup(row,mode)))throw Error('장별 편성 차이 확인 필요 '+row.title)
+}
+let suite='평조회상';
+const otherWorks=suites.get('그 밖의 곡');
+suites.delete('그 밖의 곡');
+suites.set('그 밖의 곡',otherWorks);
+const selected=new Map([...suites].map(([name,works])=>[name,works.values().next().value]));
+for(let name of suites.keys()){
+ const b=el('button',name);
+ b.onclick=()=>{suite=name;render()};
+ find('suites').append(b)
+}
+function groups(name,mode){
+ const out=new Map();
+ for(let [title,r] of suites.get(name)){
+  let key=lineup(r,mode);
+  if(!out.has(key))out.set(key,{names:[],r,key});
+  out.get(key).names.push(title)
+ }
+ return [...out.values()]
+}
+function choose(name){
+detail=name;
+for(let b of find('strip').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===name);
+const d=lib[name];find('name').textContent=name;find('orig').setAttribute('aria-label',name+' 사진 출처 · 국립국악원, 2017 (새 창)');
+find('orig').href=d.url;find('roll').replaceChildren();
+function pick(j){
+currentPhoto=j;find('info').textContent=(j+1)+' / '+d.images.length;
+find('big').src=find('save').href=d.images[j];find('big').alt=name+' 사진 '+(j+1);find('save').download=d.files[j];[...find('roll').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===j))
+}
+d.images.forEach((url,j)=>{let b=el('button'),im=el('img');im.alt=name+' '+(j+1)+'번 사진';im.src=url;b.onclick=()=>pick(j);b.append(im);find('roll').append(b)});pick(rep[name]-1)
+}
+function render(rebuild=true){
+ const row=selected.get(suite);
+ find('browsePhotos').hidden=scope===2;
+ ranges.forEach((b,i)=>b.setAttribute('aria-pressed',i===scope));
+ for(let b of find('suites').children)b.setAttribute('aria-pressed',b.textContent===suite);
+ const strip=find('strip');strip.replaceChildren();
+ function card(name,label){
+  const b=el('button'),im=el('img');b.dataset.id=name;b.title=name;im.src=lib[name].images[rep[name]-1];im.alt='';b.append(im,label);b.onclick=()=>{choose(name);if(find('album').getBoundingClientRect().top>innerHeight*.7)find('album').scrollIntoView({block:'start'})};strip.append(b)
+ }
+ if(scope===2){
+  find('count').textContent='';
+  for(const [family,names] of Object.entries(families)){
+   strip.append(el('h4',family));for(const n of names)card(n,n)
+  }
+ }else{
+  const key=lineup(row,scope);
+  if(rebuild){
+   find('works').replaceChildren();
+   for(const group of groups(suite,scope)){
+    const b=el('button'),titles=el('span');
+    b.dataset.key=group.key;
+    for(let title of group.names)titles.append(el('em',title));
+    b.append(el('strong',group.key.split('|').length+'종'),titles);
+    b.onclick=()=>{selected.set(suite,group.r);render(false)};
+    find('works').append(b)
+   }
+  }
+  for(let b of find('works').children)b.setAttribute('aria-pressed',b.dataset.key===key);
+  const same=[];
+  for(let name of suites.keys())if(name!==suite){
+   let g=groups(name,scope).find(x=>x.key===key);
+   if(g)same.push((name==='그 밖의 곡'||(g.names.length===1&&g.names[0]===name)?'':name+' ')+g.names.map(t=>'〈'+t+'〉').join(' '))
+  }
+  const inst=scope===0?row.show:row.tracks;
+  find('count').textContent=same.length?'같은 구성의 곡　'+same.join(', '):'';
+  for(let n of inst){let id=photo(n,row);card(id,n)}
+ }
+ if(!strip.querySelector('button[data-id="'+detail+'"]'))detail=strip.querySelector('button').dataset.id;
+ if(find('name').textContent!==detail)choose(detail);
+ else for(let b of strip.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===detail)
+}
+const q=new URLSearchParams(location.search);
+const wanted=rows.find(x=>x.num===q.get('song'));
+if(wanted){
+ suite=identify(wanted)[0];selected.set(suite,wanted);
+ const inst=q.get('instrument');
+ if(inst && wanted.show.includes(inst))detail=photo(inst,wanted);
+}
+ranges.forEach((b,j)=>b.onclick=()=>{scope=j;render()});render();
+
+function movePhoto(step){
+ const list=find('roll').children;
+ list[(currentPhoto+step+list.length)%list.length].click()
+}
+find('prev').onclick=()=>movePhoto(-1);
+find('next').onclick=()=>movePhoto(1);
+find('album').addEventListener('keydown',e=>{
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+ e.preventDefault();movePhoto(e.key==='ArrowLeft'?-1:1);
+ if(find('roll').contains(e.target))find('roll').children[currentPhoto].focus()
+});</script></body></html>

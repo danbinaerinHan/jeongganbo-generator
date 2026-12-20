@@ -1,0 +1,213 @@
+/* ============================================================================
+   합주 감상(listen.html) — 우물사이의 한 화면
+   ============================================================================
+   짜임: #topBar(편집기와 같은 꼴·문패) │ [곡 목록 서랍][가운데: 곡 머리 · 정간보 · 재생 받침]
+   색은 styles.css 변수만 쓴다(테마·다크를 따라간다). 악기 색은 **음량 막대와 악보 위 막대 두 자리에만**
+   쓴다 — 이름·버튼·슬라이더까지 칠하면 정신이 없었다(2026-12-20 사용자 지적, js/listen.js INST_COLOR).
+   ============================================================================ */
+
+body.listen {
+  display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+  background: var(--bg); color: var(--ink);
+}
+body.listen input, body.listen textarea { -webkit-user-select: text; user-select: text; }
+.ls-grow { flex: 1; }
+
+/* ---------- 상단바 ---------- */
+/* 부제 '정간보 합주 감상'이 워드마크 폭에 오른쪽 끝까지 맞게 자간을 다시 푼다 — styles.css의 .5em은
+   '정간보 편집기'(7자)에 맞춘 값이다. 잉크 폭 93.0px = 자간 없는 폭 72.4px + 8×자간 → 2.6px(실측).
+   '합주 감상'(5자)만 두면 자간이 11px을 넘어 글자가 흩어져 보였다. */
+body.listen .brand-txt span { letter-spacing: 2.6px; margin-right: -2.6px; }
+#lsListToggle[aria-expanded="true"] { background: var(--hover); }
+
+/* 보기 방식 — 두 칸 고르개. 편집기 마우스 모드와 같은 '한 톤 짙은 바탕 + 흰 손잡이' 꼴 */
+.ls-view { display: flex; flex: none; padding: 3px; gap: 2px; border-radius: 9px; background: var(--track, var(--hover)); }
+.ls-view button {
+  padding: 6px 13px; border: 0; border-radius: 7px; background: none;
+  color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.ls-view button:hover { color: var(--ink); }
+.ls-view button.on { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+
+/* ---------- 몸 ---------- */
+.ls-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 252px 1fr 260px; }
+body.no-align .ls-body { grid-template-columns: 252px 1fr; }   /* 각 맞춤 칸을 숨겼을 때(listen.js ALIGN_UI) */
+/* 곡 목록 여닫기(listen.js setListOpen) — 닫으면 칸을 통째로 걷어 악보가 그 폭을 갖는다 */
+body.list-closed .ls-body { grid-template-columns: 0 1fr 260px; }
+body.list-closed.no-align .ls-body { grid-template-columns: 0 1fr; }
+body.list-closed .ls-list { visibility: hidden; border: 0; }
+
+/* ---------- 곡 목록 ---------- */
+.ls-list { overflow-y: auto; border-right: 1px solid var(--line); background: var(--panel); padding: 6px 0 28px; }
+.ls-group { padding: 0 8px; }
+.ls-group h4 {
+  margin: 16px 10px 5px; font-size: 12px; font-weight: 700; color: var(--ink); word-break: keep-all;
+}
+.ls-group.noscore h4 { color: var(--muted); }
+.ls-item {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%;
+  padding: 6px 10px 6px 14px; border: 0; border-radius: 6px;
+  background: none; color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+  position: relative;
+}
+.ls-item small { color: var(--muted); font: 11px var(--mono); white-space: nowrap; }
+.ls-item:hover { background: var(--hover); }
+.ls-item.on { background: var(--accent-tint); font-weight: 700; }
+.ls-item.on::before {
+  content: ""; position: absolute; left: 5px; top: 9px; bottom: 9px; width: 3px; border-radius: 2px; background: var(--accent);
+}
+.ls-group.noscore .ls-item { color: var(--muted); }
+.ls-empty { padding: 14px 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+/* ---------- 가운데 ---------- */
+.ls-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+.ls-welcome {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 40px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.7;
+  word-break: keep-all;
+}
+.ls-welcome[hidden] { display: none; }
+.ls-welcome p { margin: 0; }
+.ls-welcome-cap { font: 600 11px var(--mono); letter-spacing: .14em; }
+
+/* 곡 머리 — 위 작은 줄 = 모음곡, 아래 큰 줄 = 곡·장 */
+.ls-head { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 16px 24px 12px; }
+.ls-head[hidden] { display: none; }
+.ls-head-txt { min-width: 0; }
+/* 편집기에서 열기 — 공유마당에 올라간 같은 정간보로(새 탭). 테두리 알약, 강조색은 재생 단추 하나에만 둔다 */
+.ls-edit {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+  color: var(--ink); font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.ls-edit svg { width: 14px; height: 14px; }
+.ls-edit:hover { background: var(--hover); }
+.ls-edit[hidden] { display: none; }
+.ls-suite { margin: 0 0 3px; font: 600 11px var(--mono); letter-spacing: .12em; color: var(--muted); }
+.ls-suite:empty { display: none; }
+.ls-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .02em; word-break: keep-all; }
+
+.ls-score { flex: 1; min-height: 0; margin: 0 16px; border: 1px solid var(--line); border-radius: 10px;
+            overflow: hidden; background: var(--bg); }
+.ls-score iframe { width: 100%; height: 100%; border: 0; display: block; }
+.ls-noscore { flex: 1; margin: 0; padding: 24px; color: var(--muted); }
+
+/* ---------- 재생 받침 ---------- */
+.ls-deck { flex: none; margin: 12px 16px 14px; padding: 12px 16px 10px;
+           border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.ls-deck[hidden] { display: none; }
+.ls-transport { display: flex; align-items: center; gap: 12px; }
+.ls-play {
+  flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  background: var(--accent); color: #fff;          /* 강조색 위 흰 글자는 테마 무관 고정 */
+}
+.ls-play:hover { filter: brightness(1.06); }
+.ls-play svg { width: 20px; height: 20px; grid-area: 1 / 1; }
+.ls-play .i-pause, .ls-play.on .i-play { display: none; }
+.ls-play.on .i-pause { display: block; }
+.ls-time { font: 12px var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 46px; }
+.ls-time.dim { color: var(--muted); text-align: right; }
+.ls-transport input[type=range] { flex: 1; min-width: 80px; accent-color: var(--accent); }
+.ls-gak {
+  flex: none; min-width: 112px; padding: 5px 10px; border-radius: 6px; text-align: center;
+  background: var(--accent-tint); color: var(--accent); font: 600 12px var(--mono); white-space: nowrap;
+}
+
+.ls-mixbar { display: flex; align-items: stretch; gap: 14px; margin-top: 10px; padding-top: 10px;
+             border-top: 1px solid var(--line); }
+/* 소리 고르개 — 세로 두 칸. 악기별 / 완성 음원 */
+.ls-src { flex: none; display: flex; flex-direction: column; gap: 4px; justify-content: center; }
+.ls-src label { display: block; cursor: pointer; }
+.ls-src input { position: absolute; opacity: 0; pointer-events: none; }
+.ls-src span {
+  display: block; padding: 5px 11px; border: 1px solid var(--line); border-radius: 6px;
+  font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; white-space: nowrap;
+}
+.ls-src label:hover span { color: var(--ink); }
+.ls-src input:checked + span { border-color: var(--ink); color: var(--ink); background: var(--hover); }
+.ls-src input:disabled + span { opacity: .4; cursor: default; }
+.ls-src input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* 악기 띠 — 이름 · [음소거][독주] / 음량 막대 / 음량. 띠 하나가 한 악기 */
+.ls-mixer { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+/* 소리 고르개가 고른 쪽의 띠만 — 완성 음원이면 그 띠 하나(너무 길게 늘지 않게 폭을 묶는다), 악기별이면 악기 띠들 */
+.ls-mixer .ls-track.master { display: none; }
+.ls-mixer.src-master .ls-track { display: none; }
+.ls-mixer.src-master .ls-track.master { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "nm mute" "mt mt" "vol vol"; }
+.ls-mixer.src-master { grid-template-columns: minmax(180px, 320px); }
+.ls-track {
+  --ic: var(--ink);
+  display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: "nm mute solo" "mt mt mt" "vol vol vol";
+  align-items: center; gap: 5px 4px; padding: 7px 9px 5px; border-radius: 7px; background: var(--soft, var(--bg));
+  font-size: 13px;
+}
+.ls-track .nm { grid-area: nm; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ls-track .mute { grid-area: mute; }
+.ls-track .solo { grid-area: solo; }
+.ls-track .mt {
+  grid-area: mt; height: 4px; border-radius: 2px; overflow: hidden;
+  background: color-mix(in srgb, var(--ic) 14%, transparent);
+}
+.ls-track .mt i {
+  display: block; height: 100%; background: var(--ic);
+  transform-origin: left center; transform: scaleX(0); will-change: transform;
+}
+.ls-track input[type=range] { grid-area: vol; width: 100%; margin: 0; accent-color: var(--muted); }
+.ls-track button {
+  padding: 2px 6px; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--panel); color: var(--muted); font: inherit; font-size: 11px; cursor: pointer;
+}
+.ls-track button:hover { color: var(--ink); }
+.ls-track button.on { border-color: var(--ink); color: var(--panel); background: var(--ink); }
+.ls-track.silent .nm { color: var(--muted); }
+.ls-track.silent .mt i { opacity: .35; }
+
+/* ---------- 각 맞춤(지금은 숨김 — listen.js ALIGN_UI) ---------- */
+.ls-align { overflow-y: auto; border-left: 1px solid var(--line); background: var(--panel); padding: 14px 16px 24px; font-size: 13px; }
+.ls-align h3 { margin: 0 0 6px; font: 600 11px var(--mono); letter-spacing: .14em; color: var(--muted); }
+.ls-state { margin: 0 0 8px; }
+.ls-guide { margin: 0 0 12px; padding-left: 16px; color: var(--muted); font-size: 12px; line-height: 1.55; word-break: keep-all; }
+.ls-next { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.ls-next input { width: 64px; }
+.ls-align-btns { display: flex; gap: 6px; margin-bottom: 10px; }
+.ls-align-btns .primary { flex: 1; }
+.ls-btn {
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--ink); font-size: 13px; cursor: pointer;
+}
+.ls-btn:hover { background: var(--hover); }
+.ls-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ls-btn.ghost { border-color: transparent; color: var(--muted); }
+.ls-anchors { list-style: none; margin: 0 0 10px; padding: 0; border-top: 1px solid var(--line); }
+.ls-anchors li { display: flex; border-bottom: 1px solid var(--line); }
+.ls-anchors .go { flex: 1; padding: 4px 2px; border: 0; background: none; color: var(--ink); font: 12px var(--mono); text-align: left; cursor: pointer; white-space: pre; }
+.ls-anchors .go:hover { color: var(--accent); }
+.ls-anchors .del { border: 0; background: none; color: var(--muted); cursor: pointer; }
+.ls-keys { margin-top: 14px; color: var(--muted); font: 11px var(--mono); line-height: 1.6; }
+
+/* ---------- 좁은 창 ---------- */
+@media (max-width: 1100px) {
+  .ls-body, body.no-align .ls-body { grid-template-columns: 210px 1fr; }
+  .ls-align { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); max-height: 220px; }
+}
+/* 아주 좁으면 곡 목록은 악보 위에 떠서 열린다(악보 폭을 지키려고) */
+@media (max-width: 760px) {
+  .ls-body, body.no-align .ls-body, body.list-closed .ls-body { grid-template-columns: 1fr; position: relative; }
+  .ls-list { position: absolute; inset: 0 auto 0 0; width: 260px; z-index: 5; box-shadow: var(--ui-shadow); }
+  .ls-mixbar { flex-direction: column; }
+  .ls-src { flex-direction: row; }
+  .ls-gak { min-width: 0; }
+}
+
+.ls-credit { color: var(--muted); font: inherit; font-size: 14px; background: transparent; cursor: pointer; padding: 6px; border: 0; }
+.ls-credits { max-width: min(490px, 88vw); padding: 24px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--panel); font-size: 15px; line-height: 1.7; word-break: keep-all; }
+.ls-credits::backdrop { background: rgba(30,24,18,.3); }
+.ls-credits h2 { font-size: 20px; margin: 0 0 15px; }
+.ls-credits h3 { font-size: 16px; margin: 16px 0 4px; }
+.ls-credits p { margin: 0 0 8px; }
+.ls-credits p[lang] { font-size: 13px; color: var(--muted); }
+.ls-credits a { color: inherit; }
+.ls-credits form { display: flex; justify-content: flex-end; }
+#lsNotice { color: var(--ink); font-size: 14px; margin: 0 0 6px; }
