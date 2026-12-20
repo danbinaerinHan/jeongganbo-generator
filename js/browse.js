@@ -187,8 +187,11 @@
     el.style.display = msg ? "" : "none";
   }
 
+  let listRequest = 0;
   function load(reset) {
-    if (loading) return;
+    if (loading && !reset) return;
+    // 목록을 받는 중에도 새 탭이나 검색을 선택할 수 있다. 마지막 요청만 화면에 반영한다.
+    const request = ++listRequest;
     // 공유마당를 닫아 둔 동안 — 주소를 직접 쳐서 들어와도 목록을 부르지 않는다.
     // 화면을 닫는 것이지 서버를 닫는 것은 아니다(까닭은 js/cloud-config.js 주석 참고).
     if (CFG.browse === false) {
@@ -213,6 +216,7 @@
       p_author_not: tab === "all" ? NGC_AUTHOR + "\n" + EDU_AUTHOR : null,   // 올라온 악보 = 둘 다 빼고
     })
       .then(function (r) {
+        if (request !== listRequest) return;
         loading = false;
         total = r.total || 0;
         const items = r.items || [];
@@ -235,6 +239,7 @@
         $("scMore").disabled = false;
       })
       .catch(function (e) {
+        if (request !== listRequest) return;
         loading = false;
         $("scMore").disabled = false;
         setStatus((e && e.message) || "목록을 불러오지 못했습니다.", "sc-error");
