@@ -75,17 +75,27 @@
     return sp;
   }
 
+  // 원본 길이를 사용하는 개발 서버와 감상 길이를 제공하는 공개 서버에서 같은 구간을 쓴다.
+  function forListening(song) {
+    const r = root.JGB_LISTEN_TIMING && root.JGB_LISTEN_TIMING[song.num];
+    if (!r || !r.firstEnd || song.score !== r.name || !Number.isFinite(song.duration) ||
+        (song.duration !== r.firstEnd && Math.abs(song.duration - r.duration) > 0.1)) return song;
+    return { ...song, duration: r.firstEnd, firstOnly: true };
+  }
+
   // 녹음별 맞춤은 장이 빠지거나 다른 장의 반복 횟수가 달라도 그 녹음 안의 시계만 쓴다.
   function recordingAnchors(song, beats) {
     const r = root.JGB_LISTEN_TIMING && root.JGB_LISTEN_TIMING[song.num];
-    if (!r || song.score !== r.name || beats.length !== r.size ||
-        !Number.isFinite(song.duration) || Math.abs(song.duration - r.duration) > 0.1) return null;
+    if (!r || song.score !== r.name || beats.length !== r.size || !Number.isFinite(song.duration)) return null;
+    const firstOnly = song.duration === r.firstEnd;
+    if (!firstOnly && Math.abs(song.duration - r.duration) > 0.1) return null;
     const starts = gakStarts(beats);
     if (starts[r.to] - starts[r.from] !== r.cells) return null;
     const points = r.points || [[0, 0], [r.cells, r.cells]];
     const period = r.period || points[points.length - 1][0] * r.unit;
     const anchors = [];
-    for (let k = 0; k < r.count; k++) {
+    const count = firstOnly ? 1 : r.count;
+    for (let k = 0; k < count; k++) {
       points.forEach(function ([pulse, cell], i) {
         const pos = starts[r.from] + cell;
         const spot = spotAtBeat(pos, beats, starts);
@@ -145,7 +155,7 @@
     return [{ t: 0, gak: g0 }, { t: song.duration, gak: Math.min(g1, beats.length) }];
   }
 
-  const api = { gakBeatsOf: gakBeatsOf, gakStarts: gakStarts, spotAt: spotAt, posAt: posAt, spotOfPos: spotOfPos,
+  const api = { forListening: forListening, gakBeatsOf: gakBeatsOf, gakStarts: gakStarts, spotAt: spotAt, posAt: posAt, spotOfPos: spotOfPos,
     guessAnchors: guessAnchors, nextGak: nextGak, prevGak: prevGak };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.JGB_LISTEN_SYNC = api;

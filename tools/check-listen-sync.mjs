@@ -90,6 +90,33 @@ for (const [t, gak, prev] of [[108.2,26,17], [111.2,18,26], [159.2,27,25]]) {
   eq(S.prevGak(t, gak, moved), prev, "우조가락도드리 실제 연주 순서로 이전 각 표시");
 }
 
+// 원본과 감상용 길이 모두 검사한다. 전주·장 구분을 유지하고 두 번째 연주로 이동하지 않는다.
+const catalog = Object.values(box.JGB_LISTEN_TIMING);
+eq(catalog.filter(r => r.firstEnd).length, 22, "첫 연주까지만 제공하는 녹음 수");
+for (const r of catalog) {
+  const raw = { num: r.num, score: r.name, duration: r.duration };
+  const song = S.forListening(raw);
+  assert.equal(!!song.firstOnly, r.count > 1, r.num);
+  assert.equal(song.duration, r.firstEnd || r.duration, r.num);
+  assert.equal(S.forListening({ ...raw, duration: song.duration }).duration, song.duration);
+  assert.equal(raw.duration, r.duration);
+  if (!r.firstEnd) continue;
+  assert.ok(song.duration > r.start && song.duration < r.duration, r.num);
+  const beats = Array(r.size).fill(1);
+  beats[r.to - 1] += r.cells - (r.to - r.from);
+  const firstPlay = S.guessAnchors(song, [song], beats);
+  eq(firstPlay.filter(a => a.end).length, 1, r.num + " 한 번만 연주");
+  eq(firstPlay[0].t, Math.round(r.start * 1e6) / 1e6, r.num + " 진입 시각 유지");
+  eq(firstPlay.at(-1).gak, r.to, r.num + " 마지막 각 유지");
+  assert.ok(firstPlay.at(-1).t <= r.firstEnd);
+  eq(S.nextGak(r.firstEnd - 1, r.to - 1, firstPlay), -1, r.num + " 반복 예고 없음");
+  eq(S.spotAt(song.duration, firstPlay, beats), null, r.num + " 끝");
+}
+const cut = S.forListening({ num: "0001", score: "관악영산회상 상령산", duration: 255.6 });
+eq(cut.duration, 127.32, "상령산 1장 두 번째 장구 진입 전 종료");
+eq(S.spotAt(35.55, S.guessAnchors(cut, [cut], sang), sang), { gak: 1, cell: 0 }, "상령산 첫 연주 정렬 유지");
+eq(S.forListening({ ...cut, duration: 300 }).duration, 300, "다른 녹음에는 적용하지 않음");
+
 // 녹음별 표의 단위, 연주 범위, 경계 순서 검사. 음원 파일 없이도 실행한다.
 for (const r of Object.values(box.JGB_LISTEN_TIMING)) {
   assert.ok(0 <= r.from && r.from < r.to && r.to <= r.size, r.num);

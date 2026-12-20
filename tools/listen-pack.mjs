@@ -21,12 +21,13 @@ for (const { num, title, score, pub, duration, tracks } of rows) {
   if (!lib.JGB_LISTEN_TIMING[num] || !score || !pub) continue;
   const doc = await (await fetch(new URL("/nia/score/" + encodeURIComponent(score), base))).json();
   const beats = sync.gakBeatsOf(doc);
-  if (!sync.guessAnchors({ num, score, duration }, [], beats).at(-1)?.end) throw Error(num);
+  const playback = sync.forListening({ num, score, duration });
+  if (!sync.guessAnchors(playback, [], beats).at(-1)?.end) throw Error(num);
   const keep = new Set(["master", ...doc.parts.map(p => p.instrument || p.name)]);
   if (doc.controls.wantJangdan && /[^\s|]/.test(doc.jangdan || "")) keep.add("장구");
   const list = tracks.filter(n => keep.has(n));
   if (list[0] !== "master" || list.length < 2) throw Error(num);
-  songs.push({ num, title, score, pub, duration, tracks: list });
+  songs.push({ num, title, score, pub, duration: playback.duration, tracks: list });
   list.forEach((track, i) => queue.push({ num, track, duration, i }));
 }
 if (songs.length !== Object.keys(lib.JGB_LISTEN_TIMING).length) throw Error("녹음 또는 게시된 악보가 빠졌습니다.");

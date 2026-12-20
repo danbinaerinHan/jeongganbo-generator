@@ -14,23 +14,26 @@
   const DRIFT_MAX = 0.04;   // 초
   const SYNC_MS = 300;
 
-  function createPlayer(urls, onTick) {
+  function createPlayer(urls, onTick, cut = null) {
     const els = urls.map(function (u) {
       const a = new Audio();
       a.preload = "auto"; a.src = u;
       return a;
     });
     const ref = els[0];
-    let timer = null;
+    let timer = null, finished = false, output;
+    const time = () => finished ? cut : Math.min(ref.currentTime, cut || Infinity);
     let ctx = null, gains = [], analysers = [], vols = els.map(function () { return 1; }), buf = null;
     function ensureGraph() {
       if (ctx || !(root.AudioContext || root.webkitAudioContext)) return;
       try {
         ctx = new (root.AudioContext || root.webkitAudioContext)();
+        output = ctx.createGain();
+        output.connect(ctx.destination);
         els.forEach(function (a, i) {
           const src = ctx.createMediaElementSource(a), an = ctx.createAnalyser(), g = ctx.createGain();
           an.fftSize = 1024; an.smoothingTimeConstant = 0;
-          src.connect(an); an.connect(g); g.connect(ctx.destination);
+          src.connect(an); an.connect(g); g.connect(output);
           g.gain.value = vols[i]; a.volume = 1;
           analysers.push(an); gains.push(g);
         });
@@ -49,8 +52,25 @@
       });
     }
 
+    // 로컬 파일에는 이어지는 테이크가 들어 있다. 탭이 비활성화돼도 다음 연주가 들리지 않도록
+    // 재생을 시작하거나 위치를 옮길 때 공통 출력에 감쇠를 예약한다.
+    function fadeAtCut(t) {
+      if (!cut || !ctx) return;
+      const now = ctx.currentTime, left = Math.max(0, cut - t);
+      output.gain.cancelScheduledValues(now);
+      output.gain.setValueAtTime(Math.min(1, left / 0.25), now);
+      output.gain.setValueAtTime(Math.min(1, left / 0.25), now + Math.max(0, left - 0.25));
+      output.gain.linearRampToValueAtTime(0, now + left);
+    }
     function sync() {
-      const t = ref.currentTime;
+      const t = time();
+      if (cut && t >= cut) {
+        clearInterval(timer); timer = null;
+        finished = true;
+        els.forEach(a => a.pause());
+        onTick(cut, false);
+        return;
+      }
       els.forEach(function (a, i) {
         if (i && !ref.paused && Math.abs(a.currentTime - t) > DRIFT_MAX) a.currentTime = t;
       });
@@ -59,12 +79,14 @@
     function play() {
       ensureGraph();
       if (ctx && ctx.state === "suspended") ctx.resume();
-      const t = ref.ended ? 0 : ref.currentTime;
+      const t = ref.ended || finished || (cut && time() >= cut) ? 0 : time();
+      finished = false;
+      fadeAtCut(t);
       els.forEach(function (a) { a.currentTime = t; });
       return Promise.all(els.map(function (a) { return a.play(); })).then(function () {
         if (ref.paused) return;
         sync();
-        if (!timer) timer = setInterval(sync, SYNC_MS);
+        if (!timer && !ref.paused) timer = setInterval(sync, cut ? 40 : SYNC_MS);
       });
     }
     function pause() {
@@ -74,9 +96,11 @@
       sync();
     }
     function seek(t) {
-      const d = ref.duration || 0;
+      finished = false;
+      const d = cut || ref.duration || 0;
       const to = Math.max(0, Math.min(t, d ? d - 0.05 : t));
       els.forEach(function (a) { a.currentTime = to; });
+      if (!ref.paused) fadeAtCut(to);
       onTick(to, !ref.paused, true);
     }
     function setVolumes(v) {
@@ -90,16 +114,17 @@
       els.forEach(function (a) { a.pause(); a.removeAttribute("src"); a.load(); });
       if (ctx) ctx.close();
     }
+    if (cut) ref.addEventListener("playing", () => fadeAtCut(time()));
     ref.addEventListener("ended", function () { pause(); });
-    ref.addEventListener("timeupdate", function () { if (ref.paused) onTick(ref.currentTime, false); });
+    ref.addEventListener("timeupdate", function () { if (ref.paused) onTick(time(), false); });
     const ready = new Promise(function (ok, no) {
-      ref.addEventListener("loadedmetadata", function () { ok(ref.duration); }, { once: true });
+      ref.addEventListener("loadedmetadata", function () { ok(cut || ref.duration); }, { once: true });
       ref.addEventListener("error", function () { no(new Error("음원을 읽지 못했습니다")); }, { once: true });
     });
 
     return {
       ready: ready, play: play, pause: pause, seek: seek, setVolumes: setVolumes, destroy: destroy, levels: levels,
-      get time() { return ref.currentTime; },
+      get time() { return time(); },
       get playing() { return !ref.paused; },
       get waiting() { return ref.seeking || ref.readyState < 3; },
       // 트랙 사이 가장 큰 어긋남(초) — 검증용

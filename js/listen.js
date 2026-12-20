@@ -337,7 +337,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     };
     cur.player = service.local ? PLAYER.createPlayer(all.map(function (t) {
       return "/nia/audio/" + num + "/" + encodeURIComponent(t);
-    }), tick) : window.JGB_LISTEN_STREAM.createPlayer(song, tick, function (message) {
+    }), tick, song.firstOnly ? song.duration : null) : window.JGB_LISTEN_STREAM.createPlayer(song, tick, function (message) {
       if (version === songVersion) notice(message);
     });
     if (matchMedia("(max-width: 760px)").matches) setListOpen(false);
@@ -384,7 +384,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
       cur.beats = SYNC.gakBeatsOf(cur.doc);
       cur.siblings = songs.filter(function (s) { return s.score === song.score; });
       if ((!r[1].score || r[1].score === song.score) && r[1].anchors && r[1].anchors.length) {
-        cur.anchors = r[1].anchors;
+        cur.anchors = r[1].anchors.filter(a => a.t <= song.duration);
         cur.guessed = false;
       }
       else useGuess();
@@ -793,7 +793,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
 
   // ---------- 시작 ----------
   service.songs().then(function (j) {
-    songs = j.songs || [];
+    songs = (j.songs || []).map(SYNC.forListening);
     renderList();
     const want = location.hash.slice(1);
     if (want && songs.some(function (s) { return s.num === want; })) openSong(want);

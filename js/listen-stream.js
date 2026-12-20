@@ -68,7 +68,14 @@
       for (const i of indices) {
         const source = ctx.createBufferSource();
         source.buffer = cache.get(n + ":" + i);
-        source.connect(nodes[i].analyser);
+        // 테이크 경계에 남은 잔향을 짧게 감쇠한다. 음량 조절과 독립된 오디오 시계를 쓴다.
+        if (song.firstOnly && end > duration - 0.25) {
+          const fade = ctx.createGain();
+          const begin = Math.max(from, duration - 0.25);
+          fade.gain.setValueAtTime(Math.min(1, (duration - begin) / 0.25), origin + begin);
+          fade.gain.linearRampToValueAtTime(Math.max(0, (duration - end) / 0.25), origin + end);
+          source.connect(fade).connect(nodes[i].analyser);
+        } else source.connect(nodes[i].analyser);
         source.onended = () => live.delete(source);
         live.add(source);
         source.start(origin + from, lead + from - n * chunk, end - from);
