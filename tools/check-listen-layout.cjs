@@ -132,11 +132,24 @@ async function check(p) {
   await p.keyboard.press('Escape');
   assert.ok(!await p.isVisible('#programDialog'));
   assert.equal(await p.evaluate(()=>which),1);
+  // Change movement after the iframe starts loading but before its ready event.
+  await p.evaluate(()=>{
+    window.YT={Player:class {
+      constructor(_,opts){this.events=opts.events;this.start=opts.playerVars.start}
+      cueVideoById(options){this.start=options.startSeconds}
+      getPlayerState(){return 5}
+    }};
+    onYouTubeIframeAPIReady();
+  });
   await p.tap('#program');
   await p.tap('.program-row.is-current .program-piece:last-child');
   assert.ok(!await p.isVisible('#programDialog'));
   assert.equal(await p.evaluate(()=>which),2);
   assert.equal(new URL(p.url()).searchParams.get('piece'),'3');
+  assert.ok(await p.evaluate(()=>{
+    player.events.onReady();
+    return player.start===pieces[2].cells[0];
+  }));
   // A cached editor can finish before the audio script. Its ready message must still reach the parent.
   await p.route('**/js/listen.js*', async r=>{
     await new Promise(done=>setTimeout(done,500));

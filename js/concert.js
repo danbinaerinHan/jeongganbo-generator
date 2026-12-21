@@ -386,10 +386,17 @@ function videoError(code){
  show(at);
 }
 function onYouTubeIframeAPIReady(){
+ const initialCursor=cursor;
  player=new YT.Player('yt',{width:'100%',height:'100%',videoId:id,host:'https://www.youtube-nocookie.com',
-   playerVars:{origin:location.origin,playsinline:1,start:Math.floor(cursor)},
+   playerVars:{origin:location.origin,playsinline:1,start:Math.floor(initialCursor)},
    events:{
-     onReady(){ready=true;$('startPractice').disabled=false;if(practice.enabled)practice.speed()},
+     onReady(){
+       ready=true;
+       // 영상이 준비되는 동안 곡이나 각을 바꿨다면 마지막 선택을 적용한다.
+       if(cursor!==initialCursor)player.cueVideoById({videoId:id,startSeconds:cursor});
+       $('startPractice').disabled=false;
+       if(practice.enabled)practice.speed();
+     },
      onStateChange(e){
        if(e.data===3)watchBuffering();
        if(e.data===1){
