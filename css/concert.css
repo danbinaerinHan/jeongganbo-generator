@@ -21,9 +21,13 @@ nav,#related,.program,.heading,.quick,.stepper,.bar,.viewTools,.credit,.setting,
 nav { margin-left:auto; flex:none; gap:var(--pad-x) }
 #related { gap:18px; color:var(--muted); font-size:13px; font-weight:550 }
 #related a { display:flex; align-items:center; min-height:40px }
-.program { min-width:0; position:relative; color:var(--muted); font-size:12px }
+.program {
+  min-width:0; color:var(--accent); background:var(--accent-tint); border:0;
+  font-size:14px; font-weight:650; gap:8px; padding-inline:15px; text-align:left;
+}
+.program svg { flex:none; width:20px; height:20px }
+.program:hover { box-shadow:inset 0 0 0 1px var(--accent) }
 .program-caption { white-space:nowrap }
-#program { width:min(30vw,360px); background-color:var(--bg); color:var(--ink); font-weight:550 }
 .program-current { display:none }
 nav .ls-view button { padding-inline:18px }
 nav .ls-view button.on,#startPractice,#closeTools {
@@ -129,7 +133,6 @@ aside {
   .bar .ls-bows::before { content:"활"; font-size:11px }
 }
 @media(max-width:1100px), (max-height:810px) {
-  .program-caption { display:none }
   .heading { margin-bottom:10px }
   h2 { font-size:25px }
   article { padding-block:12px calc(10px + var(--safe-bottom)) }
@@ -153,7 +156,6 @@ aside {
 .compact #startPractice { flex:1 0 100% }
 .compact #toolsSlot { display:none }
 .compact aside { border:0; border-top:1px solid var(--line) }
-.compact #program { width:min(44vw,380px) }
 #toolsDialog {
   width:min(92vw,500px); max-width:none; max-height:calc(100dvh - 52px); margin:auto; padding:0;
   background:var(--panel); color:var(--ink); border:0; border-radius:20px; overflow:hidden;
@@ -186,10 +188,8 @@ aside {
   body.video #topBar { gap:8px; min-height:52px; padding:4px 11px }
   .video #brandBox .brand-txt,.program-caption,.compact .heading { display:none }
   body.video #brandBox img { height:21px }
-  .program { flex:1; min-height:43px; border-radius:7px }
-  .compact #program { position:absolute; width:100%; height:100%; opacity:0; inset:0; z-index:1; font-size:16px }
-  .program:focus-within { outline:2px solid var(--accent) }
-  .program::after { content:""; width:6px; height:6px; transform:rotate(45deg); border:solid var(--muted); border-width:0 1.5px 1.5px 0; margin:0 5px 3px 0; flex:none }
+  .program { flex:1; min-height:43px; border-radius:8px; padding:3px 7px; gap:6px; background:transparent }
+  .program::after { content:""; width:6px; height:6px; transform:rotate(45deg); border:solid var(--muted); border-width:0 1.5px 1.5px 0; margin:0 3px 3px 0; flex:none }
   .program-current { display:grid; min-width:0; gap:1px; line-height:1.25; letter-spacing:-.02em }
   .program-current > * { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   #workName { color:var(--ink); font-size:15px; font-weight:700 }
@@ -264,7 +264,6 @@ aside {
 @media(min-width:520px) and (max-height:350px) and (orientation:landscape) {
   body.video #topBar { min-height:39px; padding-block:0 }
   .program { min-height:39px }
-  .compact #program { min-height:0 }
   .compact .quick { padding-block:1px 0 }
   .compact .quick button { height:38px; min-height:38px }
 }

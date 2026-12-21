@@ -25,25 +25,12 @@ const pieces=docs.map(doc=>({
  bowless:window.JGB_LISTEN_BOWS.withoutBows(doc),
  cols:doc.parts.map(p=>({name:p.instrument,color:colors[p.instrument],toggle:false}))
 }));
-// These are times measured on this exact video's audio, in performance order.
-for(const entry of programs){
- $('program').add(new Option(entry.menu||entry.title,entry.id,false,entry===program));
-}
-$('program').onchange=()=>{
- const url=new URL(location.href);
- url.searchParams.set('v',$('program').value);
- url.searchParams.delete('piece');
- url.searchParams.delete('gak');
- url.hash=practice.enabled?'practice':'';
- location.assign(url);
-};
 $('chapters').style.setProperty('--count',Math.min(4,pieces.length));
 const cheon=program.id==='YYGyC1qnr78';
 if(!cheon){
- document.title=$('program').selectedOptions[0].text+' · 우물사이';
  document.querySelector('.heading h2').textContent=program.title;
  frame.title=program.title+' 정간보';
- const credit=(program.event||'국립국악원 토요명품공연')+'　'+program.date;
+ const credit=program.event+'　'+program.date;
  document.querySelector('.credit span').textContent=credit;
  $('concertArchive').hidden=true;
 }
@@ -161,6 +148,14 @@ function setupTools(){
 }
 setupTools();
 $('workName').textContent=program.title;
+$('program').onclick=()=>{
+ practice.stop(true);
+ if(ready&&[1,3].includes(player.getPlayerState()))player.pauseVideo();
+ window.JGB_CONCERT_LIST.open({
+   id:program.id, piece:which, practice:practice.enabled, instrument:$('instrument').value,
+   select:i=>selectRange(i,0,pieces[i].beats.length-1)
+ });
+};
 function sendView(){
  send({type:'jgb-embed-view',mode,dark:document.body.classList.contains('dark')});
 }

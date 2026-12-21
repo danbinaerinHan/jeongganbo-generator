@@ -3,34 +3,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>천년만세 · 공연 영상 · 우물사이</title>
+<title>공연 영상 · 합주 감상 · 우물사이</title>
 <meta name="description" content="국립국악원 공연 영상과 정간보를 함께 보며 악기별 악보와 구간 반복으로 연습합니다.">
 <link rel="stylesheet" href="css/styles.css?v=stage1">
 <link rel="stylesheet" href="css/listen.css?v=stage1">
-<link rel="stylesheet" href="css/concert.css?v=stage2">
+<link rel="stylesheet" href="css/concert.css?v=stage3">
 <link rel="stylesheet" href="css/concert-score.css?v=stage1">
+<link rel="stylesheet" href="css/concert-list.css?v=1">
 </head>
 <body class="video initializing">
 <section id="concertLoad" role="status">
-  <p id="concertStatus">공연 정간보를 불러오고 있습니다.</p>
+  <p id="concertStatus">공연 목록을 불러오고 있습니다.</p>
   <div id="concertFallback" hidden>
     <button type="button" id="concertRetry">다시 시도</button>
+    <a href="concert.html">곡 목록</a>
     <a href="listen.html">감상 방식 선택</a>
     <a id="concertDirect" target="_blank" rel="noopener">유튜브에서 보기</a>
   </div>
 </section>
 <header id="topBar">
 <div id="brandBox"><a class="brand-home" href="index.html" aria-label="우물사이 첫 화면"><img id="brandLogo" hidden alt=""><div class="brand-txt"><h1 class="brand-word"></h1><span>합주 감상 · 공연 영상</span></div></a></div>
-<label class="program">
-  <span class="program-caption">공연 선택</span>
-  <select id="program" aria-label="공연 선택"></select>
-  <span class="program-current" aria-hidden="true"><strong id="workName"></strong><small id="pieceName"></small></span>
-</label>
+<button type="button" class="program" id="program" aria-label="곡 목록 열기" aria-describedby="workName pieceName" aria-haspopup="dialog" aria-controls="programDialog">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h10M3 19h10"/><path fill="currentColor" stroke="none" d="M16 11q0-1 1-.5l5.5 4q.8.6 0 1.2l-5.5 4q-1 .5-1-.6Z"/></svg>
+  <span class="program-caption">곡 목록</span>
+  <span class="program-current"><strong id="workName"></strong><small id="pieceName"></small></span>
+</button>
 <nav><div id="related"><a href="listen.html">감상 방식 선택</a>
 <a id="yangBook" href="#practice" rel="noopener" hidden>양금 악보</a><a href="listen-audio.html?mix=stems">고정 템포</a></div>
 <div class="ls-view" role="group" aria-label="감상과 연습"><button id="listenMode" aria-pressed="true" class="on">감상</button><button id="practiceMode" aria-pressed="false">연습</button></div>
 </nav>
 </header>
+<div id="programHome" role="main" hidden>
+  <section id="programPicker" aria-labelledby="programTitle">
+    <div class="program-toolbar">
+      <h2 id="programTitle">공연 영상</h2>
+      <label class="program-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <input type="search" id="programSearch" placeholder="곡명 또는 공연 연도" aria-label="곡명 또는 공연 연도 검색" aria-controls="programList" autocomplete="off" enterkeyhint="search">
+      </label>
+      <button type="button" id="closeProgram" aria-label="곡 목록 닫기" autofocus hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <div class="program-results">
+      <ul id="programList"></ul>
+      <div id="programEmpty" hidden>
+        <p>일치하는 곡이 없습니다.</p>
+        <button type="button" id="clearProgramSearch">전체 목록 보기</button>
+      </div>
+    </div>
+    <span id="programCount" role="status" class="program-sr"></span>
+  </section>
+</div>
+<dialog id="programDialog" aria-labelledby="programTitle"></dialog>
 <main>
 <article>
 <div class="heading">
@@ -115,8 +140,9 @@
 <script src="js/listen-yanggeum.js"></script>
 <script src="js/listen-bows.js?v=1"></script>
 <script src="js/concert-voices.js"></script>
-<script src="js/concert-catalog.js?v=2"></script>
+<script src="js/concert-catalog.js?v=3"></script>
+<script src="js/concert-list.js?v=1"></script>
 <script src="js/concert-practice.js?v=1"></script>
-<script src="js/concert-load.js?v=2"></script>
+<script src="js/concert-load.js?v=3"></script>
 </body>
 </html>

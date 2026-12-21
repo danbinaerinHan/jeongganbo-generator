@@ -3,8 +3,16 @@
   "use strict";
   const service = window.JGB_LISTEN_API;
   const programs = window.JGB_CONCERTS;
-  const requested = new URL(location.href).searchParams.get("v");
-  const program = programs.find(p => p.id === requested) || programs[0];
+  const params = new URL(location.href).searchParams;
+  const requested = params.get("v");
+  // 천년만세가 기본이던 시절에는 곡·각 번호나 연습 모드만 있는 링크도 썼다.
+  const legacy = !requested && (["piece","gak","instrument"].some(key=>params.has(key)) || location.hash === "#practice");
+  const program = legacy ? programs[0] : programs.find(p => p.id === requested);
+  if (!program) {
+    window.JGB_CONCERT_LIST.home();
+    return;
+  }
+  document.title = (program.label || program.title) + " · " + program.date + " · 우물사이";
   const status = document.getElementById("concertStatus");
   const cancel = new AbortController();
   const timeout = setTimeout(() => cancel.abort(), 18000);
@@ -26,7 +34,7 @@
     window.JGB_CONCERT = data;
     if (service.local) await import("../시안/양금-정렬.js");
     const player = document.createElement("script");
-    player.src = "js/concert.js?v=2";
+    player.src = "js/concert.js?v=3";
     player.onerror = failed;
     player.onload = () => { if (document.body.classList.contains("initializing")) failed(); };
     document.head.append(player);

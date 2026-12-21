@@ -98,8 +98,45 @@ async function check(p) {
   assert.ok(await p.isChecked('input[name=lsSrc][value=stems]'));
   await p.tap('#lsBrowse');
   await p.tap('.ls-links a[href="listen.html"]');
+  // Browsing and searching should not load an arbitrary performance first.
+  const fetched=[];
+  const trackConcerts = req=>{
+    if(req.url().includes('/concert/v1/') || req.url().includes('youtube.com/iframe_api'))fetched.push(req.url());
+  };
+  p.on('request',trackConcerts);
   await p.tap('.choice.concert');
+  await p.waitForSelector('#programHome .program-work');
+  for(const size of sizes){
+    await resize(size);
+    await geometry('#programSearch','#programTitle','#programList li:first-child .program-work');
+    assert.ok(await p.evaluate(()=>document.querySelector('.program-results').scrollWidth <= document.querySelector('.program-results').clientWidth+1));
+  }
+  await resize(phone);
+  assert.deepEqual(await p.locator('[data-program="WPulqJMLf4E"] .program-piece').allTextContents(),['1장','3장','4장']);
+  await p.fill('#programSearch','없는악곡');
+  await p.tap('#clearProgramSearch');
+  await p.fill('#programSearch','평조회상 2024 군악');
+  assert.equal(await p.locator('.program-row:visible').count(),1);
+  assert.equal(await p.locator('.program-row:visible .is-match').textContent(),'군악');
+  const link=new URL(await p.locator('.program-row:visible .is-match').getAttribute('href'),base);
+  assert.equal(link.searchParams.get('v'),'Da_GbWOnw8E-pyeong');
+  assert.equal(link.searchParams.get('piece'),'8');
+  await p.fill('#programSearch','양청도드리');
+  p.off('request',trackConcerts);
+  assert.deepEqual(fetched,[]);
+  await p.tap('.program-row:visible .is-match');
   await p.waitForFunction(()=>typeof drawn!=='undefined' && drawn);
+  assert.equal(await p.evaluate(()=>which),1);
+  await p.tap('#program');
+  assert.equal(await p.textContent('#programDialog [aria-current]'),'양청도드리');
+  await p.keyboard.press('Escape');
+  assert.ok(!await p.isVisible('#programDialog'));
+  assert.equal(await p.evaluate(()=>which),1);
+  await p.tap('#program');
+  await p.tap('.program-row.is-current .program-piece:last-child');
+  assert.ok(!await p.isVisible('#programDialog'));
+  assert.equal(await p.evaluate(()=>which),2);
+  assert.equal(new URL(p.url()).searchParams.get('piece'),'3');
   // A cached editor can finish before the audio script. Its ready message must still reach the parent.
   await p.route('**/js/listen.js*', async r=>{
     await new Promise(done=>setTimeout(done,500));
@@ -185,6 +222,14 @@ async function check(p) {
   assert.ok(await p.isChecked('#loop'));
   await p.selectOption('#instrument','해금');
   assert.ok(!await p.isVisible('#lsBows'));
+  await p.tap('#program');
+  await p.fill('#programSearch','수제천 3장');
+  const nextPiece=new URL(await p.locator('.program-row:visible .is-match').getAttribute('href'),base);
+  assert.equal(nextPiece.searchParams.get('instrument'),'해금');
+  assert.equal(nextPiece.hash,'#practice');
+  assert.equal(nextPiece.searchParams.get('piece'),'2');
+  await p.tap('#closeProgram');
+  assert.equal(await p.inputValue('#instrument'),'해금');
   for(const group of ['2','4','8','4x2','2x2']){
     await p.selectOption('#grouping',group);
     for(const size of [pad,phone,wide]){
