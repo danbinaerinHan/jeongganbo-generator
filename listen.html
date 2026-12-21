@@ -14,10 +14,10 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>합주 감상 · 우물사이</title>
-<meta name="description" content="국립국악원 공연 영상을 정간보와 함께 보거나, 합주 음원에서 악기마다 소리를 조절하며 감상하고 연습합니다.">
+<meta name="description" content="국립국악원 공연 영상과 정간보로 합주의 호흡을 익히거나, 고정 템포 음원에서 내 악기 소리를 끄고 합주에 맞춰 연습해 보세요.">
 <link rel="stylesheet" href="css/styles.css?v=stage1">
 <link rel="stylesheet" href="css/listen.css?v=stage1">
-<link rel="stylesheet" href="css/listen-choose.css?v=1">
+<link rel="stylesheet" href="css/listen-choose.css?v=2">
 </head>
 <body class="listen choose">
 <header id="topBar">
@@ -31,9 +31,8 @@
 </header>
 <main>
   <h1>합주 감상</h1>
-  <p class="lead">국립국악원 연주를 정간보와 함께 감상하는 두 가지 방법</p>
   <div class="choices">
-    <a class="choice concert" href="concert.html" aria-labelledby="concertTitle concertAction" aria-describedby="concertDesc concertFeatures">
+    <a class="choice concert" href="concert.html" aria-labelledby="concertAction" aria-describedby="concertWhen concertDesc">
       <div class="preview" aria-hidden="true">
         <svg viewBox="0 0 360 154" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
           <rect x="32" y="23" width="182" height="108" rx="7" class="surface"/>
@@ -60,12 +59,12 @@
       </div>
       <div class="details">
         <h2 id="concertTitle">공연 영상</h2>
-        <p id="concertDesc">유튜브 공연 영상에 맞춰 정간보가 넘어갑니다. 한 악기의 악보만 펼쳐도 소리는 합주로 들립니다.</p>
-        <p id="concertFeatures" class="features">악기별 악보<span>속도 조절</span><span>구간 반복</span></p>
+        <p id="concertWhen" class="when">합주의 호흡을 익힐 때</p>
+        <p id="concertDesc">정간보를 따라가며 연주자들이 가락을 주고받는 모습을 살펴보세요.</p>
         <span class="action" id="concertAction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>공연 영상 보기</span>
       </div>
     </a>
-    <a class="choice stems" href="listen-audio.html?mix=stems" aria-labelledby="stemTitle stemAction" aria-describedby="stemDesc stemFeatures">
+    <a class="choice stems" href="listen-audio.html?mix=stems" aria-labelledby="stemTitle stemAction" aria-describedby="stemWhen stemDesc">
       <div class="preview" aria-hidden="true">
         <svg viewBox="0 0 360 154" fill="none" stroke="currentColor" stroke-linecap="round">
           <rect x="32" y="11" width="296" height="132" rx="8" stroke-width="1.5" class="surface"/>
@@ -82,9 +81,9 @@
         </svg>
       </div>
       <div class="details">
-        <h2 id="stemTitle">악기별 음원</h2>
-        <p id="stemDesc">악기별로 녹음한 소리(스템)를 조절합니다. 가야금만 골라 듣거나 해금을 끄고 다른 악기와 함께 연습할 수 있습니다.</p>
-        <p id="stemFeatures" class="features">독주<span>음소거</span><span>악기별 음량 조절</span></p>
+        <h2 id="stemTitle">고정 템포</h2>
+        <p id="stemWhen" class="when">혼자서 합주를 준비할 때</p>
+        <p id="stemDesc">내 악기만 따로 듣거나, 그 소리를 끄고 합주에 맞춰 연주해 보세요.</p>
         <span class="action" id="stemAction"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></svg>악기별로 듣기</span>
       </div>
     </a>
