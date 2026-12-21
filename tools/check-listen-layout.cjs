@@ -1,0 +1,207 @@
+// Optional browser check. Run tools/listen-local.mjs separately, then
+// node tools/check-listen-layout.cjs http://localhost:4187/ [chrome|webkit]
+// Requires Playwright or playwright-core and the selected browser.
+const assert = require('node:assert/strict');
+const {chromium, webkit} = (() => {
+  try { return require('playwright') } catch { return require('playwright-core') }
+})();
+const base = new URL(process.argv[2] || 'http://localhost:4187/');
+assert.ok(['localhost','127.0.0.1','[::1]'].includes(base.hostname));
+const engine = process.argv[3] || 'chrome';
+const phone = [390,844], wide = [844,390], pad = [834,1194], padWide = [1194,834];
+const sizes = [phone,wide,pad,padWide,[1032,1376],[1376,1032],[1024,1366],[1366,1024],
+  [375,667],[667,375],[320,568],[568,320],[640,900],[768,1024],[1024,768],[1366,768]];
+
+async function check(p) {
+  const errors = [];
+  p.setDefaultTimeout(20000);
+  p.on('pageerror',e=>errors.push(e.message));
+  // Isolate the score UI from the remote player. The separate audio page uses local tracks.
+  await p.route('https://www.youtube.com/iframe_api',r=>r.fulfill({contentType:'text/javascript',body:''}));
+  const open = path=>p.goto(new URL(path,base).href,{waitUntil:'domcontentloaded'});
+  async function resize([width,height]) {
+    await p.setViewportSize({width,height});
+    await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))));
+  }
+  async function geometry(...selectors) {
+    const issues = await p.evaluate(selectors=>{
+      const rect = el=>el.getBoundingClientRect();
+      const problems = [];
+      const outside = (el,box={left:0,top:0,right:innerWidth,bottom:innerHeight})=>{
+        const r = rect(el);
+        return !r.width || !r.height || r.left<box.left-1 || r.top<box.top-1 || r.right>box.right+1 || r.bottom>box.bottom+1;
+      };
+      const html=document.documentElement;
+      if(html.scrollWidth>innerWidth+1 || html.scrollHeight>innerHeight+1)problems.push('document scroll');
+      for(const s of selectors){
+        const elements=[...document.querySelectorAll(s)];
+        if(!elements.length||elements.some(el=>outside(el)))problems.push(s);
+      }
+      for(const s of ['#topBar','.bar','.quick','.ls-head','.ls-transport','.ls-mixbar']){
+        const el=document.querySelector(s);
+        if(el?.clientWidth&&el.scrollWidth>el.clientWidth+1)problems.push(s+' overflow');
+      }
+      const score=document.querySelector('#board');
+      if(score?.clientHeight){
+        const bounds=rect(score);
+        for(const cell of score.querySelectorAll('.measure:not([hidden]) .beat:first-child [data-part]')){
+          const {width,height}=rect(cell);
+          if(Math.abs(width-height)>.1||outside(cell,bounds))problems.push('cell size');
+        }
+        for(const el of score.querySelectorAll('.measure:not([hidden]) .notes')){
+          if(outside(el,bounds))problems.push('notes clipped');
+        }
+      }
+      const frame=document.querySelector('#lsScore,#score');
+      const svg=frame?.contentDocument.querySelector('body.embed-focus .ef-cur svg');
+      if(svg&&getComputedStyle(frame).visibility==='visible'){
+        const r=rect(svg),v=svg.viewBox.baseVal;
+        if(outside(svg,{left:0,top:0,right:frame.clientWidth,bottom:frame.clientHeight})||
+          Math.abs(r.width/r.height-v.width/v.height)>.01)problems.push('focus ratio or clipping');
+      }
+      return [...new Set(problems)];
+    },selectors);
+    assert.deepEqual(issues,[],JSON.stringify({engine,viewport:p.viewportSize(),selectors,issues}));
+  }
+
+  await resize(phone);
+  await open('index.html');
+  const menu = async selector=>p.locator(selector).evaluateAll(items=>items.map(a=>a.getAttribute('href')));
+  assert.deepEqual(await menu('.hm-main>.hm-doors .hm-door'),['#edit','listen.html','browse.html']);
+  await p.tap('#hmWrite');
+  await p.waitForSelector('#hmEditTitle');
+  assert.ok(!await p.isVisible('#hmListen'));
+  assert.deepEqual(await menu('.hm-edit .hm-door'),['editor.html','percussion.html']);
+  await p.tap('.hm-return');
+  await p.tap('#hmListen');
+  await p.waitForSelector('.choice');
+  assert.deepEqual(await menu('.choice'),['concert.html','listen-audio.html?mix=stems']);
+  for (const size of sizes) {
+    await resize(size);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.ok(await p.isVisible('.choice.concert') && await p.isVisible('.choice.stems'));
+  }
+  await resize(phone);
+  await p.tap('.choice.stems');
+  await p.waitForSelector('#lsArt svg');
+  assert.ok(await p.isChecked('input[name=lsSrc][value=stems]'));
+  await p.tap('#lsBrowse');
+  await p.tap('.ls-links a[href="listen.html"]');
+  await p.tap('.choice.concert');
+  await p.waitForFunction(()=>typeof drawn!=='undefined' && drawn);
+  await open('listen.html?gak=2#0005');
+  await p.waitForURL('**/listen-audio.html?gak=2#0005');
+  await p.waitForSelector('.ls-item.on[data-num="0005"]',{state:'attached'});
+  assert.ok(await p.isChecked('input[name=lsSrc][value=master]'));
+  await open('listen-audio.html');
+  await p.waitForSelector('#lsArt svg');
+  await p.tap('#lsBrowse');
+  await p.fill('#lsSearch','상령산');
+  await p.tap('.ls-item[data-num="0005"]');
+  await p.waitForFunction(()=>document.querySelector('#lsScore')?.contentDocument.querySelector('.ef-cur text.ef-name')?.textContent);
+  await p.locator('#lsSeek').evaluate(e=>{e.value=+e.max*.57;e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))});
+  await p.waitForFunction(()=>document.querySelector('#lsScore').contentDocument.querySelector('.ef-prev svg')?.clientWidth);
+  for(const size of sizes){
+    await resize(size);
+    await geometry('#lsScore','#lsPlay','#lsExpand','#lsSeek','#lsLoop','#lsBows','#lsListToggle');
+  }
+  await resize(phone);
+  await p.tap('#lsExpand');
+  await p.waitForFunction(()=>document.querySelector('#lsScore').contentDocument.body.classList.contains('embed-reading'));
+  await geometry('#lsScore','#lsExpand','#lsPlay');
+  await p.tap('#lsExpand');
+  await p.tap('#lsShowPanel');
+  await p.waitForSelector('#lsPanel #lsMaster input');
+  await p.tap('#lsPanel #lsMaster .mute');
+  await p.tap('#lsClosePanel');
+  assert.equal(await p.getAttribute('#lsMute','aria-pressed'),'true');
+  await p.tap('#lsMute');
+  assert.equal(await p.getAttribute('#lsMute','aria-pressed'),'false');
+  await p.tap('.ls-src label:has([value="stems"])');
+  await p.tap('#lsShowPanel');
+  const solo=p.locator('#lsPanel .solo').first();
+  await solo.tap();
+  assert.equal(await solo.getAttribute('aria-pressed'),'true');
+  await resize(padWide);
+  assert.equal(await solo.getAttribute('aria-pressed'),'true');
+  assert.ok(!await p.isVisible('#lsScrim'));
+  await resize(phone);
+  await p.tap('[data-view=sheet]');
+  await geometry('#lsScore','#lsPlay','#lsSeek');
+  await p.tap('[data-view=focus]');
+  await p.tap('#lsLoop');
+  await p.tap('#lsCancel');
+  await p.tap('#lsListToggle');
+  await p.keyboard.press('Escape');
+  assert.ok(!await p.isVisible('#lsScrim'));
+
+  await open('concert.html?v=YYGyC1qnr78&piece=1&gak=3#practice');
+  await p.waitForSelector('.measure.active .beat');
+  const checkBoard = ()=>geometry('.film','#board','.measure.active .notes','#instrument','#next','#back','#startPractice');
+  for(const size of sizes){
+    await resize(size);
+    await checkBoard();
+    if([phone,wide,pad,padWide].includes(size)){
+      const expected=[phone,wide].includes(size)?2:4;
+      assert.equal(await p.locator('#board .measure:not([hidden])').count(),expected);
+    }
+  }
+  await resize(phone);
+  const incoming = () => p.locator('[data-index="3"]').evaluate(el=>el.getBoundingClientRect().x);
+  const x=await incoming();
+  await p.tap('#next');
+  assert.equal(await incoming(),x,'the next measure must stay on the same side');
+  await p.tap('#showTools');
+  await p.selectOption('#from','2');await p.selectOption('#to','7');
+  await p.selectOption('#speed','.75');await p.tap('label:has(#loop)');
+  await p.tap('#closeTools');
+  assert.match(await p.textContent('#startPractice'),/3–8각/);
+  await p.tap('[data-count="4"]');
+  await resize(wide);await checkBoard();
+  assert.equal(await p.locator('#board .strip:visible').count(),2);
+  await resize(padWide);
+  assert.deepEqual(await p.evaluate(()=>['from','to','speed'].map(id=>document.getElementById(id).value)),['2','7','.75']);
+  assert.ok(await p.isChecked('#loop'));
+  await p.selectOption('#instrument','해금');
+  assert.ok(!await p.isVisible('#lsBows'));
+  for(const group of ['2','4','8','4x2','2x2']){
+    await p.selectOption('#grouping',group);
+    for(const size of [pad,phone,wide]){
+      await resize(size);await checkBoard();
+      assert.ok(await p.locator('.measure.active .lane[data-instrument="해금"]').count());
+    }
+  }
+  await p.tap('#listenMode');await p.waitForFunction(()=>drawn);
+  for(const size of [phone,wide,pad,padWide]){
+    await resize(size);await geometry('.film','#score','#next','#back');
+  }
+  await open('concert.html?v=Zp-PAXT3S5Y&piece=1&gak=3#practice');
+  await p.waitForSelector('.measure.active .beat');
+  for(const size of [phone,wide,pad,[1032,1376],[1376,1032]]){
+    await resize(size);await checkBoard();
+    assert.equal(await p.locator('.measure:not([hidden])').count(),2);
+  }
+  await resize([390,704]);
+  const beat=p.locator('.active.measure .current');
+  const initialHeight=(await beat.boundingBox()).height;
+  await p.tap('#showTools');
+  await p.tap('label:has(#largeNotes)');
+  await p.tap('#closeTools');
+  assert.ok((await beat.boundingBox()).height>initialHeight);
+  for(const [g,c] of [[1,0],[1,10],[1,19],[2,0]]){
+    await p.evaluate(([g,c])=>show(pieces[0].cells[pieces[0].offsets[g]+c]+.005),[g,c]);
+    const row=await beat.boundingBox(), names=await p.locator('.measure.active .names').boundingBox();
+    const board=await p.locator('#board').boundingBox();
+    assert.ok(row.y>=names.y+names.height-1 && row.y+row.height<=board.y+board.height+1,'current beat visible under sticky names');
+  }
+  assert.deepEqual(errors,[]);
+  console.log(engine+' ✓ '+sizes.length+' viewports, navigation, legacy bookmarks, focus, sheet, controls, rotation, loop settings, practice and solo scores');
+}
+
+(async()=>{
+  const browser=engine==='webkit'?await webkit.launch():await chromium.launch({channel:'chrome',args:['--mute-audio']});
+  try {
+    const page=await browser.newPage({hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+    await check(page);
+  } finally { await browser.close() }
+})().catch(e=>{console.error(e);process.exitCode=1});

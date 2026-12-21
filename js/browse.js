@@ -139,7 +139,7 @@
   }
 
   // ---------- 합주 감상(감상 화면으로) ----------
-  // 국악원 정악보 가운데 합주 녹음이 있는 곡의 카드에 '▶ 합주 감상'을 단다(감상 화면 listen.html로 간다).
+  // 합주 녹음이 있는 국악원 정악보에서는 해당 녹음으로 바로 간다.
   // 재생 가능한 곡이 있는 경우에만 감상 화면으로 연결한다.
   // 짝이 짐작인 곡(가곡 남녀창 미확인)은 달지 않는다. 한 정간보에 녹음이 여럿(장별)이면 번호가 가장 앞선 것으로 간다.
   let listenAsk = null;
@@ -171,7 +171,7 @@
         b.tabIndex = 0;
         b.textContent = "▶ 합주 감상";
         b.title = "이 곡의 합주 음원을 정간보와 함께 감상합니다";
-        const go = function (e) { e.preventDefault(); e.stopPropagation(); location.href = "listen.html#" + num; };
+        const go = function (e) { e.preventDefault(); e.stopPropagation(); location.href = "listen-audio.html#" + num; };
         b.addEventListener("click", go);
         b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") go(e); });
         a.querySelector(".sc-thumb").appendChild(b);   // 미리보기 그림 오른쪽 아래 — 꼬리표 줄에 끼우면 '본 횟수'가 밀려 줄이 넘쳤다

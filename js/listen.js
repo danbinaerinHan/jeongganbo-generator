@@ -1,4 +1,4 @@
-// 합주 감상(listen.html) — 곡 고르기 · 악기별 섞기 · 정간보 따라가기 · 각 맞춤.
+// 악기별 음원(listen-audio.html) — 곡 고르기 · 악기별 섞기 · 정간보 따라가기 · 각 맞춤.
 // 개발 시에만 tools/listen-local.mjs 사용. 시간 셈은 js/listen-sync.js, 재생기는 js/listen-player.js.
 (function () {
   "use strict";
@@ -9,6 +9,14 @@
   // 칸과 단축키 A·Z가 돌아온다. 이미 짚어 둔 파일이 있으면 숨겨도 따라가기는 그것을 쓴다.
   const ALIGN_UI = false;
   const service = window.JGB_LISTEN_API;
+  // 감상 방식에서 '악기별로 듣기'를 명시한 경우만 악기별 믹서로 시작한다.
+  // 공유마당의 곡 링크와 기존 북마크는 완성 음원으로 바로 열린다.
+  let preferStems = new URL(location.href).searchParams.get("mix") === "stems";
+  if (preferStems) $("lsIntroDesc").textContent = "악기별 음량에서 ‘독주’를 누르면 한 악기만 들립니다. ‘음소거’를 누르면 그 악기만 빼고 들을 수 있습니다.";
+  const bows = window.JGB_LISTEN_BOWS.bind($("lsBows"), function () {
+    if (!frameReady || !cur?.doc) return;
+    frame.contentWindow.postMessage({ type: "jgb-embed-lanes", lanes: bows.visible ? null : cur.bowless }, location.origin);
+  });
   $("lsCredit").addEventListener("click", () => $("lsCredits").showModal());
   function notice(message) {
     $("lsNotice").textContent = message || "";
@@ -59,9 +67,9 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
 ({search:'<circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/>',down:'<path d="m6 9 6 6 6-6"/>',right:'<path d="m9 6 6 6-6 6"/>',left:'<path d="m15 6-6 6 6 6"/>',menu:'<path d="M4 7h16M4 17h16"/><circle fill="white" cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5" fill="white"/>',back:'<path d="M4 10a8 8 0 1 1 2 8M4 5v5h5"/>',vol:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q6 7 0 14"/>',loop:'<path d="M3 11V8q0-3 3-3h14m-3-3 3 3-3 3M21 13v3q0 3-3 3H4m3 3-3-3 3-3"/>',head:'<path d="M3 17v-5a9 9 0 0 1 18 0v5M3 14q5-2 5 1v4q0 2-4 1l-1-3zm18 0q-5-2-5 1v4q0 2 4 1l1-3z"/>',wave:'<path d="M3 10v4M7.5 6v12M12 3v18M16.5 8v8M21 10v4"/>',prev:'<path fill="currentColor" d="M18 5 8 12l10 7z"/><path d="M5 5v14"/>',next:'<path fill="currentColor" d="m6 5 10 7-10 7z"/><path d="M19 5v14"/>'})[key]+'</svg>';
 
   const art = {
-    "거문고":"3544-02", "가야금":"3606-03", "아쟁":"3542-05", "해금":"3608-02",
+    "거문고":"3544-02", "가야금":"3606-03", "양금":"3581-08", "아쟁":"3542-05", "해금":"3608-02",
     "피리":"3610-03", "대금":"3591-04", "장구":"3594-02", "단소":"3554-02",
-    "소금":"3574-03", "양금":"3581-08", "좌고":"3595-04"
+    "소금":"3574-03", "좌고":"3595-04"
   };
   function photo(name, song) {
     let id = art[name];
@@ -87,7 +95,9 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     a.append(photo(name, song));
     return a;
   }
-  const mobile = matchMedia("(max-width:760px)");
+  // 세로 패드와 가로로 눕힌 휴대전화에서도 목록이 악보 폭을 차지하지 않게 한다.
+  const floatingList = matchMedia("(max-width:1240px), (orientation:portrait), (max-height:600px)");
+  const floatingPanel = matchMedia("(max-width:1080px), (orientation:portrait), (max-height:600px)");
   let loop = null, silenced = false;
   const intro = () => document.body.classList.contains("intro");
   $("lsPrev").innerHTML = icon("prev");
@@ -95,6 +105,9 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
   $("lsReset").insertAdjacentHTML("afterbegin", icon("back"));
   $("lsLoop").insertAdjacentHTML("afterbegin", icon("loop"));
   $("lsMute").innerHTML = icon("vol");
+  for (const button of document.querySelectorAll(".ls-dismiss")) {
+    button.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  }
   document.querySelector(".search").insertAdjacentHTML("afterbegin", icon("search"));
   function step(direction) {
     if (!cur) return;
@@ -115,32 +128,67 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     applyView();
     togglePlay();
   };
-  $("lsShowPanel").onclick = () => {
-    document.body.classList.toggle("panel-open");
-    if (mobile.matches) setListOpen(false);
-  };
-  $("lsClosePanel").onclick = () => document.body.classList.remove("panel-open");
   $("lsMute").onclick = () => {
-    silenced = !silenced;
-    $("lsMute").setAttribute("aria-pressed", String(silenced));
+    const master = cur.src === "master" && cur.mix[cur.tracks.indexOf("master")];
+    if (master && master.mute) { master.mute = false; silenced = false; }
+    else silenced = !silenced;
     applyVolumes();
   };
+  function syncMute() {
+    const muted = floatingPanel.matches && cur?.src === "master" && cur.mix[cur.tracks.indexOf("master")]?.mute;
+    $("lsMute").setAttribute("aria-pressed", String(silenced || !!muted));
+  }
   $("lsReset").onclick = () => {
     cur.mix.forEach(m => { m.vol = 1; m.solo = m.mute = false; });
     silenced = false;
-    $("lsMute").setAttribute("aria-pressed", "false");
     renderMixer();
     applyVolumes();
   };
-  function selectSolo(name) {
+  function selectSolo(name, play = true) {
     const i = cur.tracks.indexOf(name);
-    if (i < 0) return;
+    if (i < 0 || cur.hidden.has(i)) return;
     cur.src = "stems";
     document.querySelector("input[name=lsSrc][value=stems]").checked = true;
     cur.mix.forEach((m,k) => { m.solo = k === i; });
     if (silenced) $("lsMute").click();
     applyVolumes();
-    if (!cur.player.playing) togglePlay();
+    if (play && !cur.player.playing) togglePlay();
+  }
+  // 정간보가 없는 녹음도 작은 화면에서 음량 서랍을 열지 않고 악기를 비교한다.
+  function showInstruments(message) {
+    $("lsGak").hidden = $("lsScoreWrap").hidden = $("lsExpand").hidden = true;
+    setReading(false);
+    $("lsNoScore").hidden = false;
+    const list = $("lsVoices");
+    list.replaceChildren();
+    for (const name of Object.keys(art)) {
+      const i = cur.tracks.indexOf(name);
+      if (i < 0 || cur.hidden.has(i)) continue;
+      const button = document.createElement("button"), label = document.createElement("b");
+      button.className = "plain";
+      button.dataset.track = String(i);
+      button.setAttribute("aria-label", name + " 독주");
+      label.textContent = name;
+      button.append(photo(name,cur.song),label);
+      button.onclick = () => {
+        if (cur.src === "stems" && cur.mix[i].solo) {
+          cur.mix[i].solo = false;
+          applyVolumes();
+        } else selectSolo(name);
+      };
+      list.append(button);
+    }
+    const hasTracks = !!list.childElementCount;
+    $("lsNoScore").querySelector("h3").hidden = $("lsVoiceCredit").hidden = !hasTracks;
+    $("lsVoiceCredit").href = $("lsPhotosLink").href;
+    $("lsNoScoreText").textContent = message + (hasTracks ? " 사진을 누르면 그 악기만 들을 수 있습니다." : "");
+    $("lsGuide").querySelector(".tip").hidden = true;
+    updateSoloButtons();
+  }
+  function updateSoloButtons() {
+    for (const button of $("lsVoices").children) {
+      button.setAttribute("aria-pressed",String(cur.src === "stems" && cur.mix[button.dataset.track].solo));
+    }
   }
   function guide() {
     const song = cur.song;
@@ -152,6 +200,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     if (intro()) {
       $("lsStartLength").textContent = fmtShort(song.duration);
       $("lsHowMany").textContent = names.length + "종";
+      $("lsPhotos").style.setProperty("--instruments", names.length);
       $("lsPhotos").replaceChildren(...names.map(name => {
         const a = photoLink(name,song);
         const label = document.createElement("b");
@@ -185,7 +234,11 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     $("lsMixTitle").hidden = $("lsInstruments").hidden = master;
     const host = master ? $("lsMaster") : $("lsInstruments");
     if (host !== $("lsMixer").parentNode) host.append($("lsMixer"));
-    $("lsShowPanel").innerHTML = icon(master ? "head" : "menu") + (master ? "감상 길잡이" : "악기별 음량") + icon("right");
+    const label = master ? "감상 길잡이" : "악기별 음량";
+    if ($("lsShowPanel").getAttribute("aria-label") !== label) {
+      $("lsShowPanel").setAttribute("aria-label", label);
+      $("lsShowPanel").innerHTML = icon(master ? "head" : "menu") + "<span>" + label + "</span>" + icon("right");
+    }
   }
   function drawArt() {
     const doc = frame.contentDocument;
@@ -308,17 +361,22 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
   }
 
   // ---------- 곡 열기 ----------
-  function openSong(num, preview = false) {
+  function openSong(num, preview = false, solo = "", startGak = -1) {
     const song = songs.find(function (s) { return s.num === num; });
     if (!song) return;
     document.body.classList.toggle("intro", preview);
-    document.body.classList.remove("loading", "panel-open");
+    closeDrawer();
+    $("lsVoices").replaceChildren();
+    $("lsNoScore").hidden = true;
+    $("lsGak").hidden = false;
+    document.body.classList.remove("loading");
     $("lsOpening").hidden = !preview;
     setLoop(null);
     $("lsSeek").style.setProperty("--played", "0%");
     if (cur && cur.player) cur.player.destroy();
     flushSave();
     const version = ++songVersion;
+    bows.available(false);
     frame.style.visibility = "hidden";   // 새 곡을 읽는 동안 직전 악보를 보이지 않는다
     seekDragging = false;
     headT = lastCt = -1;
@@ -328,8 +386,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     cur = {
       song: song, doc: null, beats: null, anchors: [], guessed: true, tracks: all,
       mix: all.map(function () { return { vol: 1, mute: false, solo: false }; }),
-      // 기본은 **완성 음원**(2026-12-20 사용자 확정) — 녹음된 그대로가 먼저고, 악기별은 골라 들어갈 때 쓴다
-      src: hasMaster ? "master" : "stems", hidden: new Set(),
+      src: hasMaster && (!preferStems || !tracks.length) ? "master" : "stems", hidden: new Set(),
     };
     notice("");
     const tick = function (t, playing, jump) {
@@ -340,7 +397,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     }), tick, song.firstOnly ? song.duration : null) : window.JGB_LISTEN_STREAM.createPlayer(song, tick, function (message) {
       if (version === songVersion) notice(message);
     });
-    if (matchMedia("(max-width: 760px)").matches) setListOpen(false);
+    if (preview) setReading(false);
     $("lsHead").hidden = false;
     $("lsDeck").hidden = false;
     $("lsWelcome").hidden = true;
@@ -355,7 +412,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
       $("lsTitle").append(em);
     }
     document.title = tt.title + " · 합주 감상 · 우물사이";
-    $("lsEdit").hidden = !song.pub;
+    $("lsEdit").hidden = !song.pub || (service.local && song.tracks.includes("양금") && !!window.YANGGEUM_SCORES);
     if (song.pub) $("lsEdit").href = "editor.html#v=" + encodeURIComponent(song.pub);
     $("lsDur").textContent = fmtShort(song.duration);
     $("lsSeek").max = String(song.duration);
@@ -368,19 +425,38 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     applyVolumes();
     updatePlayBtn();
     markCurrent();
-    if (!preview) history.replaceState(null, "", "#" + num);
+    if (!preview) {
+      const url = new URL(location.href);
+      url.hash = num;
+      if (!solo) url.searchParams.delete("solo");
+      if (startGak < 0) url.searchParams.delete("gak");
+      history.replaceState(null, "", url);
+    }
 
+    $("lsYangNote").hidden = true;
+    $("lsYangVariant").hidden = true;
     $("lsScoreWrap").hidden = !song.score;
-    $("lsNoScore").hidden = !!song.score;
-    $("lsNoScore").textContent = "이 곡은 우물사이에 정간보가 없어 음원만 재생합니다.";
+    $("lsExpand").hidden = !song.score;
     $("lsAlign").hidden = !ALIGN_UI || !song.score;
-    if (!song.score) return;
+    if (!song.score) return showInstruments("이 곡은 정간보 없이 감상합니다.");
     Promise.all([
-      service.local ? api("/nia/score/" + encodeURIComponent(song.score)) : service.score(song),
+      service.local ? song.supplement || api("/nia/score/" + encodeURIComponent(song.score)) : service.score(song),
       service.local ? api("/nia/anchors/" + num) : {},
     ]).then(function (r) {
       if (version !== songVersion) return;
-      cur.doc = r[0];
+      cur.doc = service.local && window.JGB_YANGGEUM && cur.tracks.includes("양금")
+        ? window.JGB_YANGGEUM.addPart(r[0], song.score, num) : r[0];
+      cur.bowless = window.JGB_LISTEN_BOWS.withoutBows(cur.doc);
+      bows.available(!!cur.bowless);
+      $("lsYangNote").hidden = !cur.doc.parts.some(p => p.instrument === "양금");
+      $("lsYangVariant").hidden = $("lsYangNote").hidden || !window.YANGGEUM_EXTRA?.variants[num];
+      if ($("lsYangNote").hidden) $("lsEdit").hidden = !song.pub;
+      else if (service.local) $("lsYangBook").href = "시안/양금-시험/index.html?score=" + encodeURIComponent(song.score);
+      const timing = window.JGB_LISTEN_TIMING?.[num], cue = window.YANGGEUM_CUES?.stems[num];
+      if (cue && !$("lsYangNote").hidden && cue.name === song.score && timing &&
+          Math.abs(cue.duration - (song.firstOnly ? timing.duration : song.duration)) < .1) {
+        cur.yang = { part: cur.doc.parts.findIndex(p => p.instrument === "양금"), changes: cue.changes };
+      }
       cur.beats = SYNC.gakBeatsOf(cur.doc);
       cur.siblings = songs.filter(function (s) { return s.score === song.score; });
       if ((!r[1].score || r[1].score === song.score) && r[1].anchors && r[1].anchors.length) {
@@ -390,15 +466,19 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
       else useGuess();
       cur.hidden = offScoreTracks(cur.doc, cur.tracks);
       renderMixer(); applyVolumes();
+      if (solo) selectSolo(solo, false);
+      if (solo && startGak >= 0 && cur.yang) {
+        const at = window.JGB_YANGGEUM.timeAtGak(startGak, cur.anchors, cur.beats);
+        if (at != null) cur.player.seek(at + .002);
+      }
       sendDoc();
       renderAnchors();
     }).catch(function () { if (version === songVersion) scoreUnavailable(); });
   }
 
   function scoreUnavailable() {
-    $("lsScoreWrap").hidden = true;
-    $("lsNoScore").textContent = "정간보를 불러오지 못했습니다. 음원만 재생합니다.";
-    $("lsNoScore").hidden = false;
+    bows.available(false);
+    showInstruments("정간보를 불러오지 못했습니다.");
   }
 
   function useGuess() {
@@ -407,7 +487,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
   }
 
   // ---------- 섞기 ----------
-  // 정간보에 없는 악기(소금·단소·양금·좌고…)는 믹서와 소리에서 뺀다(2026-12-20 사용자 요청) — 악보를
+  // 정간보에 없는 악기(소금·단소·좌고 등)는 믹서와 소리에서 뺀다(2026-12-20 사용자 요청) — 악보를
   // 보며 듣는 도구라 악보에 없는 소리가 섞이면 무엇을 따라가는지 흐려진다. 장구는 정간보의 **장단 줄**이
   // 있을 때만 남긴다. 정간보가 없는 곡은 다 둔다. 원음(master)에는 그대로 다 들어 있다.
   function offScoreTracks(doc, tracks) {
@@ -442,6 +522,8 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
         mute.innerHTML = icon("vol");
         mute.setAttribute("aria-label","완성 음원 음소거");
       } else {
+        mute.setAttribute("aria-label",name + " 음소거");
+        solo.setAttribute("aria-label",name + " 독주");
         const a = photoLink(name,cur.song);
         a.className = "instrument-link";
         row.append(a);
@@ -470,12 +552,19 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     cur.player.setVolumes(silenced ? vols.map(() => 0) : vols, cur.src);
     document.querySelectorAll(".ls-track").forEach(function (row) {
       const i = Number(row.dataset.i), m = cur.mix[i];
-      row.querySelector(".mute").classList.toggle("on", m.mute);
+      const mute = row.querySelector(".mute");
+      mute.classList.toggle("on", m.mute);
+      mute.setAttribute("aria-pressed", String(m.mute));
       const solo = row.querySelector(".solo");
-      if (solo) solo.classList.toggle("on", m.solo);
+      if (solo) {
+        solo.classList.toggle("on", m.solo);
+        solo.setAttribute("aria-pressed", String(m.solo));
+      }
       row.classList.toggle("silent", vols[i] === 0);
     });
     $("lsMixer").classList.toggle("src-master", cur.src === "master");
+    syncMute();
+    if (!$("lsNoScore").hidden) updateSoloButtons();
     arrangePanel();
     cur.vols = vols;
     if (cur.player) showSpot(cur.player.time, true);   // 악보 쪽 흐림 표시도 함께
@@ -578,11 +667,24 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     });
   }
   let seekDragging = false;
-  $("lsSeek").addEventListener("input", function () { seekDragging = true; $("lsNow").textContent = fmt(Number(this.value)); });
+  $("lsSeek").addEventListener("input", function () {
+    seekDragging = true;
+    $("lsNow").textContent = fmt(Number(this.value));
+    this.style.setProperty("--played", (100 * Number(this.value) / Number(this.max)) + "%");
+  });
   $("lsSeek").addEventListener("change", function () { seekDragging = false; if (cur) cur.player.seek(Number(this.value)); });
   $("lsPlay").addEventListener("click", togglePlay);
   document.querySelectorAll("input[name=lsSrc]").forEach(function (r) {
-    r.addEventListener("change", function () { if (cur) { cur.src = r.value; applyVolumes(); } });
+    r.addEventListener("change", function () {
+      if (!cur) return;
+      cur.src = r.value;
+      preferStems = cur.src === "stems";
+      const url = new URL(location.href);
+      if (preferStems) url.searchParams.set("mix", "stems");
+      else url.searchParams.delete("mix");
+      history.replaceState(null, "", url);
+      applyVolumes();
+    });
   });
 
   // ---------- 정간보 따라가기 ----------
@@ -618,7 +720,15 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     const key = (sp ? sp.gak + ":" + sp.cell + ":" + sp.frac.toFixed(3) : "idle:" + preview) + ":" + next + ":" + prev;
     if (key === lastMark && !always) return;
     lastMark = key;
-    frame.contentWindow.postMessage({ type: "jgb-embed-head", gak: gak, prevGak: prev, nextGak: next, idle: !sp,
+    // A corrected attack moves only the Yanggeum marker. Never override
+    // manually entered anchors or move the other instruments with it.
+    let voices;
+    if (sp && cur.guessed && cur.yang) {
+      const at = window.JGB_YANGGEUM.atBeat(pos, cur.yang.changes);
+      voices = [];
+      voices[cur.yang.part] = SYNC.spotOfPos(at, cur.beats);
+    }
+    frame.contentWindow.postMessage({ type: "jgb-embed-head", gak: gak, voices, prevGak: prev, nextGak: next, idle: !sp,
       cell: sp && sp.cell, frac: sp && sp.frac, follow: true, cols: columnInfo() }, location.origin);
   }
   // ---------- 보기 방식 · 곡 목록 여닫기 ----------
@@ -628,11 +738,14 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
   // 기본은 '각별 확대'(2026-12-20 사용자 확정) — '악보 전체'를 골라 둔 경우만 그쪽으로 연다.
   let viewMode = localStorage.getItem(LS_VIEW) === "sheet" ? "sheet" : "focus";
   function sendView() {
-    if (frameReady) frame.contentWindow.postMessage({ type: "jgb-embed-view", mode: intro() ? "focus" : viewMode }, location.origin);
+    if (frameReady) frame.contentWindow.postMessage({
+      type: "jgb-embed-view", mode: intro() ? "focus" : viewMode,
+      reading: document.body.classList.contains("reading"), dark: document.body.classList.contains("dark")
+    }, location.origin);
   }
   function applyView() {
     document.body.classList.toggle("sheet-view", viewMode === "sheet");
-    document.body.classList.remove("panel-open");
+    closeDrawer();
     document.querySelectorAll(".ls-view button").forEach(function (b) {
       b.classList.toggle("on", b.dataset.view === viewMode);
       b.setAttribute("aria-pressed", String(b.dataset.view === viewMode));
@@ -645,21 +758,73 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
       viewMode = b.dataset.view; localStorage.setItem(LS_VIEW, viewMode); applyView();
     });
   });
+  // 곡 목록과 길잡이를 좁은 화면에서만 서랍으로 띄운다. 화면 회전은 소리·재생에 관여하지 않는다.
+  let drawer = null, opener = null;
   function setListOpen(on) {
     document.body.classList.toggle("list-closed", !on);
     $("lsListToggle").setAttribute("aria-expanded", String(on));
-    if (!mobile.matches) localStorage.setItem(LS_LIST, on ? "1" : "0");
   }
-  $("lsListToggle").addEventListener("click", function () {
-    document.body.classList.remove("panel-open");
-    setListOpen(document.body.classList.contains("list-closed"));
-  });
-  const refreshList = () => {
-    setListOpen(!mobile.matches && localStorage.getItem(LS_LIST) !== "0");
-    if (silenced && !mobile.matches) $("lsMute").click();
-    document.body.classList.remove("panel-open");
-  };
-  mobile.addEventListener("change",refreshList);
+  function setDrawer(id, from) {
+    if (!drawer && !id) return;
+    const restore = opener;
+    drawer = id;
+    opener = from;
+    $("lsScrim").hidden = !id;
+    document.body.classList.toggle("panel-open", id === "lsPanel");
+    $("lsShowPanel").setAttribute("aria-expanded", String(id === "lsPanel"));
+    if (floatingList.matches) setListOpen(id === "lsList");
+    $("topBar").inert = !!id;
+    $("lsList").inert = id === "lsPanel";
+    for (const el of document.querySelector(".ls-main").children) {
+      el.inert = !!id && el.id !== id;
+    }
+    if (id) {
+      $(id).setAttribute("role", "dialog");
+      $(id).setAttribute("aria-modal", "true");
+      $(id === "lsList" ? "lsCloseList" : "lsClosePanel").focus({ preventScroll: true });
+      if (id === "lsList" && !$("lsSearch").value) {
+        $("lsGroups").querySelector(".on")?.scrollIntoView({block:"nearest"});
+      }
+    } else {
+      for (const item of [$("lsList"), $("lsPanel")]) {
+        item.removeAttribute("role");
+        item.removeAttribute("aria-modal");
+      }
+      restore?.focus({ preventScroll: true });
+    }
+  }
+  function closeDrawer() { setDrawer(null); }
+  $("lsScrim").onclick = $("lsClosePanel").onclick = $("lsCloseList").onclick = closeDrawer;
+  $("lsShowPanel").onclick = () => setDrawer("lsPanel", $("lsShowPanel"));
+  function toggleList(from) {
+    if (floatingList.matches) return setDrawer("lsList", from);
+    const on = from === $("lsBrowse") || document.body.classList.contains("list-closed");
+    setListOpen(on);
+    localStorage.setItem(LS_LIST, on ? "1" : "0");
+    if (on && from === $("lsBrowse")) $("lsSearch").focus();
+  }
+  for (const el of [$("lsListToggle"), $("lsBrowse")]) el.onclick = () => toggleList(el);
+  function refreshList() {
+    closeDrawer();
+    setListOpen(!floatingList.matches && localStorage.getItem(LS_LIST) !== "0");
+    document.body.classList.toggle("floating-list", floatingList.matches);
+    document.body.classList.toggle("floating-panel", floatingPanel.matches);
+    // 음량과 음소거 값은 회전해도 그대로 둔다.
+    (floatingPanel.matches ? $("lsPhotosLink") : $("lsShowPanel")).before($("lsMaster"));
+    syncMute();
+  }
+  function setReading(on) {
+    if (on === document.body.classList.contains("reading")) return;
+    closeDrawer();
+    document.body.classList.toggle("reading", on);
+    $("lsExpand").setAttribute("aria-pressed", String(on));
+    $("lsExpand").title = on ? "기본 보기로 돌아가기" : "악보 집중 보기";
+    $("lsExpand").setAttribute("aria-label", $("lsExpand").title);
+    sendView();
+  }
+  $("lsExpand").onclick = () => setReading(!document.body.classList.contains("reading"));
+  floatingList.addEventListener("change", refreshList);
+  floatingPanel.addEventListener("change", refreshList);
   refreshList();
   applyView();
 
@@ -667,9 +832,10 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     if (!frameReady || !cur || !cur.doc) return;
     sendView();
     const doc = JSON.parse(JSON.stringify(cur.doc));
-    doc.controls = Object.assign({}, doc.controls, { scoreView: (doc.parts || []).length > 1 });
+    doc.controls = Object.assign({}, doc.controls, { lyricsLane: true, scoreView: (doc.parts || []).length > 1 });
     lastMark = "";
-    frame.contentWindow.postMessage({ type: "jgb-embed-doc", doc: doc, version: songVersion }, location.origin);
+    frame.contentWindow.postMessage({ type: "jgb-embed-doc", doc: doc, version: songVersion,
+      lanes: bows.visible ? null : cur.bowless }, location.origin);
   }
   window.addEventListener("message", function (e) {
     if (e.origin !== location.origin || e.source !== frame.contentWindow) return;
@@ -679,6 +845,13 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     else if (d.type === "jgb-embed-drawn" && cur && d.version === songVersion) {
       if (d.error) { scoreUnavailable(); return; }
       cur.drawn = true;
+      if (service.local && !$("lsYangNote").hidden && window.JGB_YANGGEUM) {
+        window.JGB_YANGGEUM.editorLink(frame).then(url => {
+          if (d.version !== songVersion) return;
+          $("lsEdit").href = url;
+          $("lsEdit").hidden = false;
+        }).catch(() => { /* This browser cannot compress local editor links. */ });
+      }
       showSpot(cur.player.time, true);
       frame.style.visibility = "";
       if (intro()) requestAnimationFrame(() => requestAnimationFrame(drawArt));
@@ -771,7 +944,12 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
   // ---------- 단축키 ----------
   document.addEventListener("keydown", function (e) {
     if (!cur || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.keyCode === 229) return;
-    if (e.key === "Escape") document.body.classList.remove("panel-open");
+    if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
+      if (drawer) closeDrawer();
+      else setReading(false);
+      return;
+    }
+    if (drawer) return;
     if (e.defaultPrevented || e.target.closest("dialog,button,a,input,[role=button]")) return;
     if (intro() && e.code !== "Space") return;
     if (e.code === "Space") { e.preventDefault(); togglePlay(); }
@@ -792,17 +970,23 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
   });
 
   // ---------- 시작 ----------
-  service.songs().then(function (j) {
-    songs = (j.songs || []).map(SYNC.forListening);
+  const localParts = service.local ? import("./listen-yanggeum.js")
+    .then(() => window.JGB_YANGGEUM.localCollection())
+    .catch(e => { console.warn("추가 정간보를 읽을 수 없습니다.", e); }) : null;
+  Promise.all([service.songs(), localParts]).then(function ([j, extra]) {
+    songs = (j.songs || []).map(s => SYNC.forListening(extra ? extra.attach(s) : s));
     renderList();
     const want = location.hash.slice(1);
-    if (want && songs.some(function (s) { return s.num === want; })) openSong(want);
+    const solo = extra && new URL(location.href).searchParams.get("solo") === "양금" ? "양금" : "";
+    const startGak = solo ? Number(new URL(location.href).searchParams.get("gak")) - 1 : -1;
+    if (want && songs.some(function (s) { return s.num === want; })) openSong(want, false, solo, startGak);
     else if (songs.some(s => s.num === "0005")) openSong("0005",true);
     else if (songs.length) openSong(songs[0].num);
     else document.body.classList.remove("loading");
   }).catch(function (e) {
     document.body.classList.remove("loading");
-    setListOpen(true);
+    if (floatingList.matches) setDrawer("lsList", $("lsListToggle"));
+    else setListOpen(true);
     $("lsGroups").innerHTML = "";
     const p = document.createElement("p");
     p.className = "ls-empty";

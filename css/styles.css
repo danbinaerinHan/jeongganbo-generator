@@ -2729,35 +2729,56 @@
   body.embed-focus #sheetArea { visibility: hidden; }
   body.embed-focus #embedFocus {
     display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 50; overflow: hidden;
-    background: radial-gradient(ellipse at center, #fcfbf6, #f5f2e9); padding: 26px 14px 24px;
+    background: radial-gradient(ellipse at 50% 46%, #fdfcf8, #f4f2ea);
+    padding: clamp(9px, 2vh, 12px) clamp(9px, 2vw, 28px) clamp(12px, 2.5vh, 15px);
   }
   #embedFocus .ef-stage {
     flex: 1; min-height: 0; position: relative; container-type: size;
-    --center: min(48cqw, 100cqh * var(--main-ratio));
-    --gap: clamp(10px, 3.5cqw, 36px);
+    --center: min(59cqw, 100cqh * var(--main-ratio));
+    --gap: clamp(10px, 3.3cqw, 46px);
   }
   #embedFocus .ef-pane {
     position: absolute; top: 50%; transform: translateY(-50%);
-    width: min((100cqw - var(--center)) / 2 - var(--gap), 60cqh * var(--ratio));
+    width: min((100cqw - var(--center)) / 2 - var(--gap), 65cqh * var(--ratio));
   }
   #embedFocus .ef-pane svg {
-    width: 100%; height: auto; display: block; background: white; opacity: .54;
-    box-shadow: 0 0 0 1px #d6d0c3, 0 3px 6px #5943290b, 0 12px 30px #5943290c;
+    width: 100%; height: auto; display: block; background: white; opacity: .67;
+    box-shadow: 0 0 0 1px #d5d3c9, 0 5px 18px #49402a0b;
   }
   #embedFocus .ef-cur { width: var(--center); left: calc(50% - var(--center) / 2); z-index: 1; }
-  #embedFocus .ef-cur svg { opacity: 1; }
+  #embedFocus .ef-cur svg { opacity: 1; box-shadow: 0 0 0 1px #ccc9bd, 0 2px 5px #4839190a, 0 12px 30px #53492a11; }
   #embedFocus .ef-next { right: calc(50% + var(--center) / 2 + var(--gap)); }
   #embedFocus .ef-prev { left: calc(50% + var(--center) / 2 + var(--gap)); }
-  #embedFocus .ef-prev svg { opacity: .42; }
+  #embedFocus .ef-prev svg { opacity: .46; }
   #embedFocus .ef-prev::before, #embedFocus .ef-next::before {
     display: block; position: absolute; bottom: calc(100% + 10px); width: 100%;
-    text-align: center; white-space: nowrap; color: #776e5e; font: 500 12px -apple-system, sans-serif;
+    text-align: center; white-space: nowrap; color: #706958; font: 600 12px -apple-system, sans-serif;
   }
   #embedFocus .ef-prev::before { content: "이전 각"; }
   #embedFocus .ef-next::before { content: "다음 각"; }
-  @media(max-width: 680px), (max-height: 555px) {
-    body.embed-focus #embedFocus { padding: 91px 10px 20px; }
-    #embedFocus .ef-stage { --gap: 2.7cqw; --center: min(52cqw, 100cqh * var(--main-ratio)); }
+  body.dark.embed-focus #embedFocus { background:radial-gradient(ellipse at 50% 46%,#303a35,#252d29) }
+  body.dark #embedFocus :is(.ef-prev,.ef-next)::before { color:#dde3db }
+  body.dark #embedFocus .ef-next svg { opacity:.83 }
+  body.dark #embedFocus .ef-prev svg { opacity:.63 }
+  @media(max-width: 540px) {
+    #embedFocus .ef-stage { --gap: 2.4cqw; --center: min(68cqw, 100cqh * var(--main-ratio)); }
+    #embedFocus .ef-prev::before, #embedFocus .ef-next::before { font-size: 11px; bottom: calc(100% + 6px); }
+  }
+  /* 짧고 가로로 넓은 각은 세로 화면에서 한 줄을 다 쓰고, 다음·이전 각은 아래로 옮긴다. */
+  #embedFocus .ef-stage.stacked {
+    --center: min(94cqw, (100cqh - 46px) * .68 * var(--main-ratio));
+    --shelf: calc((100cqh - var(--center) / var(--main-ratio) - 42px) / 2);
+  }
+  #embedFocus .stacked .ef-cur { top: 0; transform: none; }
+  #embedFocus .stacked :is(.ef-prev,.ef-next) {
+    width: min(43cqw, var(--shelf) * 2 * var(--ratio)); top: calc(100% - var(--shelf));
+  }
+  #embedFocus .stacked .ef-prev { left: 54%; }
+  #embedFocus .stacked .ef-next { right: 54%; }
+  body.embed-reading #embedFocus :is(.ef-next,.ef-prev) { display: none; }
+  body.embed-reading #embedFocus .ef-cur {
+    --center: min(98cqw, 100cqh * var(--main-ratio));
+    top: 50%; transform: translateY(-50%);
   }
   /* 악보에서 악기 끄고 켜기(감상 도구) — 누를 자리만 포인터를 받는다(#sheet는 통째로 pointer-events:none) */
   #embedFocus .ef-pane svg { pointer-events: none; }

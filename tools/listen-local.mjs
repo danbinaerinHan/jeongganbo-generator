@@ -30,6 +30,8 @@ import { execFileSync } from "child_process";
 import { fileURLToPath } from "url";
 import { homedir } from "os";
 import { dirname, join, resolve, sep, extname } from "path";
+import { concertData } from "./concert-data.mjs";
+let concerts;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -217,6 +219,11 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   const path = decodeURIComponent(url.pathname);
   try {
+    if (req.method === "GET" && path.startsWith("/nia/concert/v1/")) {
+      concerts ??= concertData();
+      const data = concerts[path.slice("/nia/concert/v1/".length)];
+      return data ? sendJSON(res, data) : sendJSON(res, {message:"공연을 찾을 수 없습니다."}, 404);
+    }
     if (path === "/nia/songs") return sendJSON(res, { songs: songList() });
 
     // /nia/audio/<번호>/<트랙 이름> — 확장자는 서버가 고른다(m4a든 flac이든)
@@ -258,7 +265,7 @@ const server = createServer(async (req, res) => {
     if (path === "/js/cloud-config.js" && /[?&]embed=1/.test(req.headers.referer || "")) return sendText(res, FAKE_CFG, MIME[".js"]);
 
     if (req.method !== "GET") return sendJSON(res, { message: "GET만 됩니다" }, 405);
-    const rel = path === "/" ? "/listen.html" : path;
+    const rel = path === "/" ? "/index.html" : path;
     const abs = resolve(ROOT, "." + rel);
     if (!abs.startsWith(ROOT + sep) || abs.startsWith(join(ROOT, "국악원OMR데이터셋")))
       return sendText(res, "안 됩니다", MIME[".txt"], 403);

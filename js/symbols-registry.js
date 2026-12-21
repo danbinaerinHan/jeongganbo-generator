@@ -90,6 +90,9 @@
     { id: "between-down", ko: "시루표", at: { att: 1 } },
     { id: "down-pitched", ko: "낮게", at: { att: 1 } },
     { id: "tongue", ko: "서침표", at: { att: 1 } },
+    // 양금정악보 주법 기호. 율명은 유지하고 오른쪽에 짚을 줄과 채 동작을 표시한다.
+    { id: "yanggeum-anching", ko: "안칭", at: { att: 1.3 }, attKeep: true, staff: "side" },
+    { id: "yanggeum-roll", ko: "채굴림", at: { att: 1.9 }, attKeep: true, staff: "side" },
     // 나니나·나느나는 붙임표인데도 seq다 — 본음 앞에 스치는 게 아니라 본음의 자리를
     // 나-니-나(또는 나-느-나)로 고르게 가르는 시김새라서. 나느나는 나니나의 아래짝으로 추정.
     { id: "nanina", ko: "나니나", at: { att: 1 }, snd: { seq: [0, 1, 0] } },

@@ -1,0 +1,276 @@
+/* 국립국악원 공연 감상 · 연습. 재생기와 정간보는 같은 화면 안에 둔다. */
+body.video {
+  display:flex; flex-direction:column; margin:0; overflow:hidden;
+  color:var(--ink); background:var(--panel); word-break:keep-all; line-height:1.45;
+}
+.video [hidden],body.video:not(.practicing) .practiceOnly,.video.practicing .listeningOnly { display:none!important }
+.video :is(a,button,select,summary):focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+a { color:inherit; text-decoration:none; text-underline-offset:3px }
+a:hover,.sources a { text-decoration:underline }
+button,select {
+  font:inherit; font-size:13px; color:inherit; cursor:pointer; min-width:0; border-radius:10px;
+  border:1px solid var(--line); background-color:var(--panel); padding:7px 11px; min-height:40px;
+}
+select { padding-right:27px; background-position:right 8px center; text-overflow:ellipsis }
+button:disabled { opacity:.5; cursor:default }
+.video button:enabled:active { filter:brightness(.93) }
+@media(hover:hover){ .video :is(.stepper button,.controls button,#showTools,select):enabled:hover { background-color:var(--hover); color:var(--accent) } }
+nav,#related,.program,.heading,.quick,.stepper,.bar,.viewTools,.credit,.row,.setting,.setting label,.range,.tune,.foot,.sheet-heading {
+  display:flex; align-items:center; gap:10px;
+}
+nav { margin-left:auto; flex:none; gap:var(--pad-x) }
+#related { gap:18px; color:var(--muted); font-size:13px; font-weight:550 }
+#related a { display:flex; align-items:center; min-height:40px }
+.program { min-width:0; position:relative; color:var(--muted); font-size:12px }
+.program-caption { white-space:nowrap }
+#program { width:min(30vw,360px); background-color:var(--bg); color:var(--ink); font-weight:550 }
+.program-current { display:none }
+nav .ls-view button { padding-inline:18px }
+nav .ls-view button.on,#startPractice,#closeTools {
+  background:var(--accent); border-color:transparent; color:var(--panel); font-weight:650;
+}
+.video :is(#startPractice,#closeTools):hover:enabled { filter:brightness(.86) }
+
+/* 가로 패드와 큰 창에서는 왼쪽에 공연 한 편과 도구, 오른쪽에 악보를 고정한다. */
+main { display:grid; flex:1; min-height:0; grid-template-columns:minmax(0,46%) minmax(0,1fr); grid-template-rows:minmax(0,1fr) }
+.practicing main { grid-template-columns:clamp(374px,37vw,640px) minmax(0,1fr) }
+article {
+  display:flex; flex-direction:column; min-width:0; min-height:0; max-height:100%; width:100%;
+  max-width:calc(76dvh + var(--pad-x) * 2); padding:18px var(--pad-x) calc(14px + var(--safe-bottom)); margin:auto;
+}
+.heading { align-items:baseline; gap:5px 15px; flex-wrap:wrap; margin:0 0 15px }
+h2 { margin:0; font:700 clamp(25px,2.25vw,36px)/1.25 var(--myeong); letter-spacing:-.05em }
+#title { font-size:14px; font-weight:600; color:var(--bronze) }
+.film { flex:none; width:100%; aspect-ratio:16/9; min-height:200px; background:#181b19 }
+iframe,#yt { display:block; width:100%; height:100%; border:0 }
+.quick { padding:12px 0; gap:12px; justify-content:center; flex:none }
+.quick button { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:42px; white-space:nowrap; font-weight:600 }
+.quick svg { flex:none; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+.stepper { font-size:13px; gap:5px; color:var(--muted); font-variant-numeric:tabular-nums }
+.stepper button { width:42px; padding:0; border-radius:50%; color:var(--ink); background:var(--bg); border-color:transparent }
+#number { min-width:74px; text-align:center; white-space:nowrap }
+#startPractice { flex:1; font-size:14px }
+#startPractice::before {
+  content:""; border-top:5px solid transparent; border-bottom:5px solid transparent; border-left:8px solid currentColor;
+}
+#startPractice.playing::before { width:9px; height:9px; background:currentColor; border:0; border-radius:1px }
+#showTools { display:none; color:var(--accent); border-color:transparent; background:var(--accent-tint) }
+#showTools .errorLabel,body:has(#msg:not([hidden])) #showTools :is(.listeningOnly,.practiceOnly) { display:none }
+body:has(#msg:not([hidden])) #showTools { color:#873f2c; background:#f8e4d9 }
+body:has(#msg:not([hidden])) #showTools .errorLabel { display:inline }
+#toolsSlot { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }
+.controls { display:flex; flex-direction:column; gap:10px; font-size:13px; padding:1px 2px 6px }
+.credit,.row,.setting,.foot,.sheet-heading { justify-content:space-between }
+.credit { color:var(--muted); font-size:12px; flex-wrap:wrap; gap:3px 8px; padding-bottom:12px; border-bottom:1px solid var(--line) }
+.credit a { color:var(--accent); font-weight:600 }
+.row b { font-size:14px }
+.row span { color:var(--muted); font-size:12px }
+#chapters { display:grid; grid-template-columns:repeat(var(--count,3),minmax(0,1fr)); gap:7px }
+#chapters button { display:flex; align-items:center; flex-direction:column; justify-content:center; font-size:13px; line-height:1.4; font-weight:600; padding:9px 3px; gap:2px; overflow-wrap:anywhere }
+#chapters time { font-size:11px; font-variant-numeric:tabular-nums; color:var(--muted); font-weight:450 }
+#chapters .active { color:var(--accent); border-color:color-mix(in srgb,var(--accent) 48%,transparent); background-color:var(--accent-tint) }
+#chapters .active time { color:inherit }
+#sections { display:flex; flex-wrap:wrap; gap:6px }
+#sections button { flex:auto; padding:6px 10px }
+#sections [aria-pressed=true] { background:var(--accent); color:var(--panel); border-color:transparent }
+#practiceTools { border-block:1px solid var(--line); padding:10px 0; display:grid; gap:6px }
+.setting { flex-wrap:wrap; gap:4px 10px }
+.setting label { min-height:42px; cursor:pointer; gap:7px }
+.range { gap:7px; color:var(--muted) }
+.setting select { min-width:72px }
+#notice:empty,#info:empty,#title:empty { display:none }
+#notice,#msg { font-weight:550; color:var(--bronze) }
+#retry,#startOver { align-self:flex-start }
+details { color:var(--muted); overflow-wrap:anywhere }
+summary { cursor:pointer; line-height:1.6; padding:7px 0 }
+.tune { flex-wrap:wrap; margin:10px 0 }
+p { line-height:1.65; margin:6px 0 }
+aside {
+  min-width:0; min-height:0; position:relative; display:flex; flex-direction:column; container-type:inline-size;
+  background:var(--paper); border-left:1px solid var(--line); padding-bottom:var(--safe-bottom);
+}
+.bar { padding:12px clamp(12px,2.8cqw,30px) 4px; font-size:14px; gap:12px; flex:none }
+.position { min-width:0; flex:1; font-variant-numeric:tabular-nums }
+#pos { font-weight:650; color:var(--accent); white-space:nowrap }
+#clock { color:var(--muted); font-size:12px; margin-left:10px }
+#voiceState { display:block; font-size:12px; color:var(--bronze); white-space:nowrap }
+#score { flex:1; min-height:0 }
+.practicing #score { position:absolute; inset:0; visibility:hidden; pointer-events:none }
+.foot { min-height:32px; font-size:12px; color:var(--muted); padding:4px 24px 12px }
+#count { color:var(--bronze); font-size:16px; white-space:nowrap }
+#count:empty { display:none }
+#yangRecording { margin-left:auto; color:#824158; font-weight:600; white-space:nowrap; text-decoration:underline }
+@container(max-width:620px) {
+  .bar { padding:7px 12px 3px; gap:8px; font-size:13px }
+  .bar .ls-view button { padding-inline:10px }
+  .viewTools { gap:6px }
+  #clock { display:none }
+  #voiceState[data-brief] { font-size:0 }
+  #voiceState[data-brief]::after { content:attr(data-brief); font-size:11px }
+  .foot { padding:3px 12px 9px; font-size:11px }
+}
+@container(max-width:460px) {
+  .bar { gap:6px; padding:6px 10px 2px; font-size:12px }
+  .bar .ls-bows { padding-inline:2px; gap:4px }
+  .bar .ls-view button { padding-inline:9px; font-size:12px }
+  .viewTools select { padding:6px 19px 6px 7px; background-position:right 4px center; font-size:12px }
+  #instrument { width:91px }
+  .foot { min-height:24px; padding-bottom:7px }
+}
+@container(max-width:369px) {
+  .bar { padding-inline:7px; gap:4px }
+  .bar .ls-view button { padding-inline:6px }
+  .viewTools { gap:4px }
+  #instrument { width:79px }
+  #grouping { width:112px }
+  .bar .ls-bows { gap:3px; font-size:11px }
+}
+@container(max-width:305px) {
+  .bar .ls-bows { font-size:0; gap:2px }
+  .bar .ls-bows::before { content:"활"; font-size:11px }
+}
+@media(max-width:1100px), (max-height:810px) {
+  .program-caption { display:none }
+  .heading { margin-bottom:10px }
+  h2 { font-size:25px }
+  article { padding-block:12px calc(10px + var(--safe-bottom)) }
+  .controls { gap:7px }
+  .quick { padding-block:9px }
+}
+
+/* 세로 패드. 영상 바로 옆에 곡명·조작부, 그 아래에는 전체 폭의 악보. */
+.compact main { grid-template-rows:auto minmax(0,1fr); grid-template-columns:minmax(0,1fr) }
+.compact article {
+  display:grid; margin:0; max-width:none; padding:16px var(--pad-x);
+  grid-template-columns:min(56%,54dvh) minmax(0,1fr); grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+  column-gap:clamp(18px,3.5vw,48px);
+}
+.compact .film { grid-area:1/1/3/2; align-self:center }
+.compact .heading { grid-area:1/2; align-self:end; display:block; margin-bottom:14px }
+.compact .heading h2 { font-size:clamp(23px,3.1vw,34px) }
+.compact #title:not(:empty) { display:block; margin-top:6px }
+.compact .quick { grid-area:2/2; align-self:start; flex-wrap:wrap; justify-content:flex-start; padding:0; gap:10px; max-width:380px }
+.compact #showTools { display:flex }
+.compact #startPractice { flex:1 0 100% }
+.compact #toolsSlot { display:none }
+.compact aside { border:0; border-top:1px solid var(--line) }
+.compact #program { width:min(44vw,380px) }
+#toolsDialog {
+  width:min(92vw,500px); max-width:none; max-height:calc(100dvh - 52px); margin:auto; padding:0;
+  background:var(--panel); color:var(--ink); border:0; border-radius:20px; overflow:hidden;
+  box-shadow:0 18px 74px #17232126;
+}
+#toolsDialog[open] { display:flex; flex-direction:column }
+#toolsDialog::backdrop { background:#16272466; backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px) }
+.sheet-heading { flex:none; padding:13px 20px; border-bottom:1px solid var(--line) }
+#toolsTitle { font:700 18px/1.35 -apple-system,"Apple SD Gothic Neo",sans-serif; letter-spacing:-.03em }
+#closeTools { padding-inline:19px; font-size:14px }
+#toolsContent { overflow:auto; overscroll-behavior:contain; padding:16px 20px calc(18px + var(--safe-bottom)) }
+#toolsContent #related { border-top:1px solid var(--line); margin-top:8px; padding-top:7px; font-size:13px; justify-content:space-between }
+#toolsContent .controls { gap:10px }
+#toolsContent :is(button,select,summary) { min-height:42px }
+@media(prefers-reduced-motion:no-preference) {
+  #toolsDialog[open] { animation:concert-open .18s ease-out }
+  @keyframes concert-open { from { opacity:.4; transform:translateY(12px) } }
+}
+@media(max-width:800px) {
+  .compact article { grid-template-columns:min(54%,54dvh) minmax(0,1fr); column-gap:20px }
+  .compact .quick { gap:7px }
+  .compact #showTools { padding-inline:9px }
+  .compact .stepper { gap:1px }
+  nav .ls-view button { padding-inline:13px }
+}
+
+/* 휴대전화. 상단의 곡명 전체가 공연 선택 버튼이 된다. */
+@media(max-width:679px), (max-height:679px) and (orientation:landscape),
+       (max-width:999px) and (min-aspect-ratio:6/5) {
+  body.video #topBar { gap:8px; min-height:52px; padding:4px 11px }
+  .video #brandBox .brand-txt,.program-caption,.compact .heading { display:none }
+  body.video #brandBox img { height:21px }
+  .program { flex:1; min-height:43px; border-radius:7px }
+  .compact #program { position:absolute; width:100%; height:100%; opacity:0; inset:0; z-index:1; font-size:16px }
+  .program:focus-within { outline:2px solid var(--accent) }
+  .program::after { content:""; width:6px; height:6px; transform:rotate(45deg); border:solid var(--muted); border-width:0 1.5px 1.5px 0; margin:0 5px 3px 0; flex:none }
+  .program-current { display:grid; min-width:0; gap:1px; line-height:1.25; letter-spacing:-.02em }
+  .program-current > * { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  #workName { color:var(--ink); font-size:15px; font-weight:700 }
+  #pieceName { color:var(--bronze); font-size:11px }
+  nav .ls-view button { padding-inline:11px }
+  .compact main { grid-template-rows:auto minmax(0,1fr) auto }
+  .compact article { display:contents }
+  .compact .film { grid-area:1/1; width:min(100%,60dvh); min-width:min(100%,355px); justify-self:center }
+  .compact aside { grid-area:2/1; border:0; padding:0 }
+  .compact .quick {
+    grid-area:3/1; padding:8px 12px calc(8px + var(--safe-bottom)); gap:9px;
+    justify-content:space-evenly; align-items:center; max-width:none; border-top:1px solid var(--line); flex-wrap:nowrap;
+  }
+  .compact #showTools { padding-inline:11px }
+  .compact #startPractice { flex:1; max-width:200px; padding-inline:7px; font-size:13px }
+  .compact .stepper { gap:1px }
+  #number { min-width:66px; font-size:12px }
+  .stepper button { width:40px }
+  .compact .foot { padding:3px 12px 7px; min-height:23px }
+  .compact #tip { font-size:11px }
+  .compact #count { font-size:12px }
+}
+@media(max-width:600px) {
+  #toolsDialog { width:100%; max-height:calc(100dvh - max(22px,env(safe-area-inset-top))); border-radius:20px 20px 0 0; margin:auto 0 0 }
+  .sheet-heading { padding:11px 16px }
+  #toolsContent { padding:14px 14px calc(14px + var(--safe-bottom)) }
+}
+@media(max-height:740px) {
+  .compact .foot:not(:has(#yangRecording:not([hidden]))) { display:none }
+  .compact #tip { display:none }
+}
+@media(max-height:679px) and (min-width:520px) and (orientation:landscape),
+       (max-width:999px) and (min-width:520px) and (min-aspect-ratio:6/5) {
+  body.video.compact {
+    display:grid; grid-template-columns:min(46%,max(330px,74dvh)) minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) auto minmax(0,1fr); padding-bottom:var(--safe-bottom);
+  }
+  body.video #topBar { grid-area:1/1; align-self:end; border:0; padding-inline:9px }
+  .compact main { display:contents }
+  .compact .film { grid-area:2/1; width:100%; min-width:0 }
+  .compact .quick { grid-area:3/1; align-self:start; border:0; padding:6px 9px 4px; gap:6px }
+  .compact aside { grid-area:1/2/4/3; border-left:1px solid var(--line) }
+  .compact .foot:not(:has(#yangRecording:not([hidden]))) { display:none }
+  #toolsDialog { max-height:calc(100dvh - 18px); width:min(90vw,510px); margin:auto; border-radius:16px }
+  .sheet-heading { padding:8px 18px }
+}
+@media(max-width:379px), (max-height:679px) and (orientation:landscape),
+       (max-width:999px) and (min-aspect-ratio:6/5) {
+  .compact .quick { gap:5px; padding-inline:7px }
+  .compact .stepper { gap:0 }
+  .compact #number { min-width:60px; font-size:11px }
+  .compact #showTools { padding-inline:8px }
+  .practicing #showTools svg { display:none }
+  .compact #startPractice { font-size:12px; gap:4px }
+  .compact nav .ls-view button { padding-inline:8px }
+}
+@media(max-width:350px), (max-width:710px) and (orientation:landscape) {
+  .quick .stepper button { width:36px }
+  .compact #startPractice::before { display:none }
+  .compact.practicing #showTools { width:40px; flex:none; padding:3px }
+  .practicing #showTools svg { display:block }
+  .compact.practicing #showTools span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .compact #number { min-width:55px }
+  #chapters { gap:4px }
+  #chapters button { font-size:12px }
+  .setting select { min-width:63px }
+}
+@media(min-width:520px) and (max-width:610px) and (orientation:landscape) {
+  .practicing #number { display:none }
+}
+/* 주소창과 홈 표시줄이 동시에 보이는 가로 휴대전화에서도 영상 영역을 남긴다. */
+@media(min-width:520px) and (max-height:350px) and (orientation:landscape) {
+  body.video #topBar { min-height:39px; padding-block:0 }
+  .program { min-height:39px }
+  .compact #program { min-height:0 }
+  .compact .quick { padding-block:1px 0 }
+  .compact .quick button { height:38px; min-height:38px }
+}
+
+.video.initializing :is(#topBar,main) { display:none }
+#concertLoad { margin:auto; padding:24px; text-align:center; color:var(--muted); font-size:1rem }
+#concertFallback { display:flex; justify-content:center; flex-wrap:wrap; align-items:center; gap:18px; margin-top:14px; color:var(--accent) }
+#concertRetry { padding-inline:16px; background:var(--accent); color:var(--panel) }

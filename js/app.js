@@ -281,6 +281,11 @@
   let textSel = null;                       // 선택된 텍스트 id (크기·삭제 패널용)
   // 곡 전체 텍스트(원본). 페이지가 여러 장이면 텍스트 에디터에는 현재 페이지 조각만 보여준다.
   let melodyFull = "", lyricsFull = "";
+  // 감상 총보의 기호 표시 선택은 그릴 때만 적용한다. 저장·공유할 때는 원문을 보존한다.
+  let embedLanes = null;
+  function displayLyrics(pi) {
+    return embedLanes?.[pi] ?? (pi === activePart ? lyricsFull : parts[pi].lyrics);
+  }
   let edPage = 0;                           // 텍스트 에디터가 보고 있는 페이지 번호
   let pageGakRanges = [];                   // 렌더 시 채움: 페이지별 각 범위 [{start, end}]
   let edRange = null, edLyRange = null;     // 에디터에 로드된 전체 텍스트의 줄 범위 {start, count}
@@ -339,8 +344,7 @@
   //   `3 3 3 3, 5: 3 2`  →  기본 12정간은 3·3·3·3, 5정간 각만 3·2
   // '숫자:'로 안 읽히는 조각은 전부 기본 분절로 본다 — 옛 문서의 `3,3,3,3`(쉼표로 나눈 숫자)이
   // 그대로 읽혀야 하기 때문이다. 안 적은 길이는 DAEGANG_PRESET의 대표 패턴을 쓴다.
-  function daegangTextFor(n) {
-    const src = $("daegang").value;
+  function daegangTextFor(n, src = $("daegang").value, base = defBeats()) {
     const defParts = []; const by = {};
     src.split(",").forEach(function (s) {
       const m = s.match(/^\s*(\d+)\s*:\s*(.+)$/);
@@ -348,7 +352,7 @@
       else defParts.push(s);
     });
     if (by[n] != null) return by[n];
-    if (n === defBeats()) return defParts.join(" ");
+    if (n === base) return defParts.join(" ");
     return DAEGANG_PRESET[n] || "";
   }
 
@@ -523,7 +527,7 @@
     const lyOn = list.map(function (p, i) {
       if (!shown) return false;
       if (i === activeCol) return lyricsLaneOn();
-      return String(p.lyrics || "").replace(/[|\s]/g, "") !== "";
+      return /[^|\s]/.test(displayLyrics(i) || "");
     });
     return { list: list, activeCol: activeCol, lyOn: lyOn };
   }
@@ -932,7 +936,10 @@
   // '이 보기에서는 곁줄 자리를 안 만든다'를 정할 수 있어야 한다(레이아웃 탭이라 보기별).
   // 끄면 내용이 있어도·창이 열려 있어도 안 그린다(장단 스위치와 같은 규칙) — 글자는 그대로 남는다.
   function lyricsLaneShown() { const el = $("lyricsLane"); return !el || el.checked; }
-  function lyricsLaneOn() { return lyricsLaneShown() && (lyricsHasContent() || lyricsWinOpen()); }
+  function lyricsLaneOn() {
+    if (embedLanes) return lyricsLaneShown() && /[^|\s]/.test(displayLyrics(activePart) || "");
+    return lyricsLaneShown() && (lyricsHasContent() || lyricsWinOpen());
+  }
 
   // 가사는 매 각(정간)마다 붙으므로, 선율과 같은 구조(각 수·정간 수)로 맞춤(내용 보존).
   function reconcileLyrics() {
@@ -3032,7 +3039,8 @@
     "해금": ["미는표", "흘림표", "노", "나", "니나", "노라", "느니", "니레나", "느나", "나니나",
             "루러표", "낮게", "니레", "니라", "나니로", "농음표", "노네", "덧길이표", "반길이표",
             "늘임표", "가로표", "세로표"],
-    "아쟁": ["미는표", "흘림표", "니레", "농음표", "늘임표"]
+    "아쟁": ["미는표", "흘림표", "니레", "농음표", "늘임표"],
+    "양금": ["채굴림", "안칭", "늘임표", "덧길이표", "반길이표"]
   };
   let ornInstrument = "all";   // "all" | INSTRUMENT_PRIORITY의 키
   function ornInstrumentRank() {
@@ -4897,7 +4905,7 @@
     const jdParsed = wantJangdan ? parseMelodyOffsets($("jangdan").value) : null;
     const lyParsedBy = partList.map(function (p, i) {
       if (!partLyOn[i]) return null;
-      return parseMelodyOffsets(i === activeCol ? lyricsFull : p.lyrics);
+      return parseMelodyOffsets(displayLyrics(scoreMode ? i : activePart));
     });
     const lyParsed = lyParsedBy[activeCol];
     const stylesBy = partList.map(function (p, i) { return i === activeCol ? cellStyles : p.cellStyles; });
@@ -9730,9 +9738,10 @@
   // ---------- 끼워 보기 (editor.html?embed=1) ----------
   // 부모 페이지가 iframe으로 악보만 보이는 길. 상단바·레일·기능바·설정은 CSS(body.embed)가 숨기고,
   // 악보는 폭 맞춤·읽기 전용이다. 문서는 **같은 출처의 부모**가 보내는 postMessage로만 받는다:
-  //   부모 → { type: "jgb-embed-doc", doc } | { type: "jgb-embed-mark", gak, cell, follow }
+  //   부모 → { type: "jgb-embed-doc", doc, lanes? } | { type: "jgb-embed-mark", gak, cell, follow }
+  //          | { type: "jgb-embed-lanes", lanes }(표시용 곁줄 배열. null은 원문, ""는 숨김)
   //          | { type: "jgb-embed-head", gak, cell, frac, follow, cols }(재생 막대 — 감상 도구)
-  //          | { type: "jgb-embed-view", mode: "sheet" | "focus" }(감상 도구의 보기 방식)
+  //          | { type: "jgb-embed-view", mode: "sheet" | "focus", reading?, dark? }(감상 도구의 보기 방식)
   //   이쪽 → { type: "jgb-embed-ready"(+instruments) | "jgb-embed-drawn" }
   //          | { type: "jgb-embed-toggle", part }(감상 도구 — 악보에서 악기 이름·열을 눌러 그 악기 소리 끄고 켜기)
   function startEmbed() {
@@ -9789,6 +9798,27 @@
       return el;
     }
     function svgSet(el, at) { Object.keys(at).forEach(function (k) { el.setAttribute(k, at[k]); }); }
+    // 같은 출처의 연습 화면에서 쓰는 읽기 전용 정간. 편집기의 율명·시김새 그리기를 공유한다.
+    if (new URLSearchParams(location.search).has("practice")) {
+      window.jgbLaneRatio = LY_W_RATIO;
+      window.jgbPracticeGroups = function (n, controls) {
+        return parseDaegang(daegangTextFor(n, controls.daegang || "", +controls.beats), n).groups || [];
+      };
+      window.jgbPracticeLane = function (content, melody) {
+        const width = 11 * LY_W_RATIO;
+        const svg = svgMk("svg", { viewBox: "0 0 " + width + " 11", "aria-hidden": "true" });
+        drawLyricCell(svg, 0, 0, width, 11, content, $("lyricsFont").value || CJK, melody);
+        return svg;
+      };
+      window.jgbPracticeCell = function (text) {
+        const svg = svgMk("svg", { viewBox: "0 0 11 11", "aria-hidden": "true" });
+        const wasCollecting = ornCollect;
+        ornCollect = false;
+        try { drawCell(svg, 0, 0, 11, text, 0, 0, 0); }
+        finally { ornCollect = wasCollecting; }
+        return svg;
+      };
+    }
     function buildHead(page) {
       const svg = pageSvgs[page], hs = playHi[page];
       if (!svg || !hs || !hs.length) return null;
@@ -9825,11 +9855,15 @@
         if (!c) { ln.style.display = "none"; return; }
         ln.style.display = "";
         const info = (d.cols && d.cols[c.pi]) || {};
-        svgSet(ln, { x: c.cg.x, y: y - th / 2, width: c.cg.w, height: th, fill: info.color || "#3a332c",
-                     "fill-opacity": info.dim ? 0.25 : 0.9 });
+        const voice = d.voices && d.voices[c.pi];
+        const pos = voice ? playGeom[c.pi]?.[voice.gak]?.[voice.cell] : c.cg;
+        if (!pos || pos.page !== page || voice?.rest) { ln.style.display = "none"; return; }
+        const rowY = voice ? pos.y + (voice.frac || 0) * pos.h : y;
+        svgSet(ln, { x: pos.x, y: d.soft ? pos.y : rowY - th / 2, width: pos.w, height: d.soft ? pos.h : th, fill: info.color || "#3a332c",
+                     "fill-opacity": d.soft ? 0.16 : info.dim ? 0.25 : 0.9 });
       });
       head.g.style.display = "";
-      if (d.follow) embedScrollToEl(head.seg[0]);
+      if (d.follow) embedScrollToEl(head.seg.find(ln => ln.style.display !== "none") || head.gakWash);
       if (d.idle) hideHead();
     }
 
@@ -9840,9 +9874,17 @@
     // 놓는다 — 위끝·아래끝·정간 줄이 늘 맞는다. 율명·시김새·구음은 악보와 같은 drawCell·drawJangdanCell이
     // 그리므로 글씨는 악보 그대로다. 왼쪽엔 다음 각, 오른쪽엔 이전 각을 장단·이름 없이 작게 그린다.
     // 열 차례는 악보와 같다(목록 위 파트가 오른쪽). 각 위에는 악기 이름 + 막대와 같은 색의 짧은 띠.
-    let viewMode = "sheet", lastHead = null;
+    let viewMode = "sheet", lastHead = null, sheetLanesDirty = false;
     const EF_C = 11;   // 그림 단위 정간 크기 — 선 굵기(T_*)가 악보 기본 정간(11mm)에 맞춰져 있어 같은 값
     const ef = { box: null, stage: null, label: null, panes: {}, src: null, gak: -1 };
+    // 가로·세로 배치 중 현재 각이 더 크게 보이는 쪽을 고른다. SVG 자체의 종횡비는 고정한다.
+    function efArrange() {
+      const w = ef.stage.clientWidth, h = ef.stage.clientHeight;
+      if (!w || !h || !ef.ratio) return;
+      const side = Math.min(w * (innerWidth <= 540 ? .68 : .59), h * ef.ratio);
+      const stacked = Math.min(w * .94, (h - 46) * .68 * ef.ratio);
+      ef.stage.classList.toggle("stacked", stacked > side * 1.08);
+    }
     function efPane(name) {
       if (ef.panes[name]) return ef.panes[name];
       const wrap = document.createElement("div");
@@ -9861,6 +9903,7 @@
       ["next", "cur", "prev"].forEach(function (n) { ef.stage.appendChild(efPane(n).wrap); });
       ef.box.appendChild(ef.label); ef.box.appendChild(ef.stage);
       document.body.appendChild(ef.box);
+      new ResizeObserver(efArrange).observe(ef.stage);
     }
     function efDgSet(n) {   // 대강 자리(정간 번호) — render의 dgSetFor와 같은 셈
       const set = new Set(), g = parseDaegang(daegangTextFor(n), n).groups;
@@ -9878,21 +9921,32 @@
       pane.over.textContent = ""; pane.segs = [];
       const P = parts.length, nb = beatsAt(g), jb = defBeats();
       const hasJd = withJd && $("wantJangdan").checked && /[^\s|]/.test($("jangdan").value || "");
-      const W = P * C, jx = W + C * 0.55, right = hasJd ? jx + C : W;
+      const lanes = parts.map(function (p, pi) {
+        const text = displayLyrics(pi);
+        return lyricsLaneShown() && /[^|\s]/.test(text || "") ? parseMelodyOffsets(text)[g] || [] : null;
+      });
+      const laneW = C * LY_W_RATIO, W = P * C + lanes.filter(Boolean).length * laneW;
+      const jx = W + C * 0.55, right = hasJd ? jx + C : W;
+      let edge = W;
       const rows = Math.max(nb, hasJd ? jb : 0);
       const top = withJd ? C * 0.95 : C * 0.3, M = C * 0.35;
       const width = right + M * 2, height = rows * C + top + M;
       pane.svg.setAttribute("viewBox", [-M, -top, width, height].join(" "));
       pane.wrap.dataset.gak = String(g + 1);
       pane.wrap.style.setProperty("--ratio", width / height);
-      if (withJd) ef.stage.style.setProperty("--main-ratio", width / height);
+      if (withJd && ef.ratio !== width / height) {
+        ef.ratio = width / height;
+        ef.stage.style.setProperty("--main-ratio", ef.ratio);
+        efArrange();
+      }
       host.appendChild(rect(-M, -top, right + M * 2, rows * C + top + M, 0, { fill: "#fff", stroke: "none" }));
       const cols = [];
       ornCollect = false;   // 시김새 수정 목록에 넣지 않는다(읽기 전용 그림)
       try {
         parts.forEach(function (p, pi) {
-          const x = W - (pi + 1) * C;
-          cols.push({ pi: pi, x: x });
+          const lane = lanes[pi], width = C + (lane ? laneW : 0);
+          const x = edge -= width;
+          cols.push({ pi: pi, x: x, width: width });
           const parsed = parseMelodyOffsets(pi === activePart ? melodyFull : (p.melody || ""));
           const cells = parsed[g] || [];
           const st = ((pi === activePart ? cellStyles : p.cellStyles) || {})[g] || {};
@@ -9903,6 +9957,14 @@
             const t = cells[j] && cells[j].text;
             if (t) drawCell(host, x, j * C, C, t, g, j, 0);
           }
+          if (lane) {
+            const rail = svgMk("g", { class: "ef-lane", "data-part": pi });
+            const family = $("lyricsFont").value || CJK;
+            for (let j = 0; j < Math.min(nb, lane.length); j++) {
+              if (lane[j].text) drawLyricCell(rail, x + C, j * C, laneW, C, lane[j].text, family, cells[j]?.text);
+            }
+            host.appendChild(rail);
+          }
           host.appendChild(line(x, 0, x, nb * C, pi === P - 1 ? T_THICK : T_THIN));
           host.appendChild(line(x + C, 0, x + C, nb * C, pi === 0 ? T_THICK : T_THIN));
         });
@@ -9910,7 +9972,9 @@
         function hLines(x0, x1, n, dg) {
           for (let j = 0; j <= n; j++) {
             const w = (j === 0 || j === n) ? T_THICK : dg.has(j) ? T_DAEGANG : T_THIN;
-            host.appendChild(line(x0, j * C, x1, j * C, w));
+            if (w === T_THIN && x1 === W && x0 === 0 && W > P * C) {
+              cols.forEach(c => host.appendChild(line(c.x, j * C, c.x + C, j * C, w)));
+            } else host.appendChild(line(x0, j * C, x1, j * C, w));
           }
         }
         hLines(0, W, nb, efDgSet(nb));
@@ -9929,7 +9993,7 @@
           host.appendChild(lab);
         }
       } finally { ornCollect = true; }
-      pane.geo = { C: C, top: top, nb: nb, jb: jb, jx: hasJd ? jx : null, cols: cols };
+      pane.geo = { C: C, W: W, top: top, nb: nb, jb: jb, jx: hasJd ? jx : null, cols: cols };
     }
     // 지금 각 위의 악기 이름 — 이름은 먹색, 그 밑에 막대와 같은 색의 짧은 띠.
     // 열(이름 + 그 악기의 정간)을 누르면 그 악기 소리를 끄고 켠다(부모에게 jgb-embed-toggle). 소리가 꺼진
@@ -9944,7 +10008,7 @@
         const cx = c.x + C / 2;
         const first = pane.over.firstChild;   // 이름·막은 재생 막대 **아래** 층
         const add = function (n) { pane.over.insertBefore(n, first); };
-        if (info.dim) add(svgMk("rect", { class: "ef-name", x: c.x, y: 0, width: C, height: geo.nb * C,
+        if (info.dim) add(svgMk("rect", { class: "ef-name", x: c.x, y: 0, width: c.width, height: geo.nb * C,
           fill: "#fff", "fill-opacity": 0.6 }));
         const t = svgMk("text", { class: "ef-name", x: cx, y: -top * 0.44, "text-anchor": "middle",
           "font-size": (C * 0.27).toFixed(3), "font-family": CJK, fill: info.dim ? "#a39a8e" : "#3a332c" });
@@ -9953,7 +10017,7 @@
           height: C * 0.045, rx: C * 0.022, fill: info.color || "#3a332c", "fill-opacity": info.dim ? 0.3 : 0.9 });
         add(t); add(bar);
         if (info.toggle) {
-          const hit = svgMk("rect", { class: "ef-name ef-hit", x: c.x, y: -top, width: C, height: geo.nb * C + top });
+          const hit = svgMk("rect", { class: "ef-name ef-hit", x: c.x, y: -top, width: c.width, height: geo.nb * C + top });
           const tip = svgMk("title"); tip.textContent = (info.name || "") + (info.dim ? " 음소거 해제" : " 음소거");
           hit.appendChild(tip);
           hit.addEventListener("click", function () { sendToggle(c.pi); });
@@ -9961,8 +10025,8 @@
         }
       });
     }
-    // 재생 막대 — 악기 열마다 그 색, 장단 열엔 옅은 먹색(같은 높이에 같이 흐른다)
-    function efLine(pane, d) {
+    // 장단과 바깥 화살표는 합주 시각을 유지하고, 연음에서는 각 열의 선율을 따로 짚는다.
+    function efLine(pane, d, adjacent) {
       const geo = pane.geo;
       if (!geo) return;
       const n = geo.cols.length + (geo.jx != null ? 1 : 0);
@@ -9976,13 +10040,31 @@
       const y = (cell + frac) * C, th = C * 0.05;
       pane.segs.forEach(function (ln, i) {
         const c = geo.cols[i];
-        if (!ok || (c && cell >= geo.nb) || (!c && cell >= geo.jb)) { ln.style.display = "none"; return; }
+        const voice = c && d.voices && d.voices[c.pi];
+        const at = voice ? voice.cell : cell;
+        if (!ok || i >= n || (adjacent && !voice) || voice?.rest ||
+            (voice && voice.gak !== +pane.wrap.dataset.gak - 1) ||
+            at >= (c ? geo.nb : geo.jb)) { ln.style.display = "none"; return; }
         ln.style.display = "";
         const info = c ? ((d.cols && d.cols[c.pi]) || {}) : {};
-        svgSet(ln, { x: c ? c.x : geo.jx, y: y - th / 2, width: C, height: th,
+        const rowY = voice ? (at + (voice.frac || 0)) * C : y;
+        svgSet(ln, { x: c ? c.x : geo.jx, y: d.soft ? at * C : rowY - th / 2, width: C, height: d.soft ? C : th,
           fill: c ? (info.color || "#3a332c") : "#3a332c",
-          "fill-opacity": c ? (info.dim ? 0.25 : 0.9) : 0.35 });
+          "fill-opacity": d.soft ? 0.14 : c ? (info.dim ? 0.25 : 0.9) : 0.35 });
+        ln.style.mixBlendMode = d.soft ? "multiply" : "";
       });
+      if (adjacent) return;
+      if (!pane.pointer || pane.pointer.parentNode !== pane.over) {
+        if (!d.soft) return;
+        pane.pointer = svgMk("path", { fill: "#875617", "pointer-events": "none" });
+        pane.over.appendChild(pane.pointer);
+      }
+      pane.pointer.style.display = d.soft && ok ? "" : "none";
+      if (d.soft && ok) {
+        const w = geo.W;
+        svgSet(pane.pointer, { d: "M-0.5 0 l-2.6 -1.8 v3.6 Z M" + (w + 0.5) + " 0 l2.6 -1.8 v3.6 Z",
+          transform: "translate(0 " + y + ")" });
+      }
     }
     function sendToggle(pi) {
       if (window.parent !== window) window.parent.postMessage({ type: "jgb-embed-toggle", part: pi }, EMBED_TARGET);
@@ -10042,10 +10124,11 @@
         const to = pane.svg.getBoundingClientRect();
         if (!to.width) return;
         const dx = from.left + from.width / 2 - to.left - to.width / 2;
+        const dy = from.top + from.height / 2 - to.top - to.height / 2;
         const scale = Math.min(from.width / to.width, from.height / to.height);
         pane.svg.animate([
-          { transform: "translateX(" + dx + "px) scale(" + scale + ")", opacity: opacity },
-          { transform: "translateX(0) scale(1)", opacity: getComputedStyle(pane.svg).opacity }
+          { transform: "translate(" + dx + "px," + dy + "px) scale(" + scale + ")", opacity: opacity },
+          { transform: "translate(0,0) scale(1)", opacity: getComputedStyle(pane.svg).opacity }
         ], timing);
       }
       return function () {
@@ -10092,12 +10175,33 @@
       const key = JSON.stringify((d.cols || []).map(function (c) { return [c.name, c.color, c.dim, c.toggle]; }));
       if (key !== ef.namesKey) { efNames(ef.panes.cur, d.cols); ef.namesKey = key; }
       efLine(ef.panes.cur, d);
+      for (const pane of [ef.panes.prev, ef.panes.next]) {
+        if (pane.wrap.hidden) continue;
+        if (d.voices || pane.segs.length) efLine(pane, d, true);
+      }
       if (turn) turn();
+    }
+    // 각별 확대 중에는 보이는 세 각만 갱신하고, 전체 쪽은 펼칠 때 그린다.
+    function refreshLanes() {
+      if (viewMode === "focus") {
+        ef.src = null;
+        focusUpdate(lastHead || {});
+        sheetLanesDirty = true;
+        return;
+      }
+      render();
+      fitZoom("width");
+      if (lastHead) {
+        showHead(lastHead);
+        if (lastHead.cols) sheetToggles(lastHead.cols);
+      }
+      sheetLanesDirty = false;
     }
     function setViewMode(m) {
       viewMode = m === "focus" ? "focus" : "sheet";
       document.body.classList.toggle("embed-focus", viewMode === "focus");
       if (viewMode === "focus") focusUpdate(lastHead || {});
+      else if (sheetLanesDirty) refreshLanes();
     }
 
     // 읽기 전용 — 단축키(되돌리기·붙여넣기 등)가 악보를 바꾸지 않게 캡처 단계에서 막는다
@@ -10133,9 +10237,21 @@
         if (d.cols) sheetToggles(d.cols);
         return;
       }
-      if (d && d.type === "jgb-embed-view") { setViewMode(d.mode); return; }
+      if (d && d.type === "jgb-embed-view") {
+        document.body.classList.toggle("embed-reading", !!d.reading);
+        if (typeof d.dark === "boolean") applyDark(d.dark);
+        setViewMode(d.mode);
+        return;
+      }
+      if (d && d.type === "jgb-embed-lanes") {
+        embedLanes = scoreViewOn() && Array.isArray(d.lanes) ? d.lanes : null;
+        refreshLanes();
+        return;
+      }
       if (!d || d.type !== "jgb-embed-doc" || !d.doc || typeof d.doc !== "object") return;
       try {
+        embedLanes = d.doc.parts?.length > 1 && d.doc.controls?.scoreView && Array.isArray(d.lanes) ? d.lanes : null;
+        sheetLanesDirty = false;
         restoreFromState(d.doc);
         fitZoom("width");
         const c = d.doc.controls || {};

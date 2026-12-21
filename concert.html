@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>천년만세 · 공연 영상 · 우물사이</title>
+<meta name="description" content="국립국악원 공연 영상과 정간보를 함께 보며 악기별 악보와 구간 반복으로 연습합니다.">
+<link rel="stylesheet" href="css/styles.css?v=stage1">
+<link rel="stylesheet" href="css/listen.css?v=stage1">
+<link rel="stylesheet" href="css/concert.css?v=stage1">
+<link rel="stylesheet" href="css/concert-score.css?v=stage1">
+</head>
+<body class="video initializing">
+<section id="concertLoad" role="status">
+  <p id="concertStatus">공연 정간보를 불러오고 있습니다.</p>
+  <div id="concertFallback" hidden>
+    <button type="button" id="concertRetry">다시 시도</button>
+    <a href="listen.html">감상 방식 선택</a>
+    <a id="concertDirect" target="_blank" rel="noopener">유튜브에서 보기</a>
+  </div>
+</section>
+<header id="topBar">
+<div id="brandBox"><a class="brand-home" href="index.html" aria-label="우물사이 첫 화면"><img id="brandLogo" hidden alt=""><div class="brand-txt"><h1 class="brand-word"></h1><span>합주 감상 · 공연 영상</span></div></a></div>
+<label class="program">
+  <span class="program-caption">공연 선택</span>
+  <select id="program" aria-label="공연 선택"></select>
+  <span class="program-current" aria-hidden="true"><strong id="workName"></strong><small id="pieceName"></small></span>
+</label>
+<nav><div id="related"><a href="listen.html">감상 방식 선택</a>
+<a id="yangBook" href="#practice" rel="noopener" hidden>양금 악보</a><a href="listen-audio.html?mix=stems">악기별 음원</a></div>
+<div class="ls-view" role="group" aria-label="감상과 연습"><button id="listenMode" aria-pressed="true" class="on">감상</button><button id="practiceMode" aria-pressed="false">연습</button></div>
+</nav>
+</header>
+<main>
+<article>
+<div class="heading">
+<h2>천년만세</h2><small id="title" aria-live="polite"></small></div>
+<div class="film"><div id="yt"></div></div>
+<div class="quick">
+ <div class="stepper">
+  <button id="back" aria-label="이전 각" title="이전 각" disabled><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <span id="number"></span>
+  <button id="next" aria-label="다음 각" title="다음 각" disabled><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+ </div>
+ <button type="button" id="showTools" aria-haspopup="dialog" aria-controls="toolsDialog">
+  <svg viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="6" r="2.4"/><circle cx="14" cy="17" r="2.4"/></svg>
+  <span class="listeningOnly">곡·구간</span><span class="practiceOnly">설정</span>
+  <span class="errorLabel">연결 확인</span>
+ </button>
+ <button class="practiceOnly" id="startPractice" disabled>선택 구간 연습</button>
+</div>
+<div id="toolsSlot">
+<div class="controls" id="controls">
+<div class="credit"><span>국립국악원 토요명품공연　2016. 4. 9.</span><a id="openVideo" href="https://www.youtube.com/watch?v=YYGyC1qnr78" target="_blank" rel="noopener">국립국악원 YouTube ↗</a></div>
+<p id="msg" role="status" hidden></p><button id="retry" hidden>선택 위치 다시 연결</button> <button id="startOver" hidden>영상 처음부터 연결</button>
+<div class="row"><b>곡별 이동</b><span>연주 음향에 맞춘 정간보</span></div>
+<div id="chapters"></div>
+<div id="sections" role="group" aria-label="구간 이동" hidden></div>
+<section id="practiceTools" class="practiceOnly" aria-label="연습 설정">
+ <div class="setting">
+  <label>재생 속도 <select id="speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label>
+  <label><input type="checkbox" id="lead"> 예비박 4회</label>
+ </div>
+ <div class="setting">
+  <div class="range"><select id="from" aria-label="시작 각"></select> – <select id="to" aria-label="마지막 각"></select></div>
+  <label><input type="checkbox" id="loop"> 구간 반복</label>
+ </div>
+ <div class="setting" id="zoomSetting" hidden>
+  <label><input type="checkbox" id="largeNotes" aria-describedby="zoomHelp"> 작은 정간 확대</label>
+  <span id="zoomHelp">연주 위치를 따라 악보가 움직입니다.</span>
+ </div>
+ <div id="notice" role="status"></div>
+</section>
+<details><summary>영상에 맞춰 각 시작 위치 조정</summary>
+<p>영상에서 각이 시작될 때 해당 각을 선택하고 ‘지금 위치로 맞추기’를 누르세요. 조정한 시각은 이 브라우저에만 저장됩니다.</p>
+<div class="tune"><select aria-label="맞출 각" id="pick"></select><button id="mark" disabled>지금 위치로 맞추기</button><button id="clear" disabled>이 위치 초기화</button></div>
+<p id="info" role="status"></p></details>
+<details class="sources"><summary>연주와 정간보 출처</summary>
+<p>국립국악원 정악단의 2016년 4월 9일 토요명품공연입니다. 영상과 소리는 국립국악원 YouTube에서 재생합니다. <a href="https://archive.gugak.go.kr/portal/detail/searchAudioDetail?clipid=27020&amp;recording_type_code=A&amp;system_id=AA" target="_blank" rel="noopener">국악아카이브 공연 기록 A023451 ↗</a></p>
+<p>악보의 율명과 연주에서 들리는 음높이, 소리가 시작되는 시점을 대조해 정간을 맞췄습니다. 한 음을 길게 끌거나 쉬는 곳에서는 표시가 조금 어긋날 수 있습니다.</p>
+<p>이 연주에 맞춰 양청도드리와 우조가락도드리의 6정간 구절을 각각 제60각과 제19각에 배치했습니다.</p>
+<p>국립국악원 정악보를 판독한 자료를 우물사이 정간보로 변환했습니다. 계면가락도드리는 MusicXML에서 옮겨 일부 꾸밈음이 생략됐습니다. 해금의 활 표시는 『2021 해금정악보』를 따랐습니다.</p>
+<p>Kim, Han, Jeong &amp; Valero-Mas, <i>On the Automatic Recognition of Jeongganbo Music Notation</i> (2025) · Han et al., <i>Six Dragons Fly Again</i> (2026) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
+<p><a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 이용약관</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a></p>
+</details>
+</div>
+</div>
+</article>
+<aside><div class="bar"><div class="position"><b id="pos">정간보 불러오는 중</b><span id="clock"></span><span id="voiceState" hidden></span></div>
+<button type="button" class="ls-bows" id="lsBows" aria-pressed="false" hidden>해금 활</button>
+<div class="ls-view listeningOnly" role="group" aria-label="악보 보기"><button data-mode="focus" aria-pressed="true" class="on">각별 확대</button><button data-mode="sheet" aria-pressed="false">악보 전체</button></div>
+<div class="practiceOnly viewTools">
+ <select id="instrument" aria-label="악보에 표시할 악기"><option value="">합주 총보</option></select>
+ <div class="ls-view" id="ensembleLayout" role="group" aria-label="한 화면에 보이는 각 수"><button data-count="2" aria-pressed="false">2각</button><button data-count="4" class="on" aria-pressed="true">4각</button></div>
+ <select id="grouping" aria-label="한 악기 악보 모아보기" hidden>
+   <option value="2">2각 번갈아 보기</option><option value="4">4각 한 줄</option><option value="8" selected>8각 한 줄</option>
+   <option value="4x2">4각씩 두 줄</option><option value="2x2">2각씩 두 줄</option>
+ </select>
+</div></div>
+<div id="board" class="practiceOnly" aria-label="연습 정간보"></div>
+<div class="practiceOnly foot"><span id="tip">오른쪽부터 읽으세요. 각을 누르면 그 위치로 이동합니다.</span><a id="yangRecording" hidden>이 각 양금 독주 →</a><b id="count" aria-live="polite"></b></div>
+<iframe id="score" title="천년만세 정간보"></iframe>
+</aside>
+</main>
+<dialog id="toolsDialog" aria-labelledby="toolsTitle">
+ <div class="sheet-heading">
+  <h2 id="toolsTitle"><span class="listeningOnly">곡과 구간</span><span class="practiceOnly">구간과 연습 설정</span></h2>
+  <button type="button" id="closeTools" autofocus>완료</button>
+ </div>
+ <div id="toolsContent"></div>
+</dialog>
+<script src="js/doc-brand.js"></script>
+<script src="js/listen-service.js"></script>
+<script src="js/listen-sync.js"></script>
+<script src="js/listen-yanggeum.js"></script>
+<script src="js/listen-bows.js?v=1"></script>
+<script src="js/concert-voices.js"></script>
+<script src="js/concert-catalog.js?v=1"></script>
+<script src="js/concert-practice.js?v=1"></script>
+<script src="js/concert-load.js?v=1"></script>
+</body>
+</html>
