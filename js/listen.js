@@ -80,7 +80,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     if (id) {
       const img = document.createElement("img");
       img.alt = "";
-      img.src = "assets/instruments/" + id + ".jpg";
+      img.src = "assets/instruments/cutout/thumbs/" + id + ".webp";
       box.append(img);
     }
     return box;

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 136" fill="none">
+  <title>처마와 재생 기호</title>
+  <style>
+    @media (prefers-color-scheme:dark) {
+      [stop-color="#2a6b61"] { stop-color:#b3e6d5 }
+      [stop-color="#123f3d"] { stop-color:#7ac9b9 }
+      [stop-color="#497f70"] { stop-color:#9ad6c7 }
+      [stop-color="#1d554e"] { stop-color:#8bcabc }
+      [fill="#d96643"] { fill:#ff9a70 }
+      [fill="#fffef9"] { fill:#202825 }
+      [fill="#18544b"] { fill:#b9ecdc }
+      [fill="#143e39"] { fill:#88c9bb }
+    }
+  </style>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2=".82" y2="1">
+      <stop stop-color="#2a6b61"/>
+      <stop offset="1" stop-color="#123f3d"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2=".6">
+      <stop stop-color="#497f70"/>
+      <stop offset="1" stop-color="#1d554e"/>
+    </linearGradient>
+  </defs>
+  <circle cx="132" cy="23" r="12" fill="#d96643"/>
+  <path fill="url(#tile)" d="M52 19q0-2 3-1c16 5 42 5 58 0q3-1 3 1c0 4-4 8-9 9-12 3-34 3-46 0q-8-2-9-9Z"/>
+  <path fill="url(#tile)" d="M61 33c12 3 34 3 46 0 9 9 25 13 41 10 4-.7 5 2.7 2 5-13 8-38 12-66 12S31 56 18 48c-3-2.3-2-5.7 2-5 16 3 32-1 41-10Z"/>
+  <path d="M32 60q52 12 104 0c0 4-3 7-6 8v33q0 2-2 2H40q-2 0-2-2V68q-6-3-6-8Z" fill="url(#jade)"/>
+  <path d="M48 69q36 6 72 0v34H48Z" fill="#fffef9"/>
+  <path d="M75 78q0-4.3 4-2l19 11q4 2.5 0 5l-19 11q-4 2.3-4-2Z" fill="#18544b"/>
+  <path fill="#143e39" d="M32 109h104l4 7q1 3-3 3H31q-4 0-3-3Z"/>
+</svg>

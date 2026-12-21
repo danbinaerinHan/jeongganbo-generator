@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 336 188" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>산수 병풍 앞에서 대금과 가야금, 해금을 연주하는 세 사람</title>
+  <defs>
+    <linearGradient id="silk" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#eddab1"/><stop offset=".43" stop-color="#f7e9cf"/><stop offset="1" stop-color="#e0bc7c"/>
+    </linearGradient>
+    <linearGradient id="jade" x1=".1" y1="0" x2=".74" y2="1">
+      <stop stop-color="#5e9984"/><stop offset=".58" stop-color="#356f69"/><stop offset="1" stop-color="#184740"/>
+    </linearGradient>
+    <linearGradient id="cream" x1=".1" y1="0" x2=".7" y2="1">
+      <stop stop-color="#fff8e6"/><stop offset=".45" stop-color="#f8ecd4"/><stop offset="1" stop-color="#dbc7aa"/>
+    </linearGradient>
+    <linearGradient id="red" x1=".15" y1=".1" x2=".9" y2=".85">
+      <stop stop-color="#d9845d"/><stop offset=".53" stop-color="#bd5939"/><stop offset="1" stop-color="#89372d"/>
+    </linearGradient>
+    <linearGradient id="zither" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#c88d49"/><stop offset=".53" stop-color="#a45f32"/><stop offset="1" stop-color="#693a26"/>
+    </linearGradient>
+    <radialGradient id="shade">
+      <stop stop-color="#564228" stop-opacity=".32"/><stop offset=".72" stop-color="#755739" stop-opacity=".15"/><stop offset="1" stop-color="#956d47" stop-opacity="0"/>
+    </radialGradient>
+    <path id="screen" d="M33 31L78 20l45 6 45-10 45 10 45-6 45 11v111l-45-8-45 6-45-8-45 8-45-6-45 8Z"/>
+    <clipPath id="bounds"><use xlink:href="#screen"/></clipPath>
+    <g id="pine">
+      <path d="M0 116C-5 87 21 86 10 63c-2-6 8-9 11-15M10 75c-5-3-13-4-15-13M10 82c5-8 18-2 23-15M7 89l-7 4-8-4" stroke="#6f5539" stroke-width="2.8"/>
+      <path d="M1 115C-3 87 23 86 11 63c-2-6 8-9 11-15M10 82c5-8 18-2 23-15" stroke="#edb879" stroke-width=".8"/>
+      <g fill="#3d7669">
+        <path d="M10 50c0-4 4-7 8-6 4-8 16-5 16 1 8 0 9 7 2 8l-28 1c-3-1-3-4 2-4M-17 64c-2-4 4-6 7-6 4-7 14-4 14 1q10 0 7 6l-30 2M20 68c1-4 4-6 9-6 4-6 11-5 13 1 4 0 6 2 6 5l-26 2Z"/>
+        <path fill="#235850" d="M-18 87q0-6 8-5 2-6 8-4 5 1 6 6l6 3-25 4Zm31-32q2-5 8-5l5 1q7-4 13-1l-4 4Z"/>
+      </g>
+    </g>
+    <g id="head">
+      <path d="M-6 4h9l1 9-5 5-7-5Z" fill="#d5996d"/>
+      <circle cx="-11" cy="-1" r="5.3" fill="#172a2b"/>
+      <path d="M-11 1c-3-9 1-16 10-16C8-15 12-9 10-1L6 5l-13 1Z" fill="#192d2e"/>
+      <path d="M8-9c1 3 2 4 2 7l2 3-2 1c0 4-2 7-5 7C-1 8-5 3-6 0c-2-3 1-5 3-3 3 1 6-3 11-6Z" fill="#f2c491"/>
+      <path d="M-5-4Q0-2 8-9M-10-7q2-8 11-7" stroke="#444338" stroke-width=".9"/>
+      <path d="M5-3q1-1 3 0m-2 2h1" stroke="#41372b" stroke-width=".8"/>
+      <path d="M7 4h2M-15-5l8 3" stroke="#ae4534" stroke-width="1.1"/>
+      <circle cx="-14.7" cy="-5.2" r="1.35" fill="#f6c064"/>
+    </g>
+    <g id="bridge" stroke="#593421" stroke-width="1.3"><path d="M0 0l2-4 2 4"/></g>
+  </defs>
+
+  <ellipse cx="168" cy="158" rx="158" ry="17" fill="url(#shade)"/>
+  <use xlink:href="#screen" fill="url(#silk)" stroke="#8e5a32" stroke-width="3"/>
+  <g clip-path="url(#bounds)">
+    <path fill="#92b3a1" opacity=".43" d="M30 88q13-21 29-21t20-6l9-6c5-1 9 6 12 6s15-7 19-6q8-9 13-8l11 10q14-3 28-12l40 16q1-9 21-12l11 10q47 7 69 25v46H30Z"/>
+    <circle cx="101" cy="45" r="10" fill="#cd5a37"/><circle cx="235" cy="44" r="9" fill="#fff9df"/>
+    <path d="M36 99Q60 78 70 69c5-6 13 1 17 4q7 0 14 6c10-2 20-23 30-23 5 1 6 10 10 10 10-12 19-31 27-31 7 0 13 17 24 25 6 4 12-7 18-5 5 2 10 21 24 23 9-3 19-18 25-17 5 0 7 6 12 9l33 22v49H34Z" fill="#70a292"/>
+    <path d="M99 80Q110 80 130 56M141 67l7 8m-4-12 10-9 12-17 3 18M192 61l6 9m-6-9 17-6 5 13m20 11q14-10 24-18l9 15" stroke="#f4dfae" stroke-width="1.25"/>
+    <path fill="#386e66" d="M34 99Q113 75 132 62l-9 18 45-36-4 22 18-13 10 13 17-6q11 23 27 25l10-8 14-12 4 8 40 25v43H33Z"/>
+    <path fill="#1e504b" d="M35 104q17-16 35-17 11-6 24 5l22-10 15-2q5-9 13-10l15-10 14 12 12-6 16 16 9-5q10-7 18 5l20 4q15-9 27 2l29 5v50H33Z"/>
+    <path d="M110 83q18-3 20-4l13-9 15-10 7 9m22-3 6 11m10 7 12-6 10 6M146 95l8-12m-4 9 9-13 8-8m18 6 6 9M38 102l65 9m182-14-61 13" stroke="#d4b576" stroke-width=".9"/>
+    <path d="M33 101q49 18 92-3t73 2q47 16 105-3v42H33Z" fill="#518681"/>
+    <path d="M36 104q46 17 90-3t72 2q47 16 104-3m-262 8q46 17 90-3t72 2q47 16 104-3" stroke="#b3d3ba" stroke-width=".85"/>
+    <use xlink:href="#pine" x="45" y="1"/>
+    <use xlink:href="#pine" transform="translate(291 1) scale(-1 1)"/>
+    <path fill="#845221" opacity=".13" d="M33 31L78 20v114l-45 8Zm90-5 45-10v116l-45 8Zm90 0 45-6v114l-45 6Z"/>
+    <path d="M78 18v120m45 3V23m45-9v120m45 7V23m45-5v121" stroke="#986735" stroke-width="2"/>
+    <path d="M80 18v120m45 3V23m45-9v120m45 7V23m45-5v121" stroke="#f7de9c" stroke-width="1"/>
+    <use xlink:href="#screen" stroke="#be9357" stroke-width="9"/>
+    <use xlink:href="#screen" stroke="#81562f" stroke-width="4"/>
+  </g>
+  <path d="M28 147q140-8 280 0l8 9H20Z" fill="#e4c99a"/>
+  <path d="M20 156h296l-6 5H26Z" fill="#8f5730"/>
+  <path d="M27 157h282" stroke="#c39255" stroke-width="1.5"/>
+  <!-- 대금 -->
+  <g>
+    <path d="M39 148q4-10 13-15l15-15 22 1 24 9 7 22q-48 7-81-2Z" fill="#253e44"/>
+    <path d="M69 99q-12 2-15 18l-11 23q-1 5 6 5l32-7q10-15 6-30l-9-10Z" fill="url(#jade)"/>
+    <use xlink:href="#head" transform="translate(76 89) rotate(-4)"/>
+    <path d="M66 99l16 15 4-11-3-3-4 8-10-12Z" fill="#fff2d3"/>
+    <path d="M80 110q5 7 16 4l21-14 9 5c-2 10-17 30-32 30l-15-7Z" fill="url(#cream)" stroke="#9b7956" stroke-width=".8"/>
+    <path d="M116 99q3-6 7-6l5 3-3 6-6 4Z" fill="#eab889"/>
+    <path d="m81 92 62 8" stroke="#553528" stroke-width="5"/>
+    <path d="m81 91.5 62 8" stroke="#db9f53" stroke-width="3.2"/>
+    <path d="m91 91-1 4m9-3-.5 4m33-1v4m4-3v4m4-3v4" stroke="#462822" stroke-width="1.8"/>
+    <path d="M112 96h1m3 .3h1m6 1h1" stroke="#452f1c" stroke-width="1.5"/>
+    <path d="M93 108q4-4 6-10c0-5 1-6 3-7l7 1q4 1-1 3l-6 7-1 9Z" fill="#f6cc99" stroke="#bf875f" stroke-width=".7"/>
+    <path d="M103 91v4m3-3v4m14-2v4m3-4v4m3-3v4" stroke="#f8cd9c" stroke-width="1.6"/>
+    <path d="M65 107q10 4 18 14l11-17 10 4q-1 37-20 36l-30-11q-6-24 11-26Z" fill="url(#cream)" stroke="#a6875f" stroke-width=".8"/>
+    <path d="M63 108q-11 10-9 25l23 8 11-22-6 5q-7-12-19-16Z" fill="url(#jade)"/>
+    <path d="M63 120q6 4 11 13m-20 4-3 5m34-15 10-13" stroke="#d8b77c" stroke-width="1.2"/>
+  </g>
+  <!-- 해금 -->
+  <g>
+    <path d="M216 148q9-17 23-24l34 2q22 8 24 22-40 8-81 0Z" fill="#233f48"/>
+    <path d="M261 101c22-4 21 28 35 43q-4 5-25 2l-31-11 7-27Z" fill="url(#red)"/>
+    <use xlink:href="#head" transform="translate(259 89) scale(-1 1) rotate(-4)"/>
+    <path d="m268 99-15 16-6-12 3-3 5 9 10-13Z" fill="#fff0ca"/>
+    <path d="M252 111q-7 5-12-4l-7 1c-2 12 3 21 15 23l8-16Z" fill="url(#cream)"/>
+    <path d="M232 74l4 64" stroke="#492a21" stroke-width="5"/>
+    <path d="M233 74l4 64" stroke="#c29349" stroke-width="1"/>
+    <path d="m233 81-13 1m14 7-13 1" stroke="#652f1b" stroke-width="3.8"/>
+    <path d="m228 84 2 56" stroke="#f0c681" stroke-width="1.3"/>
+    <rect x="224" y="136" width="28" height="16" rx="5" fill="#66301b"/>
+    <ellipse cx="226" cy="144" rx="7" ry="8" fill="#b77234" stroke="#66301b"/>
+    <ellipse cx="226" cy="144" rx="5" ry="6" fill="#e0a956"/>
+    <path d="M238 99q-5-3-8 0l2 8 7 3 3-6Z" fill="#efb881"/>
+    <path d="M231 100h4m-4 3h4m-3 3h3" stroke="#b06e48" stroke-width=".8"/>
+    <path d="M271 104q12 4 10 19l-4 17-15-5 4-13-11-9Z" fill="url(#cream)" stroke="#8b553d" stroke-width=".8"/>
+    <path d="M270 106q7 2 11 14l-15 6 1-4-10-10Z" fill="url(#red)"/>
+    <path d="M205 130q41-1 72-4" stroke="#542e20" stroke-width="2.3"/>
+    <path d="M206 130q20 10 64 0" stroke="#f3ddac" stroke-width="1.2"/>
+    <path d="M278 128q-6-6-12-3l-3 5 9 4 5-1" fill="#f9c992"/>
+    <path d="M287 136l4 9m-14-29-3 4" stroke="#edb267" stroke-width="1.1"/>
+  </g>
+  <!-- 가야금 -->
+  <path d="M115 152q8-15 27-23l48-3q18 6 27 27Z" fill="#293f47"/>
+  <use xlink:href="#head" transform="translate(165 96) rotate(18)"/>
+  <path d="M157 102q-14 0-17 12l-14 22 18 6 9-11 3 14 31-1-1-16 10 13 15-7q-12-32-37-30l-8 11Z" fill="url(#cream)" stroke="#976c45" stroke-width=".9"/>
+  <path d="M158 103l9 11 8-9 4 5 4 29h-32l4-15-5-17Z" fill="url(#jade)"/>
+  <path d="m156 103 10 14 12-11m-13 11-3 6" stroke="#debd7c" stroke-width="2.4"/>
+  <path d="m153 120-4 13m30-11 6 10m-48 1 6-13m55 5-4-8" stroke="#c3a474" stroke-width="1.1"/>
+  <g transform="rotate(-3 166 151)">
+    <path d="M101 144h130l6 14-6 6H102l-4-5Z" fill="#653820" stroke="#452417" stroke-width="1.2"/>
+    <path d="M106 142h119l8 17H99Z" fill="url(#zither)"/>
+    <path d="M106 143h119m-120 3h121m-122 3h123m-124 3h126m-127 3h129m-130 3h131" stroke="#f8d293" stroke-width=".8"/>
+    <path d="m111 142-4 17m115-17 6 17" stroke="#48251b" stroke-width="3"/>
+    <g fill="#cf9654">
+      <use xlink:href="#bridge" x="178" y="144"/><use xlink:href="#bridge" x="175" y="147"/>
+      <use xlink:href="#bridge" x="171" y="150"/><use xlink:href="#bridge" x="167" y="153"/>
+      <use xlink:href="#bridge" x="161" y="156"/><use xlink:href="#bridge" x="154" y="159"/>
+    </g>
+    <path d="M102 160h131" stroke="#d69145"/>
+  </g>
+  <path d="M128 135q12-1 20 7l-1 4-11-3-6-1m66-4q-6 0-12 9l3 2 7-3 11 2 2-6-3-6Z" fill="#f5c390" stroke="#ad7249" stroke-width=".8"/>
+  <path d="m140 141 4 4m-7-3 3 3m48 1 5-3m4 1 5 3" stroke="#a96742" stroke-width=".7"/>
+</svg>

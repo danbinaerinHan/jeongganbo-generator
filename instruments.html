@@ -68,6 +68,44 @@ aside{padding:clamp(16px,3vw,36px);align-self:center}aside h3{font:700 26px Appl
 .meta small{font-size:12px}
 #save{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f6f4ee;flex:none}
 @media(max-width:760px){header div{height:50px}header img{width:49px}#brandWord{width:76px}header span{font-size:12px}main{padding:20px 0 30px}h1,h2{font-size:22px}#strip{grid-template-columns:repeat(3,1fr)}#roll{gap:8px;margin:16px 0}#range{width:100%}#range button{flex:1;padding:10px 2px;font-size:13px}.meta small{font-size:11px}#album{margin-top:18px}.selected button{width:34px;height:34px}.prev{left:7px}.next{right:7px}}
+
+#album .selected{background:white}
+#strip img,#roll img,#big{aspect-ratio:760/507}
+#big{max-width:645px;justify-self:center}
+#album #save{border-radius:6px}
+#album .meta{margin-top:4px}
+#strip img,#roll img{display:block}
+#roll button{border:1px solid #eeeae1}
+#roll button[aria-pressed=true]{border-color:transparent;background:#fffaf2}
+#lib .photo-mode{display:inline-flex;align-items:center;flex:none;gap:3px;border:1px solid #e6e0d4;border-radius:7px;background:#f6f4ef;padding:2px}
+#lib .photo-mode button{font-size:12px;line-height:1.3;padding:7px 10px;white-space:nowrap;border-radius:5px;color:#685f53}
+#lib .photo-mode button[aria-pressed=true]{color:#704e1d;background:#fff;box-shadow:0 1px 3px #43392122}
+.albumhead .photo-mode{margin-right:auto}
+#album .title{flex-wrap:wrap;gap:9px}
+#info{margin-right:auto}
+#album .downloads{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+#album .downloads a{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0;width:auto;height:auto;padding:8px 12px;background:white;border:1px solid #ddd5c6;border-radius:6px;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;text-decoration:none;color:#584e41}
+#album .downloads svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#album .downloads a:hover{background:#f7f4ed}
+#album .downloads #savePNG{background:#805d2e;color:#fff;border-color:#805d2e}
+#album .downloads #savePNG:hover{background:#68491d}
+#album .downloads #savePNG[aria-disabled=true]{opacity:.58;cursor:default}
+@media(max-width:760px){
+ #lib .albumhead .photo-mode{margin-left:auto;margin-right:0}
+ #lib .photo-mode button{font-size:12px;padding:7px 8px}
+ #album .downloads{gap:8px}
+ #album .downloads a{padding:8px 10px;font-size:12px}
+}
+
+#album .selected{padding:12px}
+#album .selected button{border:1px solid #e9e5dc;box-shadow:0 2px 6px #332a1d12}
+#strip img{padding:4px 1px}
+#strip button,#album{border-radius:12px}
+#album aside{min-width:0}
+#album .title h2{font-size:clamp(1.22rem,2vw,1.62rem)}
+#strip img,#roll img,#big{background:transparent}
+#album .downloads a:focus-visible{outline-offset:2px}
+@media(max-width:760px){#album .selected{padding:10px 8px 0}#album aside{padding-top:12px}}
 </style></head><body><header><div><img alt="" src="data:image/png;base64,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"><svg id="brandWord" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4011 776" role="img" aria-label="우물사이"><path fill="currentColor" d="M0 553V456H835V553ZM489 650C489 669 482 687 469 700C455 715 438 722 418 722C396 722 380 715 366 700C353 687 346 669 346 650C346 630 353 614 366 599C380 586 396 578 418 578C438 578 455 586 469 599C482 614 489 630 489 650ZM304 199C304 214 307 228 313 240C319 254 326 265 337 274C347 284 359 292 374 297C387 303 402 305 418 305C433 305 448 303 462 297C476 292 487 284 498 274C508 265 516 254 522 240C528 228 531 214 531 199C531 185 528 172 522 158C516 145 508 134 498 124C487 114 476 107 462 101C448 95 433 92 418 92C402 92 387 95 374 101C359 107 347 114 337 124C326 134 319 145 313 158C307 172 304 185 304 199ZM204 199C204 172 210 146 222 121C232 98 248 77 267 58C287 41 309 26 335 15C360 6 388 0 418 0C447 0 474 6 500 15C525 26 548 41 568 58C587 77 603 98 614 121C625 146 631 172 631 199C631 226 625 252 614 275C603 301 587 322 568 339C548 358 525 372 500 382C474 393 447 398 418 398C388 398 360 393 335 382C309 372 287 358 267 339C248 322 232 301 222 275C210 252 204 226 204 199ZM1075 383V291H1910V383H1549C1553 393 1556 401 1556 407C1556 423 1549 436 1535 446H1861V654H1227V689H1861V776H1124V568H1758V533H1124V446H1449C1443 441 1438 435 1435 429C1431 423 1429 415 1429 407C1429 399 1431 391 1436 383ZM1153 247V14H1832V247ZM1256 155H1729V107H1256ZM2878 747H2775V19H2878ZM3056 337C3056 357 3050 373 3037 387C3023 401 3007 407 2987 407C2965 407 2949 401 2936 387C2923 373 2917 357 2917 337C2917 318 2923 302 2936 288C2949 274 2965 268 2987 268C3007 268 3023 274 3037 288C3050 302 3056 318 3056 337ZM2403 68 2684 582 2597 640 2403 271 2218 640 2131 582ZM4011 747H3908V19H4011ZM3225 349C3225 312 3231 277 3245 244C3256 213 3275 185 3298 162C3320 139 3348 120 3380 107C3411 94 3445 87 3482 87C3519 87 3554 94 3586 107C3617 120 3643 139 3667 162C3689 185 3707 213 3721 244C3734 277 3740 312 3740 349C3740 387 3734 422 3721 453C3707 486 3689 513 3667 536C3643 560 3617 578 3586 591C3554 604 3519 611 3482 611C3445 611 3411 604 3380 591C3348 578 3320 560 3298 536C3275 513 3256 486 3245 453C3231 422 3225 387 3225 349ZM3328 349C3328 372 3331 395 3339 414C3345 434 3355 452 3369 466C3382 482 3398 494 3417 501C3436 510 3457 514 3482 514C3506 514 3528 510 3547 501C3566 494 3582 482 3596 466C3610 452 3619 434 3627 414C3634 395 3638 372 3638 349C3638 326 3634 304 3627 284C3619 265 3610 247 3596 232C3582 217 3566 206 3547 197C3528 189 3506 184 3482 184C3457 184 3436 189 3417 197C3398 206 3382 217 3369 232C3355 247 3345 265 3339 284C3331 304 3328 326 3328 349Z"/></svg><span><a style="text-decoration:none;color:inherit" href="listen.html">합주 감상</a></span></div></header>
 <main id="lib"><div class="albumhead"><h1>곡별 악기 사진</h1><div role="group" aria-label="편성 범위" class="switch" id="range"><button>개별 감상 악기</button><button>전체 편성</button><button>모든 악기</button></div></div>
 <div id="browsePhotos"><div id="suites" role="group" aria-label="모음곡"></div><div id="works" role="group" aria-label="악기 구성이 같은 곡"></div></div><p id="count" aria-live="polite"></p><div id="strip"></div>
@@ -142,6 +180,43 @@ function groups(name,mode){
  }
  return [...out.values()]
 }
+ const big=find('big'), save=find('save'), roll=find('roll'), strip=find('strip');
+ const downloads=el('div'), png=el('a'), icon=save.querySelector('svg');
+ downloads.className='downloads';
+ png.id='savePNG';png.append(icon.cloneNode(true),'투명 PNG 저장');
+ save.append('원본 저장');save.title='원본 사진 저장';save.setAttribute('aria-label',save.title);
+ downloads.append(png,save);roll.after(downloads);
+ const modes=[];
+ let cut=true;
+ for(const title of [document.querySelector('.albumhead h1'),find('info')]){
+   const group=el('div');group.className='photo-mode';group.setAttribute('role','group');group.setAttribute('aria-label','악기 사진 배경');
+   for(const useCut of [true,false]){
+     const button=el('button',useCut?'배경 제거':'원본');button.type='button';
+     button.onclick=()=>{if(cut!==useCut){cut=useCut;refreshPhotos()}};
+     modes.push([button,useCut]);group.append(button)
+   }
+   title.after(group)
+ }
+
+ function photoURL(name,index,small=false){
+   const original=lib[name].images[index];
+   if(!cut)return original;
+   return cutoutURL(original,small);
+ }
+ function cutoutURL(original,small){
+   const id=original.split('/').pop().replace(/\.jpg$/,'');
+   return 'assets/instruments/cutout/'+(small?'thumbs/'+id+'.webp':id+'.png');
+ }
+ function refreshPhotos(){
+   for(const [button,useCut] of modes)button.setAttribute('aria-pressed',cut===useCut);
+   for(const b of strip.querySelectorAll('button[data-id]')){
+     const name=b.dataset.id;
+     b.querySelector('img').src=photoURL(name,rep[name]-1,true);
+   }
+   [...roll.querySelectorAll('img')].forEach((img,i)=>img.src=photoURL(detail,i,true));
+   if(save.hasAttribute('download'))big.src=photoURL(detail,currentPhoto);
+ }
+ refreshPhotos();
 function choose(name){
 detail=name;
 for(let b of find('strip').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===name);
@@ -149,9 +224,11 @@ const d=lib[name];find('name').textContent=name;find('orig').setAttribute('aria-
 find('orig').href=d.url;find('roll').replaceChildren();
 function pick(j){
 currentPhoto=j;find('info').textContent=(j+1)+' / '+d.images.length;
-find('big').src=find('save').href=d.images[j];find('big').alt=name+' 사진 '+(j+1);find('save').download=d.files[j];[...find('roll').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===j))
+big.src=photoURL(name,j);save.href=d.images[j];
+png.href=cutoutURL(d.images[j],false);png.download=d.files[j].replace(/\.jpg$/,'_배경제거.png');
+find('big').alt=name+' 사진 '+(j+1);find('save').download=d.files[j];[...find('roll').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===j))
 }
-d.images.forEach((url,j)=>{let b=el('button'),im=el('img');im.alt=name+' '+(j+1)+'번 사진';im.src=url;b.onclick=()=>pick(j);b.append(im);find('roll').append(b)});pick(rep[name]-1)
+d.images.forEach((url,j)=>{let b=el('button'),im=el('img');im.alt=name+' '+(j+1)+'번 사진';im.src=photoURL(name,j,true);b.onclick=()=>pick(j);b.append(im);find('roll').append(b)});pick(rep[name]-1)
 }
 function render(rebuild=true){
  const row=selected.get(suite);
@@ -160,7 +237,7 @@ function render(rebuild=true){
  for(let b of find('suites').children)b.setAttribute('aria-pressed',b.textContent===suite);
  const strip=find('strip');strip.replaceChildren();
  function card(name,label){
-  const b=el('button'),im=el('img');b.dataset.id=name;b.title=name;im.src=lib[name].images[rep[name]-1];im.alt='';b.append(im,label);b.onclick=()=>{choose(name);if(find('album').getBoundingClientRect().top>innerHeight*.7)find('album').scrollIntoView({block:'start'})};strip.append(b)
+  const b=el('button'),im=el('img');b.dataset.id=name;b.title=name;im.src=photoURL(name,rep[name]-1,true);im.alt='';b.append(im,label);b.onclick=()=>{choose(name);if(find('album').getBoundingClientRect().top>innerHeight*.7)find('album').scrollIntoView({block:'start'})};strip.append(b)
  }
  if(scope===2){
   find('count').textContent='';

@@ -191,8 +191,14 @@ body.listen input[type=range]:active::-webkit-slider-thumb { box-shadow:0 0 0 6p
 .tip { margin-top:auto; padding:18px 0 8px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; line-height:1.7; word-break:keep-all }
 .tip b { display:block; margin-bottom:6px; color:var(--ink) }
 .inst,.attribution { display:block }
-.inst { background:#f4f1e8; position:relative; overflow:hidden; isolation:isolate; border-radius:9px }
-.inst img { width:100%; height:100%; display:block; object-fit:cover; mix-blend-mode:multiply }
+.inst { background:transparent; position:relative; overflow:hidden; isolation:isolate; border-radius:9px }
+.inst img { width:100%; height:100%; display:block; object-fit:contain }
+.compare .inst { padding:5px }
+.dark .inst { background:#f8f6ef }
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .instrumentlist .inst img { transition:transform .2s ease }
+  .instrumentlist a:hover .inst img { transform:scale(1.04) }
+}
 .attribution { margin:12px 0 0; font-size:11px; line-height:1.5; color:var(--muted); text-underline-offset:3px }
 .ls-dismiss { display:none; align-items:center; justify-content:center; width:40px; height:40px; flex:none; border-radius:50%; background:var(--track) }
 #lsScrim { position:fixed; z-index:300; inset:0; background:#15242154; backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px) }
@@ -253,7 +259,7 @@ body.intro .ls-main {
 .instrumentlist { display:grid; grid-template-columns:repeat(var(--instruments,7),minmax(0,1fr)); gap:12px; text-align:center }
 .instrumentlist a { color:inherit; text-decoration:none; min-width:0 }
 .instrumentlist a:hover .inst,.instrument-link:hover .inst { outline:1px solid var(--accent) }
-.instrumentlist .inst { aspect-ratio:1.18 }
+.instrumentlist .inst { aspect-ratio:1.18; padding:3px }
 .instrumentlist b { font-size:13px; display:block; padding-top:9px; font-weight:550 }
 .intro .attribution { text-align:right; margin:20px 0 0 }
 body:has(#lsNoScore:not([hidden])) .ls-view,.intro #lsNoScore { display:none }

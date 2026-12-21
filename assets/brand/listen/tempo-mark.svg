@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 136" fill="none">
+  <title>고정 템포를 나타내는 메트로놈</title>
+  <style>
+    @media (prefers-color-scheme:dark) {
+      [stroke="#674425"] { stroke:#ebc887 }
+      [fill="#704626"] { fill:#eabc79 }
+      [fill="#714422"] { fill:#ecc47b }
+      [stop-color="#805126"] { stop-color:#d0985e }
+      [stop-color="#b38244"] { stop-color:#f7d79b }
+      [fill="#d96643"] { fill:#ff9a70 }
+      [fill="#fffdf6"] { fill:#202825 }
+      [stroke="#fffdf6"] { stroke:#202825 }
+      [stroke="#ae7a3d"] { stroke:#fbd794 }
+      [fill="#f8dfae"] { fill:#283833 }
+    }
+  </style>
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#b38244"/><stop offset="1" stop-color="#805126"/>
+    </linearGradient>
+  </defs>
+  <path d="M62 21q1-4 6-4h26q5 0 6 4l30 82H32Z" fill="url(#wood)"/>
+  <path d="M70 29h22l18 65H52Z" fill="#fffdf6"/>
+  <path d="M81 35v47M77 37h4m-6 9h6m-8 9h8m-10 9h10m-12 9h12" stroke="#ae7a3d" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="m81 90 43-69" stroke="#fffdf6" stroke-width="14" stroke-linecap="round"/>
+  <path d="m81 90 43-69" stroke="#674425" stroke-width="6.5" stroke-linecap="round"/>
+  <rect transform="rotate(32 110 44)" x="98" y="36" width="24" height="16" rx="3.7" fill="#d96643"/>
+  <circle cx="81" cy="90" r="8.75" fill="#714422"/>
+  <circle cx="81" cy="90" r="3" fill="#f8dfae"/>
+  <path d="M30 109h102l3 7q1 3-3 3H30q-4 0-3-3Z" fill="#704626"/>
+</svg>

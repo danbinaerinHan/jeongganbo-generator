@@ -17,7 +17,7 @@
 <meta name="description" content="국립국악원 공연 영상과 정간보로 합주의 호흡을 익히거나, 고정 템포 음원에서 내 악기 소리를 끄고 합주에 맞춰 연습해 보세요.">
 <link rel="stylesheet" href="css/styles.css?v=stage1">
 <link rel="stylesheet" href="css/listen.css?v=stage1">
-<link rel="stylesheet" href="css/listen-choose.css?v=2">
+<link rel="stylesheet" href="css/listen-choose.css?v=3">
 </head>
 <body class="listen choose">
 <header id="topBar">
@@ -33,58 +33,27 @@
   <h1>합주 감상</h1>
   <div class="choices">
     <a class="choice concert" href="concert.html" aria-labelledby="concertAction" aria-describedby="concertWhen concertDesc">
-      <div class="preview" aria-hidden="true">
-        <svg viewBox="0 0 360 154" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
-          <rect x="32" y="23" width="182" height="108" rx="7" class="surface"/>
-          <path d="M33 108h180M46 119h150" opacity=".45"/>
-          <path d="M45 119h59" stroke-width="2.5"/><circle cx="104" cy="119" r="3.5" fill="currentColor"/>
-          <g opacity=".48"><path d="M43 35h160v62H43zM48 92h150M50 40v44m146-44v44"/>
-            <path d="m50 79 24-20 16 11 33-24 18 14 9-4 27 20 19-13m-146 22 27-10 19 3 45-11 55 18"/>
-            <circle cx="168" cy="48" r="5" fill="currentColor" stroke="none"/>
-          </g>
-          <circle cx="123" cy="68" r="20" fill="currentColor" stroke="none"/>
-          <path d="M118 59v18l14-9z" fill="var(--panel)" stroke="none"/>
-          <g transform="translate(237 12)">
-            <rect width="90" height="130" rx="2" class="surface"/>
-            <path d="M12 11h66v108H12zM34 11v108M56 11v108M12 29h66M12 47h66M12 65h66M12 83h66M12 101h66" opacity=".55" stroke-width="1"/>
-            <rect x="56" y="47" width="22" height="18" fill="currentColor" opacity=".17" stroke="none"/>
-            <g class="pitches" text-anchor="middle" fill="currentColor" stroke="none">
-              <text x="67" y="24">黃</text><text x="67" y="42">太</text><text x="67" y="60">仲</text><text x="67" y="96">太</text>
-              <text x="45" y="24">林</text><text x="45" y="60">仲</text><text x="45" y="78">太</text><text x="45" y="96">黃</text>
-              <text x="23" y="42">黃</text><text x="23" y="78">太</text><text x="23" y="114">仲</text>
-            </g>
-            <path d="M83 52v8l-4-4z" fill="currentColor"/>
-          </g>
-        </svg>
-      </div>
+      <picture class="preview" aria-hidden="true">
+        <source media="(max-width:700px), (max-height:500px)" srcset="assets/brand/listen/concert-mark.svg">
+        <img src="assets/brand/listen/concert-scene.svg" width="336" height="188" alt="">
+      </picture>
       <div class="details">
         <h2 id="concertTitle">공연 영상</h2>
         <p id="concertWhen" class="when">합주의 호흡을 익힐 때</p>
         <p id="concertDesc">정간보를 따라가며 연주자들이 가락을 주고받는 모습을 살펴보세요.</p>
-        <span class="action" id="concertAction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>공연 영상 보기</span>
+        <span class="action" id="concertAction"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5.4 5.1c0-1.55 1.7-2.48 3.05-1.68l11.2 6.9a1.98 1.98 0 0 1 0 3.36l-11.2 6.9c-1.35.8-3.05-.13-3.05-1.68Z"/></svg>공연 영상 보기</span>
       </div>
     </a>
     <a class="choice stems" href="listen-audio.html?mix=stems" aria-labelledby="stemTitle stemAction" aria-describedby="stemWhen stemDesc">
-      <div class="preview" aria-hidden="true">
-        <svg viewBox="0 0 360 154" fill="none" stroke="currentColor" stroke-linecap="round">
-          <rect x="32" y="11" width="296" height="132" rx="8" stroke-width="1.5" class="surface"/>
-          <path d="M45 55h270M45 99h270" opacity=".17"/>
-          <g class="track-names" fill="currentColor" stroke="none"><text x="50" y="39">가야금</text><text x="50" y="83">해금</text><text x="50" y="127">대금</text></g>
-          <g stroke-width="3">
-            <path opacity=".22" d="M109 34h126m-126 44h126m-126 44h126"/>
-            <path d="M109 34h90m-90 44h42m-42 44h70"/>
-            <g class="surface" stroke-width="2"><circle cx="199" cy="34" r="5.5"/><circle cx="151" cy="78" r="5.5"/><circle cx="179" cy="122" r="5.5"/></g>
-            <path d="M260 31v6m6-10v14m6-17v20m6-15v10m6-8v6m6-12v18m6-14v10m6-8v6"/>
-            <path opacity=".58" d="M260 77v2m6-4v6m6-5v4m6-7v10m6-9v8m6-6v4m6-5v6m6-4v2"/>
-            <path opacity=".8" d="M260 120v4m6-7v10m6-12v14m6-11v8m6-10v12m6-14v16m6-14v12m6-7v2"/>
-          </g>
-        </svg>
-      </div>
+      <picture class="preview" aria-hidden="true">
+        <source media="(max-width:700px), (max-height:500px)" srcset="assets/brand/listen/tempo-mark.svg">
+        <img src="assets/brand/listen/tempo-scene.svg" width="336" height="188" alt="">
+      </picture>
       <div class="details">
         <h2 id="stemTitle">고정 템포</h2>
         <p id="stemWhen" class="when">혼자서 합주를 준비할 때</p>
         <p id="stemDesc">내 악기만 따로 듣거나, 그 소리를 끄고 합주에 맞춰 연주해 보세요.</p>
-        <span class="action" id="stemAction"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></svg>악기별로 듣기</span>
+        <span class="action" id="stemAction"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2.1 15v-2.6a9.9 9.9 0 1 1 19.8 0V15h-2.4v-2.6a7.5 7.5 0 0 0-15 0V15Z"/><rect x="2.1" y="11.1" width="5.9" height="9.9" rx="2.3"/><rect x="16" y="11.1" width="5.9" height="9.9" rx="2.3"/></svg>악기별로 듣기</span>
       </div>
     </a>
   </div>

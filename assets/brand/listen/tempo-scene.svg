@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 336 188" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <title>장구와 채, 나무 메트로놈</title>
+  <defs>
+    <linearGradient id="walnut" x1="0" y1="0" x2="1" y2=".32">
+      <stop stop-color="#643125"/><stop offset=".36" stop-color="#ad6836"/>
+      <stop offset=".6" stop-color="#935129"/><stop offset=".93" stop-color="#894626"/><stop offset="1" stop-color="#613120"/>
+    </linearGradient>
+    <linearGradient id="side" x1=".04" y1="0" x2=".94" y2=".15">
+      <stop stop-color="#44291c"/><stop offset=".6" stop-color="#523121"/><stop offset="1" stop-color="#773d26"/>
+    </linearGradient>
+    <linearGradient id="brass" x1=".07" y1=".1" x2=".97" y2=".48">
+      <stop stop-color="#916030"/><stop offset=".21" stop-color="#d29d4e"/><stop offset=".51" stop-color="#ffe494"/>
+      <stop offset=".78" stop-color="#d99d4c"/><stop offset="1" stop-color="#87542b"/>
+    </linearGradient>
+    <linearGradient id="plate" x1=".12" y1="0" x2=".65" y2=".92">
+      <stop stop-color="#d3ab69"/><stop offset=".34" stop-color="#fff0ba"/><stop offset=".92" stop-color="#e2bf7f"/><stop offset="1" stop-color="#bd9050"/>
+    </linearGradient>
+    <radialGradient id="cast">
+      <stop stop-color="#744625" stop-opacity=".4"/><stop offset=".67" stop-color="#98663b" stop-opacity=".16"/><stop offset="1" stop-color="#ba8448" stop-opacity="0"/>
+    </radialGradient>
+    <path id="peg" d="M203 41h7m4 0h7m-16 3h5m4 0h5m-14 3h5m4 0h5m-14 3h5m4 0h5"/>
+  </defs>
+  <ellipse cx="171" cy="157" rx="153" ry="18" fill="url(#cast)"/>
+  <ellipse cx="231" cy="155" rx="85" ry="12" fill="url(#cast)"/>
+  <!-- 나무 몸체와 황동 테두리 -->
+  <path d="M163 147l34 1-4 12-25 1Zm75 1h28l-2 11-23 1Zm36-3 16-7v12l-13 4Z" fill="#483121"/>
+  <path d="m163 147 5 14h7l-1-12m64-1 3 12h7l-1-12" fill="#824329"/>
+  <path d="M187 21l29-6 37 4 40 109v17l-33 10-99-3v-19Z" fill="url(#side)" stroke="#482b1c" stroke-width="2"/>
+  <path d="m187 21 41 3 32 112v19l-99-3v-19Z" fill="url(#walnut)" stroke="#572f20" stroke-width="1.5"/>
+  <path d="m187 21 29-6 37 4-25 5Z" fill="#c98848" stroke="#64371f" stroke-width="1.5"/>
+  <path d="m191 21 35 3 31 109-93-2Z" stroke="#efc175" stroke-width="1.1"/>
+  <path d="m231 26 32 107 27-7-38-104Z" stroke="#a06738" stroke-width="1.1"/>
+  <path d="m247 36 30 84m-35-78 22 62m-66-75-21 97m10-21-4 23m51-45 13 45" stroke="#ebbe7a" stroke-width=".65" opacity=".4"/>
+  <path d="m196 28 25 2 24 96-71-2Z" fill="#4a3022" stroke="#673e24" stroke-width="1.2"/>
+  <path d="m199 31 20 1 22 91-62-2Z" fill="url(#plate)" stroke="#32291a"/>
+  <path d="m203 35 12 1 17 82h-47Z" fill="#f9edc2" stroke="#b78c52" stroke-width=".8"/>
+  <g transform="matrix(.96 .03 0 1 6 -5)" stroke="#704d27" stroke-width="1.1">
+    <use xlink:href="#peg"/><use xlink:href="#peg" y="12"/><use xlink:href="#peg" y="24"/><use xlink:href="#peg" y="36"/><use xlink:href="#peg" y="48"/>
+    <path d="M212 38v74m-13-47h3m-6 12h6m-8 12h8m20 0h8m-8-12h6m-6-12h3"/>
+  </g>
+  <path d="m161 133 99 3 33-8m-132 9 99 3 33-8m-132 16 99 3 33-9" stroke="#dea052" stroke-width="1.6"/>
+  <path d="M183 142l54 1" stroke="#5c321e" stroke-width="2"/>
+  <path d="m210 139 6 4-6 4-6-4Z" fill="url(#brass)" stroke="#563119"/>
+  <circle cx="210" cy="143" r="1.8" fill="#488174"/>
+  <circle cx="271" cy="102" r="5" fill="url(#brass)" stroke="#3e2513" stroke-width="1.5"/>
+  <path d="m272 102 14-4" stroke="#56361d" stroke-width="5.4"/>
+  <path d="m272 101 15-4" stroke="#e3b86a" stroke-width="2.7"/>
+  <path d="M287 88q-5-1-4 6l4 9q3 6 6 2t-3-7q6-5-3-10Z" fill="url(#brass)" stroke="#674021" stroke-width="1"/>
+  <!-- 진자와 추 -->
+  <path d="M214 116 262 35" stroke="#412514" stroke-opacity=".38" stroke-width="6.2"/>
+  <g transform="translate(210 114) rotate(30)">
+    <rect x="-2.9" y="-99" width="5.8" height="101" rx="2" fill="#56381d" stroke="#3b2619" stroke-width=".9"/>
+    <path d="M-1-98V-2" stroke="#edc472" stroke-width="1.9"/>
+    <path d="M-11-78q0-2 2-2H9q2 0 2 2v6l-3 7H-8l-3-7Z" fill="url(#brass)" stroke="#61361a" stroke-width="1.2"/>
+    <path d="M-10-76h20v4h-20Z" fill="#9e4930"/>
+    <path d="M-7-68H7" stroke="#f8d97c" stroke-width="1.4"/>
+  </g>
+  <circle cx="210" cy="114" r="10" fill="#643c1d" stroke="#34271d" stroke-width="1.4"/>
+  <circle cx="210" cy="114" r="8.5" fill="url(#brass)" stroke="#c98b46" stroke-width="1.2"/>
+  <circle cx="210" cy="114" r="4.4" fill="#26584e" stroke="#674020"/>
+  <path d="M208 113q0-2 3-1" stroke="#9fc29f" stroke-width="1.25"/>
+  <path d="M272 32q4 6 4 12m3-17q6 7 6 16" stroke="#c49351" stroke-width="2.4"/>
+  <!-- 정간보 편집기 입구에 쓴 장구와 채 -->
+  <g transform="translate(22 46) scale(.876)">
+
+  <defs>
+    <linearGradient id="body" x2="0" y2="1">
+      <stop stop-color="#652a20"/><stop offset=".2" stop-color="#a63d27"/><stop offset=".33" stop-color="#ce6841"/>
+      <stop offset=".55" stop-color="#96331f"/><stop offset=".92" stop-color="#4b1e18"/><stop offset="1" stop-color="#732518"/>
+    </linearGradient>
+    <radialGradient id="skin" cx=".39" cy=".31" r=".72">
+      <stop stop-color="#fff6d7"/><stop offset=".6" stop-color="#efd6a1"/><stop offset="1" stop-color="#d9aa66"/>
+    </radialGradient>
+    <radialGradient id="shade">
+      <stop stop-color="#6e4622" stop-opacity=".35"/><stop offset="1" stop-color="#6e4622" stop-opacity="0"/>
+    </radialGradient>
+    <g id="strap">
+      <path d="M0 0l-2-8Q8-4 16-5v9Q5 4-2 8z" fill="#be783c" stroke="#562e20" stroke-width="1"/>
+      <path d="M1-6l1 11m11-8v5" stroke="#ebbe6a" stroke-dasharray="1 2" fill="none"/>
+    </g>
+  </defs>
+  <ellipse fill="url(#shade)" cx="114" cy="106" rx="91" ry="19" transform="rotate(7 114 106)"/>
+  <g transform="translate(110 65) rotate(9)">
+    <ellipse cx="58" rx="26" ry="43" fill="url(#skin)" stroke="#4a2e23" stroke-width="3"/>
+    <ellipse cx="58" rx="24" ry="41" fill="#ecd7a7" stroke="#b0783d" stroke-width="1.4"/>
+    <path d="M-60-35c36-1 36 20 52 21H8c15 0 16-22 52-21 23 1 25 69 0 70-34 0-34-20-51-20H-9c-14 0-16 19-51 20" fill="url(#body)" stroke="#592a1e" stroke-width="1.7"/>
+    <path d="M-25-23q13 19-2 48M-32-28q15 26-2 55M22-23c13-3 16 41 1 45M30-28c18 1 17 50-1 55M-6-13q7 12 0 28M4-13q7 12 0 28" stroke="#60291b" fill="none" stroke-width="1.6"/>
+    <path d="M-23-21q11 18-2 43M32-26c14 2 14 46-1 50M-3-13q7 12 0 27" stroke="#dc9153" stroke-width=".9" fill="none"/>
+    <path d="M-54-44L60-42-43-31 78-30-36-9 84-11-35 9 84 11-40 29 77 31-55 43 60 43" fill="none" stroke="#73251b" stroke-width="2.9"/>
+    <path d="M-54-44L60-42-43-31 78-30-36-9 84-11-35 9 84 11-40 29 77 31-55 43 60 43" fill="none" stroke="#e85940" stroke-width="1.6"/>
+    <use xlink:href="#strap" x="6" y="-34"/><use xlink:href="#strap" x="14" y="-15"/>
+    <use xlink:href="#strap" x="14" y="5"/><use xlink:href="#strap" x="12" y="25"/><use xlink:href="#strap" x="1" y="40"/>
+    <ellipse cx="-59" rx="26" ry="44" fill="#ceaa64" stroke="#4a2817" stroke-width="2.3"/>
+    <ellipse cx="-60" rx="24" ry="42" fill="url(#skin)" stroke="#97552b" stroke-width="1.3"/>
+    <ellipse cx="-60" rx="21" ry="39" stroke="#985835" fill="none" stroke-width=".75" opacity=".78"/>
+    <ellipse cx="-60" rx="14" ry="24" fill="#87552f" opacity=".14"/>
+    <path d="M-57-44l3 2m10 9 4 2m1 20 5 2m-5 16 5 2m-11 18 5 2m-19 12 5 2" stroke="#562f1c" stroke-width="2" fill="none"/>
+  </g>
+  <path d="M61 118l102-7" stroke="#624123" stroke-width="5"/>
+  <path d="M60 117l104-7" stroke="#cf8c42" stroke-width="2.7"/>
+  <path d="M70 108l103 22" stroke="#724423" stroke-width="4"/>
+  <path d="M70 108l104 21" stroke="#dfac5d" stroke-width="2.1"/>
+  <circle cx="58" cy="118" r="7" fill="#75452b" stroke="#4e311d"/>
+  <path d="M54 116q3-4 6-2" stroke="#d2a76d" stroke-width="1.6" fill="none"/>
+  </g>
+</svg>
