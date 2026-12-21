@@ -1,6 +1,6 @@
-/* 첫 화면과 편집기 선택. 화면 설정은 편집기와 공유한다. */
+/* 첫 화면과 편집기 선택은 밝은 테마에서 흰 바탕을 유지하고, 글자와 테두리에 테마 색을 쓴다. */
 body.home {
-  --paper:#fff; --panel:#fff; --ink:#1e2321; --muted:#555e5b; --accent:#215f53;
+  --paper:#fff; --panel:var(--paper); --ink:#1e2321; --muted:#555e5b; --accent:#215f53;
   --line:#d7dedb; --sun:#aa462b; --shadow:32,54,48;
   --mark:clamp(95px,14.5svh,142px);
   --pad:clamp(20px,4.8vw,72px);
@@ -9,8 +9,8 @@ body.home {
   background:var(--paper); -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent;
   -webkit-user-select:text; user-select:text;
 }
-body.home.theme-celadon { --paper:#eff4ee; --panel:#fcfff9; --line:#c6d5c8; --muted:#505f53; --ink:#1f3027 }
-body.home.theme-crystal { --paper:#f0f4f7; --panel:#fff; --line:#c9d4de; --muted:#52616d; --ink:#22303a; --accent:#355f81 }
+body.home.theme-celadon { --line:#c6d5c8; --muted:#505f53; --ink:#1f3027 }
+body.home.theme-crystal { --line:#c9d4de; --muted:#52616d; --ink:#22303a; --accent:#355f81 }
 body.home.dark {
   --paper:#18221f; --panel:#25312e; --ink:#f8f2df; --muted:#c3c9ba; --accent:#a3d5c6;
   --line:#485551; --shadow:4,10,9; --sun:#f7ae88;
@@ -19,7 +19,7 @@ body.home [hidden] { display:none!important }
 .home a { color:inherit; text-decoration:none; touch-action:manipulation }
 .home a:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
 .hm-main { flex:1 0 auto; display:flex; flex-direction:column; align-items:center }
-/* 井과 까치는 원래의 비율과 움직임을 유지한다. 산수화는 물가가 메뉴 뒤로 이어지게 놓는다. */
+/* 井과 까치는 원래의 비율과 움직임을 유지한다. 산수화는 로고 주변과 메뉴 위에서 바탕에 녹아들게 한다. */
 .hm-brand {
   width:100%; position:relative; flex:1 0 auto; isolation:isolate;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -28,12 +28,12 @@ body.home [hidden] { display:none!important }
 .hm-scenery {
   position:absolute; z-index:-1; pointer-events:none; width:100%; bottom:max(-6vw,-24%); background-color:var(--paper);
   height:min(33.3334vw,122%); overflow:hidden;
-  mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 62%,transparent 99%);
+  mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 60%,transparent 84%);
 }
 .hm-scenery img { width:100%; height:100%; object-fit:cover; display:block; opacity:.74; filter:url(#hmWash) }
 .hm-scenery::after {
   content:""; position:absolute; inset:0;
-  background:linear-gradient(to right,transparent 23%,var(--paper) 44% 56%,transparent 77%);
+  background:linear-gradient(to right,transparent 22%,var(--paper) 40% 60%,transparent 78%);
 }
 .home.theme-celadon .hm-scenery img { filter:url(#hmWash) hue-rotate(-28deg) saturate(.9); mix-blend-mode:multiply }
 .home.theme-crystal .hm-scenery img { filter:url(#hmWash) hue-rotate(19deg) saturate(.87); mix-blend-mode:multiply }
@@ -75,8 +75,9 @@ body.home [hidden] { display:none!important }
 .hm-door::after { margin-top:auto }
 .hm-bar {
   grid-column:1/-1; gap:15px; padding:18px 26px; border-radius:13px;
-  background:color-mix(in srgb,var(--line) 23%,var(--panel)); box-shadow:none;
+  box-shadow:none;
 }
+.home.dark .hm-bar { background:color-mix(in srgb,var(--line) 23%,var(--panel)) }
 .hm-bar > svg { flex:none; width:25px; height:23px; color:var(--accent) }
 .hm-bar .hm-name { font-size:1.34rem; flex:none }
 .hm-bar .hm-desc { margin:0 0 0 8px; font-size:.98rem }
@@ -127,7 +128,7 @@ body.home [hidden] { display:none!important }
   .hm-brand { padding-block:calc(24px + env(safe-area-inset-top)) 40px }
   .hm-word { margin-top:9px }
   .hm-word svg { height:clamp(22px,6.5vw,28px) }
-  .hm-scenery { height:min(40vw,123%); bottom:-5vw; mask-image:linear-gradient(to bottom,transparent,#000 21%,#000 61%,transparent) }
+  .hm-scenery { height:min(40vw,123%); bottom:-5vw; mask-image:linear-gradient(to bottom,transparent,#000 21%,#000 61%,transparent 88%) }
   .hm-doors,.hm-edit .hm-doors { grid-template-columns:minmax(0,1fr); gap:13px }
   .hm-door,.hm-bar {
     display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center;
