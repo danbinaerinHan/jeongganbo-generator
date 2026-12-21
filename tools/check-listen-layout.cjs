@@ -79,18 +79,36 @@ async function check(p) {
   await open('index.html');
   const menu = async selector=>p.locator(selector).evaluateAll(items=>items.map(a=>a.getAttribute('href')));
   assert.deepEqual(await menu('.hm-main>.hm-doors .hm-door'),['#edit','listen.html','browse.html']);
+  for(const size of sizes){
+    await resize(size);
+    await geometry('.hm-main>.hm-doors .hm-door','.hm-main>.hm-doors .hm-door .brand-title svg');
+    if(await p.isVisible('#hmBoard')) await geometry('#hmBoard .brand-title svg');
+  }
+  await resize(phone);
   await p.tap('#hmWrite');
   await p.waitForSelector('#hmEditTitle');
   assert.ok(!await p.isVisible('#hmListen'));
   assert.deepEqual(await menu('.hm-edit .hm-door'),['editor.html','percussion.html']);
+  for(const size of sizes){
+    await resize(size);
+    await geometry('.hm-edit .hm-door','.hm-edit .brand-title svg','.hm-return');
+  }
+  await resize(phone);
   await p.tap('.hm-return');
   await p.tap('#hmListen');
   await p.waitForSelector('.choice');
   assert.deepEqual(await menu('.choice'),['concert.html','listen-audio.html?mix=stems']);
   for (const size of sizes) {
     await resize(size);
-    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth + 1));
-    assert.ok(await p.isVisible('.choice.concert') && await p.isVisible('.choice.stems'));
+    await geometry('.choice.concert','.choice.stems','.choice .action','.choose main .brand-title svg');
+    await p.locator('.choice .preview img').evaluateAll(async previews=>{
+      await Promise.all(previews.map(img=>img.decode()));
+      for (const img of previews) {
+        const art = img.getBoundingClientRect();
+        const name = img.closest('.choice').querySelector('h2 svg').getBoundingClientRect();
+        if (art.bottom > name.top && art.left < name.right) throw Error('Preview overlaps title');
+      }
+    });
   }
   await resize(phone);
   await p.tap('.choice.stems');

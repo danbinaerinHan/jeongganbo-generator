@@ -10,14 +10,18 @@
 
 쓰는 법:
   python3 tools/gen-wordmark.py          # 화면에 SVG 출력
+  python3 tools/gen-wordmark.py --menus  # 첫 화면과 합주 감상의 고정 메뉴 글자 갱신
   결과를 editor.html의 #brandWord 자리(+ 첫 화면 index.html .hm-word의 복사본)에 붙여넣는다(수동 — 어쩌다 한 번 하는 일이라
   자동 주입까지 만들 이유가 없다).
 
 필요한 것: fontTools, 그리고 ~/Library/Fonts/EBS훈민정음SB.otf
   폰트는 위 EBS 페이지에서 무료로 받는다. 리포에는 넣지 않는다(재배포 금지).
 """
+import argparse
 import os
+import re
 import sys
+from pathlib import Path
 
 from fontTools.misc.transform import Transform
 from fontTools.pens.boundsPen import BoundsPen
@@ -26,12 +30,12 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-FONT = os.path.expanduser("~/Library/Fonts/EBS훈민정음SB.otf")
+FONT = os.environ.get("EBS_FONT", os.path.expanduser("~/Library/Fonts/EBS훈민정음SB.otf"))
 TEXT = "우물사이"
 TRACK_EM = 0.10  # 원래 CSS의 letter-spacing 2px @ font-size 20px = 0.1em
 
 
-def build() -> str:
+def build(text=TEXT, *, menu=False) -> str:
     if not os.path.exists(FONT):
         sys.exit(f"폰트가 없습니다: {FONT}\nEBS 페이지에서 EBS훈민정음 OTF를 받아 설치하세요.")
 
@@ -44,10 +48,10 @@ def build() -> str:
     # 글자를 가로로 이어 붙이며 하나의 패스로. y를 뒤집는다(폰트는 위가 +, SVG는 아래가 +).
     # 자간은 정수 유닛으로 — 0.10*1000이 부동소수점 오차로 100.00000000000001이 되면
     # 좌표가 죄다 실수로 찍혀 패스가 500B쯤 불어나고 매번 결과가 미묘하게 달라진다.
-    track = round(TRACK_EM * upem)
+    track = 0 if menu else round(TRACK_EM * upem)
     rec = RecordingPen()
     x = 0
-    for ch in TEXT:
+    for ch in text:
         if ord(ch) not in cmap:
             sys.exit(f"이 폰트에 '{ch}' 글자가 없습니다.")
         gname = cmap[ord(ch)]
@@ -65,6 +69,11 @@ def build() -> str:
     rec.replay(TransformPen(sp, Transform(1, 0, 0, 1, -x_min, -y_min)))
 
     w, h = x_max - x_min, y_max - y_min
+    if menu:
+        return (
+            f'<svg aria-hidden="true" width="{w/upem:.4f}em" height="{h/upem:.4f}em" '
+            f'viewBox="0 0 {w:.0f} {h:.0f}"><path fill="currentColor" d="{sp.getCommands()}"/></svg>'
+        )
     # CSS가 알아야 하는 두 숫자: 가로세로비, 그리고 밑선이 잉크 아래끝에서 얼마나 위인지.
     print(f"<!-- 비율 {w / h:.3f}:1 · 밑선 보정 = 높이 × {y_max / h:.4f} -->", file=sys.stderr)
     return (
@@ -74,5 +83,21 @@ def build() -> str:
     )
 
 
+def update_menus():
+    # 실제 텍스트를 함께 두어 화면 읽기와 문구 수정에 쓴다.
+    title = re.compile(r'(<span class="brand-title"><span>([^<]+)</span>)(?:<svg [^<]*><path [^<]*/></svg>)?</span>')
+    for name in ("index.html", "listen.html"):
+        page = Path(__file__).resolve().parents[1] / name
+        html = page.read_text(encoding="utf-8")
+        result = title.sub(lambda m: m[1] + build(m[2], menu=True) + "</span>", html)
+        if result != html:
+            page.write_text(result, encoding="utf-8")
+
+
 if __name__ == "__main__":
-    print(build())
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--menus", action="store_true")
+    if parser.parse_args().menus:
+        update_menus()
+    else:
+        print(build())

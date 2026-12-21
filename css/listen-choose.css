@@ -15,33 +15,34 @@ body.choose #topBar { justify-content:space-between; border:0; padding:14px max(
 .choose main {
   width:min(100%,1010px); margin:auto; padding:26px 32px calc(clamp(40px,8vh,100px) + var(--safe-bottom));
 }
-.choose h1 { margin:0 0 clamp(26px,5vh,50px); text-align:center; font:700 clamp(2.1rem,3.25vw,3rem)/1.32 var(--myeong); letter-spacing:-.05em }
+.choose h1 { margin:0 0 clamp(26px,5vh,50px); text-align:center; font-size:clamp(2rem,3.1vw,2.625rem); line-height:1.32 }
 .choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px }
 .choice {
-  display:flex; flex-direction:column; min-width:0; border:1px solid color-mix(in srgb,var(--tone) 17%,var(--panel)); border-radius:20px; background:var(--panel);
-  box-shadow:0 2px 5px rgb(33 41 36/.025),0 10px 34px rgb(33 41 36/.05); overflow:hidden;
+  display:flex; flex-direction:column; min-width:0; border:1px solid color-mix(in srgb,var(--tone) 17%,var(--panel)); border-radius:17px; background:var(--panel);
+  box-shadow:0 2px 5px rgb(33 41 36/.025),0 9px 24px rgb(33 41 36/.045); overflow:hidden;
   transition:border-color .17s,box-shadow .17s,transform .17s;
 }
 .concert { --tone:var(--accent); --tint:var(--accent-tint) }
 .stems { --tone:var(--bronze); --tint:color-mix(in srgb,var(--bronze) 10%,var(--panel)) }
 .preview {
-  display:grid; place-items:center; color:var(--tone); background:none;
-  padding:clamp(9px,1.3vh,16px) 12px 0; height:clamp(150px,23vh,216px);
+  display:grid; place-items:center; color:var(--tone); background:linear-gradient(color-mix(in srgb,var(--tint) 37%,transparent),transparent);
+  padding:clamp(19px,3vh,30px) 14px 0; height:clamp(145px,20vh,184px);
 }
-.preview img { width:100%; height:100%; min-width:0; min-height:0; display:block; object-fit:contain; max-width:min(350px,96%); color-scheme:light }
+.preview img { width:100%; height:100%; min-width:0; min-height:0; display:block; object-fit:contain; max-width:min(300px,96%); color-scheme:light }
 body.dark .preview img { color-scheme:dark }
 .details { flex:1; display:flex; flex-direction:column; padding:26px clamp(22px,3vw,36px) 30px }
-.details h2 { margin:0; font:700 1.75rem/1.35 var(--myeong); letter-spacing:-.05em }
+.details h2 { margin:0; font-size:1.75rem; line-height:1.35 }
 .details p { font-size:1.0625rem; line-height:1.65; color:var(--muted); margin:6px 0 24px; letter-spacing:-.018em; text-wrap:balance }
 .details .when { color:var(--tone); font-weight:650; margin:16px 0 0 }
 .action {
-  display:flex; justify-content:center; align-items:center; margin-top:auto; gap:8px; border-radius:12px; min-height:50px; padding:12px 14px;
+  display:flex; justify-content:center; align-items:center; margin-top:auto; gap:8px; border-radius:10px; min-height:48px; padding:12px 14px;
   background:var(--tone); color:var(--panel); font-weight:650; font-size:1rem;
 }
 .action svg { width:19px; height:19px }
+.choice:active { transform:translateY(1px); border-color:var(--tone) }
 @media(hover:hover) {
   .choice:hover { transform:translateY(-3px); border-color:var(--tone); box-shadow:0 12px 32px #1726230d }
-  .choice:hover .action { filter:brightness(.92) }
+  .choice:hover .action { filter:brightness(.94) }
 }
 @media(max-width:920px) {
   .choose main { padding:16px 24px calc(44px + var(--safe-bottom)) }
@@ -52,7 +53,7 @@ body.dark .preview img { color-scheme:dark }
 @media(max-height:760px) and (min-width:701px) {
   body.choose #topBar { padding-block:8px; min-height:54px }
   .choose main { padding-block:12px calc(26px + var(--safe-bottom)) }
-  .preview { height:134px; padding:8px 12px 0 }
+  .preview { height:128px; padding:12px 12px 0 }
   .choose h1 { margin-bottom:22px }
   .details { padding:18px clamp(20px,2.5vw,32px) 20px }
   .details p { margin-block:4px 16px; font-size:1rem }
@@ -124,7 +125,7 @@ body.dark .preview img { color-scheme:dark }
 
 /* 화면이 좁거나 낮을 때는 제목 옆에 간결한 기호를 보인다. */
 @media(max-width:700px),(max-height:500px) {
-  .preview { width:80px; justify-items:end }
+  .preview { width:70px; justify-items:end }
   .preview img { width:auto; max-width:100%; object-position:right center }
 }
 @media(min-width:701px) and (min-height:501px) {

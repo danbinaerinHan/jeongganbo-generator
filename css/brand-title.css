@@ -1,0 +1,7 @@
+/* tools/gen-wordmark.py --menus. 제목은 로고와 같은 EBS 훈민정음 SB로 그린다.
+   실제 문구는 화면 낭독기에 남기고, 윤곽이 없을 때는 글자로 표시한다. */
+.brand-title { display:inline-flex; align-items:center; vertical-align:middle; position:relative; line-height:1.35 }
+.brand-title > svg { display:block; flex:none; overflow:visible }
+.brand-title > span:not(:only-child) {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+}
