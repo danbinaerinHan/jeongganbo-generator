@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 220 138" stroke-linejoin="round" stroke-linecap="round">
+  <title>붉은 조이개 줄을 맨 장구와 채</title>
+  <defs>
+    <linearGradient id="body" x2="0" y2="1">
+      <stop stop-color="#652a20"/><stop offset=".2" stop-color="#a63d27"/><stop offset=".33" stop-color="#ce6841"/>
+      <stop offset=".55" stop-color="#96331f"/><stop offset=".92" stop-color="#4b1e18"/><stop offset="1" stop-color="#732518"/>
+    </linearGradient>
+    <radialGradient id="skin" cx=".39" cy=".31" r=".72">
+      <stop stop-color="#fff6d7"/><stop offset=".6" stop-color="#efd6a1"/><stop offset="1" stop-color="#d9aa66"/>
+    </radialGradient>
+    <radialGradient id="shade">
+      <stop stop-color="#6e4622" stop-opacity=".35"/><stop offset="1" stop-color="#6e4622" stop-opacity="0"/>
+    </radialGradient>
+    <g id="strap">
+      <path d="M0 0l-2-8Q8-4 16-5v9Q5 4-2 8z" fill="#be783c" stroke="#562e20" stroke-width="1"/>
+      <path d="M1-6l1 11m11-8v5" stroke="#ebbe6a" stroke-dasharray="1 2" fill="none"/>
+    </g>
+  </defs>
+  <ellipse fill="url(#shade)" cx="114" cy="106" rx="91" ry="19" transform="rotate(7 114 106)"/>
+  <g transform="translate(110 65) rotate(9)">
+    <ellipse cx="58" rx="26" ry="43" fill="url(#skin)" stroke="#4a2e23" stroke-width="3"/>
+    <ellipse cx="58" rx="24" ry="41" fill="#ecd7a7" stroke="#b0783d" stroke-width="1.4"/>
+    <path d="M-60-35c36-1 36 20 52 21H8c15 0 16-22 52-21 23 1 25 69 0 70-34 0-34-20-51-20H-9c-14 0-16 19-51 20" fill="url(#body)" stroke="#592a1e" stroke-width="1.7"/>
+    <path d="M-25-23q13 19-2 48M-32-28q15 26-2 55M22-23c13-3 16 41 1 45M30-28c18 1 17 50-1 55M-6-13q7 12 0 28M4-13q7 12 0 28" stroke="#60291b" fill="none" stroke-width="1.6"/>
+    <path d="M-23-21q11 18-2 43M32-26c14 2 14 46-1 50M-3-13q7 12 0 27" stroke="#dc9153" stroke-width=".9" fill="none"/>
+    <path d="M-54-44L60-42-43-31 78-30-36-9 84-11-35 9 84 11-40 29 77 31-55 43 60 43" fill="none" stroke="#73251b" stroke-width="2.9"/>
+    <path d="M-54-44L60-42-43-31 78-30-36-9 84-11-35 9 84 11-40 29 77 31-55 43 60 43" fill="none" stroke="#e85940" stroke-width="1.6"/>
+    <use xlink:href="#strap" x="6" y="-34"/><use xlink:href="#strap" x="14" y="-15"/>
+    <use xlink:href="#strap" x="14" y="5"/><use xlink:href="#strap" x="12" y="25"/><use xlink:href="#strap" x="1" y="40"/>
+    <ellipse cx="-59" rx="26" ry="44" fill="#ceaa64" stroke="#4a2817" stroke-width="2.3"/>
+    <ellipse cx="-60" rx="24" ry="42" fill="url(#skin)" stroke="#97552b" stroke-width="1.3"/>
+    <ellipse cx="-60" rx="21" ry="39" stroke="#985835" fill="none" stroke-width=".75" opacity=".78"/>
+    <ellipse cx="-60" rx="14" ry="24" fill="#87552f" opacity=".14"/>
+    <path d="M-57-44l3 2m10 9 4 2m1 20 5 2m-5 16 5 2m-11 18 5 2m-19 12 5 2" stroke="#562f1c" stroke-width="2" fill="none"/>
+  </g>
+  <path d="M61 118l102-7" stroke="#624123" stroke-width="5"/>
+  <path d="M60 117l104-7" stroke="#cf8c42" stroke-width="2.7"/>
+  <path d="M70 108l103 22" stroke="#724423" stroke-width="4"/>
+  <path d="M70 108l104 21" stroke="#dfac5d" stroke-width="2.1"/>
+  <circle cx="58" cy="118" r="7" fill="#75452b" stroke="#4e311d"/>
+  <path d="M54 116q3-4 6-2" stroke="#d2a76d" stroke-width="1.6" fill="none"/>
+</svg>

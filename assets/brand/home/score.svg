@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 138" stroke-linecap="round" stroke-linejoin="round">
+  <title>율명이 적힌 정간보와 붓</title>
+  <defs>
+    <linearGradient id="paper" x1=".12" x2=".78" y1=".14" y2="1">
+      <stop stop-color="#fffef5"/><stop offset=".6" stop-color="#fff8e3"/><stop offset="1" stop-color="#f6e7c6"/>
+    </linearGradient>
+    <linearGradient id="handle" x2="0" y2="1">
+      <stop stop-color="#6d3824"/><stop offset=".23" stop-color="#d99445"/><stop offset=".42" stop-color="#ffe0a0"/>
+      <stop offset=".66" stop-color="#d89c51"/><stop offset="1" stop-color="#92542a"/>
+    </linearGradient>
+    <linearGradient id="ink">
+      <stop stop-color="#252623"/><stop offset=".43" stop-color="#38362f"/><stop offset=".71" stop-color="#746c5d"/><stop offset="1" stop-color="#e6dabf"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#725625" stop-opacity=".3"/><stop offset="1" stop-color="#725625" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse fill="url(#shadow)" cx="106" cy="115" rx="94" ry="15" transform="rotate(-5 106 115)"/>
+  <g transform="matrix(1 -.144 -.155 .97 47 34)">
+    <path d="M-4 1l116-6 2 100-118-1z" fill="#dbc49b" stroke="#79603e"/>
+    <path d="M-2 0l116-1 2 94-118-2z" fill="#eee0bc" stroke="#947448"/>
+    <path d="M0 0q43 1.4 114 0l-1 89Q46 86 0 90z" fill="url(#paper)" stroke="#544532" stroke-width="1.35"/>
+    <g fill="none" stroke="#98674c">
+      <path d="M8 7h98v73H8z" stroke-width="1.1"/>
+      <path d="M10.5 7v73m19-73v73m18-73v73m19-73v73m18-73v73m19-73v73" stroke-width=".84"/>
+      <path d="M8 21.5h98M8 36h98M8 51h98M8 65.5h98M8 52.7h98" stroke-width=".65" opacity=".87"/>
+    </g>
+    <g fill="#312c28" font-family="Kaiti SC,STKaiti,AppleMyungjo,Batang,serif" text-anchor="middle" font-size="11" font-weight="500">
+      <text x="94" y="18.5">黃<tspan x="94" y="47">太</tspan><tspan x="94" y="63">仲</tspan><tspan x="94" y="76.5">林</tspan></text>
+      <text x="75.5" y="18.5">南<tspan x="75.5" y="33">林</tspan><tspan x="75.5" y="62">仲</tspan></text>
+      <text x="57" y="18.5">太<tspan x="57" y="47.5">黃</tspan></text>
+      <text x="38.5" y="18.5">林<tspan x="38.5" y="33">仲</tspan><tspan x="38.5" y="62">太</tspan><tspan x="38.5" y="76.5">黃</tspan></text>
+      <text x="20" y="18.5">南<tspan x="20" y="47.5">林</tspan></text>
+    </g>
+    <path d="M90 29.5l8-.6M72 44l7-.5M72 72l7-.3M53 29l7-.6M35 44l7-.8M17 29l6-.4M17 59l6-.8" fill="none" stroke="#393025" stroke-width="1.35"/>
+    <g transform="translate(14 67)" fill="#b3422c">
+      <path d="M0 0h10v10H0z"/>
+      <path d="M2 2h6v6H2zM4 2v6m2-6v6M4 5h4" fill="none" stroke="#fee9cc" stroke-width=".8"/>
+    </g>
+  </g>
+  <g transform="translate(94 95) rotate(-43)">
+    <path d="M-3 2C5 5 7-6 24-1l87-.5 3 7L26 8Q4 10-3 2" fill="#6b472b" opacity=".16" transform="translate(-2 4)"/>
+    <path d="M-2 0Q4 2 10-3q7-5 16-2v10C15 6 5 7-2 0" fill="url(#ink)" stroke="#372f25" stroke-width="1.2"/>
+    <path d="M4 2q10-4 20-4M14 3q5-2 10-1m-7-1 7-2" fill="none" stroke="#f6ecd6" stroke-width=".65" opacity=".7"/>
+    <path d="M31-4.3L115-5q3 5 0 10L31 4.3z" fill="url(#handle)" stroke="#593921" stroke-width="1.15"/>
+    <path d="M43-1l17-.3m-8 3 39-.2m-16-4h29M64 2h6m22-2h13" stroke="#7e461a" opacity=".79" stroke-width=".58"/>
+    <path d="M24-5h14l.3 10H24q2-4.6 0-10m84 .2h8q3 4.4 0 9.6h-8z" fill="#262622" stroke="#201d1a" stroke-width="1.1"/>
+    <path d="M26-3h10m75 0h5" stroke="#ae9e80" stroke-width="1.1"/>
+    <path d="M35-4.7v9.4m75-9.4v9.4" stroke="#f6d180" stroke-width="1.1"/>
+    <path d="M39-4v8m2-8v8m65-8v8" stroke="#8a311e" stroke-width="1.45"/>
+    <path d="M118-1q12-5 11 0c0 2-2 3-11 2" stroke="#7e422a" stroke-width="1.6" fill="none"/>
+  </g>
+</svg>

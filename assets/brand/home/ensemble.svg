@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 220 138" stroke-linejoin="round" stroke-linecap="round">
+  <title>풍류가야금과 대금</title>
+  <defs>
+    <linearGradient id="wood" x2=".08" y2="1">
+      <stop stop-color="#6d3824"/><stop offset=".3" stop-color="#ab6733"/><stop offset=".54" stop-color="#c98645"/>
+      <stop offset=".76" stop-color="#9d5b2a"/><stop offset="1" stop-color="#794127"/>
+    </linearGradient>
+    <linearGradient id="bamboo" x2="0" y2="1">
+      <stop stop-color="#83542d"/><stop offset=".25" stop-color="#d49544"/><stop offset=".43" stop-color="#ffe1a2"/>
+      <stop offset=".8" stop-color="#d69851"/><stop offset="1" stop-color="#854320"/>
+    </linearGradient>
+    <linearGradient id="cord" x2="1" y2=".5">
+      <stop stop-color="#651f18"/><stop offset=".52" stop-color="#d15937"/><stop offset="1" stop-color="#88281b"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#725626" stop-opacity=".3"/><stop offset="1" stop-color="#725626" stop-opacity="0"/>
+    </radialGradient>
+    <g id="thread">
+      <path d="M-63 0H81" stroke="#472410" stroke-width="1.15" opacity=".55"/>
+      <path d="M-62-.5H81" stroke="#ffedb2" stroke-width=".72"/>
+      <path d="M-73 0h6" stroke="#8f2117" stroke-width="1.7"/>
+      <path d="M-69 0h3" stroke="#ffbf3b" stroke-width="1.7"/>
+      <path d="M-65-1l4 1-4 1-1-1z" fill="#fff0c8"/>
+    </g>
+    <g id="set">
+      <use xlink:href="#thread"/><use xlink:href="#thread" y="2.6"/><use xlink:href="#thread" y="5.2"/>
+    </g>
+    <path id="bridge" d="M-2.8 2l1-1 1.2-4h1.2l1.2 4 1 1H1L0 .7-1 2z" stroke="#412011" fill="#71351b" stroke-width=".8"/>
+    <g id="ring" fill="none">
+      <path d="M-1.6-4q1 4 0 8m3-8q1 4 0 8" stroke="#39261b" stroke-width="1.7"/>
+      <path d="M0-3.8q1 4 0 7.7" stroke="#d2a854" stroke-width="1.2"/>
+    </g>
+  </defs>
+  <ellipse fill="url(#shadow)" cx="105" cy="111" rx="90" ry="13" transform="rotate(-13 105 111)"/>
+  <ellipse fill="url(#shadow)" cx="128" cy="111" rx="82" ry="9" transform="rotate(-10 128 111)"/>
+  <!-- 가야금의 몸통, 줄, 열두 안족과 매듭 -->
+  <g transform="translate(105 61) rotate(-22)">
+    <path d="M-94-18Q-87-13-90 19l4 6H89q7-4 6-17l-4-23-3-1-169 1Z" fill="#502b1c" stroke="#361b0d" stroke-width="1.2"/>
+    <path d="M-93-19l177-1q10 0 10 20t-8 20H-92q-5-8-4-21-.3-9 3-18" fill="url(#wood)" stroke="#593522" stroke-width="1.2"/>
+    <path d="M-89-17.5H81m-145 2.8 48 .2 54 1 39-.2M-56-12l34 .5m-27 2 43 1 77-.2m-134 2.2 30-.6m54 1L76-5M-56 1l31 1 56-.3 39 .4m-115 1 21-1m-2 4h86m-100 4 29-1h43m-82 3 52 .4 57-.4M-58 14l18 .5m37 1 78-.6m-145 3 151-.7" stroke="#582514" stroke-width=".65" fill="none" opacity=".75"/>
+    <path d="M-85 21h170m-161 2h17m6 0h114" stroke="#b47345" stroke-width=".67" fill="none"/>
+    <path d="M-92-19q-8 16 0 39l8 1q-7-24 0-40zM74-20q6 21 0 40h12q10-16 0-40Z" fill="#48261b" stroke="#361f16"/>
+    <path d="M-88-18q-5 20 0 37m169-38q6 17 1 38" stroke="#b9804f" stroke-width="1.05" fill="none"/>
+    <path d="M69-18q3 16 0 36" stroke="#4d2917" stroke-width="3.3" fill="none"/>
+    <path d="M70-17q3 16 0 34" stroke="#d59a5f" stroke-width="1" fill="none"/>
+    <use xlink:href="#set" y="-14"/><use xlink:href="#set" y="-6.2"/>
+    <use xlink:href="#set" y="1.6"/><use xlink:href="#set" y="9.4"/>
+    <use xlink:href="#bridge" x="43" y="-14"/><use xlink:href="#bridge" x="36" y="-11.4"/>
+    <use xlink:href="#bridge" x="28" y="-8.8"/><use xlink:href="#bridge" x="21" y="-6.2"/>
+    <use xlink:href="#bridge" x="14" y="-3.6"/><use xlink:href="#bridge" x="6" y="-1"/>
+    <use xlink:href="#bridge" x="-2" y="1.6"/><use xlink:href="#bridge" x="-9" y="4.2"/>
+    <use xlink:href="#bridge" x="-16" y="6.8"/><use xlink:href="#bridge" x="-23" y="9.4"/>
+    <use xlink:href="#bridge" x="-31" y="12"/><use xlink:href="#bridge" x="-39" y="14.6"/>
+    <g fill="none" stroke="#422428" stroke-width="3">
+      <path d="M-73-14l-14 7q-13 7-1 16l14 5m1-24-19 4m19 12-21 1m20-6-20-5"/>
+      <path d="M-91-5q-6-14-12-8c-7 7 13 14 13 14s-6 15-13 11c-9-6 12-14 12-14s-3 11-11 7"/>
+    </g>
+    <path d="M-75-14l-18 12m5 6-16 4c-4-2 7-9 11-10q-9-14-12-9c-2 2 3 10 12 11l18 12" fill="none" stroke="#ae7256" stroke-width=".88"/>
+    <path d="M-91-5q3 4 0 8m-3-9q3 5 0 10" fill="none" stroke="#271b1a" stroke-width="2.8"/>
+  </g>
+  <path d="M170 61q7 5 14 1t11 3m-9-2q9-4 11 2t-8 4q4-8 8 1" stroke="#922b20" stroke-width="1.8" fill="none"/>
+  <path d="M195 70l4-1q2 7 8 14l-9 4c-3-6-3-11-3-17" fill="url(#cord)"/>
+  <path d="M195 73l5-1" stroke="#ebbc5a" stroke-width="1.7"/>
+  <!-- 대금의 취구와 청가리개 -->
+  <g transform="translate(53 122) rotate(-10)">
+    <path d="M0-4Q80-5 152-4q3 4 0 8H0Z" fill="url(#bamboo)" stroke="#6d3f24" stroke-width="1.1"/>
+    <ellipse rx="2" ry="4" fill="#a64a2a" stroke="#66331c"/><ellipse rx="1" ry="2.7" fill="#552117"/>
+    <use xlink:href="#ring" x="6"/><use xlink:href="#ring" x="38"/><use xlink:href="#ring" x="70"/>
+    <use xlink:href="#ring" x="113"/><use xlink:href="#ring" x="147"/>
+    <g fill="#462b1b">
+      <ellipse cx="18" cy="-1" rx="3.5" ry="2.25"/>
+      <circle cx="61" cy="-1" r="2.1"/><circle cx="77" cy="-1" r="2.1"/><circle cx="85" cy="-1" r="2.1"/>
+      <circle cx="94" cy="-1" r="2.1"/><circle cx="102" cy="-1" r="2.1"/><circle cx="110" cy="-1" r="2.1"/>
+      <circle cx="126" cy="-1" r="1.45"/><circle cx="133" cy="-1" r="1.45"/>
+    </g>
+    <path d="M42-5q8-2 14 0v7H42z" fill="#b28038" stroke="#674422" stroke-width=".9"/>
+    <path d="M44-4h10" stroke="#f4d788" stroke-width="1.2"/>
+  </g>
+</svg>

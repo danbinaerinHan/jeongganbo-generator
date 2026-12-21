@@ -63,9 +63,11 @@
       rpc("list_scores", Object.assign({ p_author: null, p_author_not: NGC_AUTHOR }, base)),
       rpc("list_scores", Object.assign({ p_author: NGC_AUTHOR, p_author_not: null }, base)),
     ]).then(function (rs) {
-      const c = $("hmCounts");
-      c.textContent = "올라온 악보 " + (rs[0].total || 0) + "곡 · 국악원 정악보 " + (rs[1].total || 0) + "곡";
-      c.hidden = false;
+      const shared = Number(rs[0].total), ngc = Number(rs[1].total);
+      if (shared > 0 && ngc > 0) {
+        $("hmCounts").replaceChildren("국립국악원 정악보 " + ngc + "곡과", document.createElement("br"),
+          "공유 악보 " + shared + "곡을 둘러보세요.");
+      }
     }).catch(function () {});
   }
 
