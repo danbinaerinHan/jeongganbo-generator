@@ -279,6 +279,8 @@ function selectRange(i,start,end){
  url.hash=practice.enabled?'practice':'';
  history.replaceState(null,'',url);
  jump(cueTime(pieces[i],start));
+ // 오류로 멈춘 영상에도 방금 고른 곡과 장을 적용한다.
+ if(!ready&&!$('retry').hidden)reconnect();
  if(practice.enabled){
    $('from').value=start;
    $('to').value=end;
@@ -414,7 +416,7 @@ function onYouTubeIframeAPIReady(){
    }
  });
 }
-$('retry').onclick=()=>{
+function reconnect(){
  if(!window.YT?.Player){location.reload();return}
  clearTimeout(bufferingTimer);
  practice.stop();ready=false;held=true;pending=null;
@@ -422,8 +424,9 @@ $('retry').onclick=()=>{
  player?.destroy();$('msg').hidden=$('retry').hidden=$('startOver').hidden=true;
  delete $('openVideo').dataset.at;
  updateSourceLink(cursor);onYouTubeIframeAPIReady();
-};
-$('startOver').onclick=()=>{show(0);$('retry').click()};
+}
+$('retry').onclick=reconnect;
+$('startOver').onclick=()=>{show(0);reconnect()};
 setInterval(tick,50);
 document.body.classList.remove('initializing');
 $('concertLoad').hidden=true;

@@ -138,6 +138,7 @@ async function check(p) {
       constructor(_,opts){this.events=opts.events;this.start=opts.playerVars.start}
       cueVideoById(options){this.start=options.startSeconds}
       getPlayerState(){return 5}
+      destroy(){}
     }};
     onYouTubeIframeAPIReady();
   });
@@ -150,6 +151,14 @@ async function check(p) {
     player.events.onReady();
     return player.start===pieces[2].cells[0];
   }));
+  // The direct link and a fresh connection must follow the selected movement after an error.
+  await p.evaluate(()=>player.events.onError({data:5}));
+  const external=new URL(await p.getAttribute('#openVideo','href'));
+  assert.equal(external.searchParams.get('v'),'YYGyC1qnr78');
+  assert.equal(external.searchParams.get('t'),await p.evaluate(()=>Math.floor(pieces[2].cells[0])+'s'));
+  await p.tap('#program');
+  await p.tap('.program-row.is-current .program-piece:first-child');
+  assert.ok(await p.evaluate(()=>which===0&&$('retry').hidden&&player.start===Math.floor(pieces[0].cells[0])));
   // A cached editor can finish before the audio script. Its ready message must still reach the parent.
   await p.route('**/js/listen.js*', async r=>{
     await new Promise(done=>setTimeout(done,500));
