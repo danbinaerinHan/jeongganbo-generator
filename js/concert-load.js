@@ -16,7 +16,7 @@
   const status = document.getElementById("concertStatus");
   const cancel = new AbortController();
   const timeout = setTimeout(() => cancel.abort(), 18000);
-  status.textContent = program.title + " 정간보를 불러오고 있습니다.";
+  status.textContent = program.title + " 정간보 불러오는 중…";
   function failed() {
     status.textContent = "공연 정간보를 불러오지 못했습니다.";
     document.getElementById("concertDirect").href = "https://www.youtube.com/watch?v=" + (program.video || program.id);
@@ -34,7 +34,7 @@
     window.JGB_CONCERT = data;
     if (service.local) await import("../시안/양금-정렬.js");
     const player = document.createElement("script");
-    player.src = "js/concert.js?v=5";
+    player.src = "js/concert.js?v=copy1";
     player.onerror = failed;
     player.onload = () => { if (document.body.classList.contains("initializing")) failed(); };
     document.head.append(player);

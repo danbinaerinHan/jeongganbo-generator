@@ -88,7 +88,7 @@
   function create(opts) {
     const host = opts.host;
     const clefSpot = makeSpot("si-hot-clef", "");
-    const keySpot = makeSpot("si-hot-key", "누르면 조표를 고릅니다.");
+    const keySpot = makeSpot("si-hot-key", "조표 선택");
     host.appendChild(clefSpot);
     host.appendChild(keySpot);
     const pop = buildPop();
@@ -131,7 +131,7 @@
         if (!r) { clefSpot.hidden = keySpot.hidden = true; close(); return; }
         setBox(clefSpot, r.clef);
         setBox(keySpot, r.key);
-        clefSpot.title = opts.getClef() === "bass" ? "누르면 높은음자리표로 바꿉니다." : "누르면 낮은음자리표로 바꿉니다.";
+        clefSpot.title = opts.getClef() === "bass" ? "높은음자리표로 변경" : "낮은음자리표로 변경";
         if (!pop.hidden) placePop(pop, keySpot);
       },
       isOpen: function () { return !pop.hidden; },

@@ -85,12 +85,12 @@
     if (!s) return Promise.reject(new Error("로그인이 필요합니다."));
     const now = Math.floor(Date.now() / 1000);
     if (s.expires_at - now > 60) return Promise.resolve(s);
-    if (!s.refresh_token) return Promise.reject(new Error("로그인이 풀렸습니다."));
+    if (!s.refresh_token) return Promise.reject(new Error("로그인이 만료되었습니다."));
     return authPost("token?grant_type=refresh_token", { refresh_token: s.refresh_token })
       .then(function (r) { const n = mk(r); save(n); return n; })
       .catch(function () {
         save(null);
-        throw new Error("로그인이 풀렸습니다. 다시 들어와 주세요.");
+        throw new Error("로그인이 만료되었습니다. 다시 로그인하세요.");
       });
   }
 
@@ -110,7 +110,7 @@
         return res.json().catch(function () { return null; }).then(function (data) {
           if (res.ok) return data;
           // 토큰이 죽었으면 들고 있어 봐야 소용이 없다 — 버리고 다시 들어오게 한다.
-          if (res.status === 401) { save(null); throw new Error("로그인이 풀렸습니다."); }
+          if (res.status === 401) { save(null); throw new Error("로그인이 만료되었습니다."); }
           throw toErr(data, res.status, "서버 오류");
         });
       });

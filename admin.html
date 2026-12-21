@@ -39,7 +39,7 @@
   <div class="ad-who">
     <span class="ad-badge">관리</span>
     <span id="adWho" class="ad-whoname"></span>
-    <button type="button" id="adOut" class="ad-btn ad-ghost" style="display:none">나가기</button>
+    <button type="button" id="adOut" class="ad-btn ad-ghost" style="display:none">로그아웃</button>
   </div>
 </div>
 
@@ -49,11 +49,11 @@
 <section id="adLogin" class="ad-login" style="display:none">
   <div class="ad-card">
     <div class="ad-card-label">우물사이 관리</div>
-    <h1 class="ad-card-h">관리자로 들어가기</h1>
-    <p class="ad-card-p">올라온 악보를 고치고 내리는 자리입니다. 관리자 명단에 있는 계정만 들어옵니다.</p>
+    <h1 class="ad-card-h">관리자 로그인</h1>
+    <p class="ad-card-p">게시 악보 관리 화면입니다. 관리자 계정으로만 로그인할 수 있습니다.</p>
     <form id="adForm" autocomplete="on">
       <label class="ad-field">
-        <span>전자우편</span>
+        <span>이메일 주소</span>
         <input type="email" id="adEmail" autocomplete="username" required>
       </label>
       <label class="ad-field">
@@ -61,18 +61,18 @@
         <input type="password" id="adPw" autocomplete="current-password" required>
       </label>
       <div id="adLoginErr" class="ad-err" style="display:none"></div>
-      <button type="submit" id="adGo" class="ad-btn ad-primary ad-wide">들어가기</button>
+      <button type="submit" id="adGo" class="ad-btn ad-primary ad-wide">로그인</button>
     </form>
-    <p class="ad-note">이 창을 닫으면 로그인이 풀립니다 — 관리 열쇠는 브라우저에 오래 두지 않습니다.</p>
+    <p class="ad-note">이 탭을 닫으면 관리자 로그인 세션이 종료됩니다.</p>
   </div>
 </section>
 
 <!-- ────────── 목록 ────────── -->
 <main id="adMain" style="display:none">
   <header class="ad-head">
-    <h1>올라온 악보</h1>
-    <p class="ad-lead">내려간 것과 주소만 공개인 것까지 모두 보입니다. 사람들이 보는 목록은
-      <a href="browse.html">공유마당</a>입니다.</p>
+    <h1>게시 악보 관리</h1>
+    <p class="ad-lead">게시 중단 및 링크 공개 악보가 포함된 목록입니다. 전체 공개 악보는
+      <a href="browse.html">공유마당</a>에서 확인할 수 있습니다.</p>
 
     <div class="ad-tabs" id="adTabs">
       <button type="button" class="ad-tab on" data-filter="all">전체</button>
@@ -83,10 +83,10 @@
     </div>
 
     <div class="ad-controls">
-      <input type="search" id="adSearch" class="ad-search" placeholder="제목·지은이·주소(id)로 찾기" autocomplete="off">
+      <input type="search" id="adSearch" class="ad-search" placeholder="제목·지은이·악보 ID 검색" autocomplete="off">
       <div class="ad-sorts" id="adSorts">
-        <button type="button" class="ad-sort on" data-sort="recent">올린 순</button>
-        <button type="button" class="ad-sort" data-sort="updated">고친 순</button>
+        <button type="button" class="ad-sort on" data-sort="recent">등록순</button>
+        <button type="button" class="ad-sort" data-sort="updated">수정순</button>
         <button type="button" class="ad-sort" data-sort="popular">많이 본 순</button>
         <button type="button" class="ad-sort" data-sort="lint">오류 많은 순</button>
       </div>
@@ -106,8 +106,8 @@
           <th class="ad-c-state">상태</th>
           <th class="ad-c-ver">판</th>
           <th class="ad-c-lint">문법</th>
-          <th class="ad-c-num">본 횟수</th>
-          <th class="ad-c-date">올린 · 고친</th>
+          <th class="ad-c-num">조회수</th>
+          <th class="ad-c-date">등록 · 수정</th>
           <th class="ad-c-act"></th>
         </tr>
       </thead>
@@ -124,16 +124,16 @@
 <div id="adDlg" class="ad-overlay" style="display:none">
   <div class="ad-dlg">
     <div class="ad-card-label">게시 중단</div>
-    <h2 class="ad-card-h">이 악보를 내립니다</h2>
+    <h2 class="ad-card-h">게시 중단 사유 입력</h2>
     <p class="ad-dlg-score"><span id="adDlgTitle"></span> <code id="adDlgId"></code></p>
 
     <label class="ad-field">
       <span>사유 <b class="ad-req">공개됩니다</b></span>
       <input type="text" id="adDlgReason" placeholder="저작권 침해 신고에 따른 복제·전송 중단">
-      <small>이 주소를 여는 사람에게 그대로 보입니다. 사람이 읽을 말로 적어 주세요.</small>
+      <small>게시 중단 사유는 해당 악보에 접속한 이용자에게 공개됩니다.</small>
     </label>
     <label class="ad-field">
-      <span>메모 <b class="ad-opt">나만 봅니다</b></span>
+      <span>메모 <b class="ad-opt">비공개</b></span>
       <textarea id="adDlgNote" rows="2" placeholder="신고인·접수일·회신 여부"></textarea>
     </label>
 
@@ -147,7 +147,7 @@
          notices.html은 손으로 <tr>을 더하는 정적 표라(그 판단은 CLAUDE.md에 있다),
          적을 줄을 여기서 만들어 준다. 서버가 HTML을 아는 일은 없다 — 만드는 것은 여기다. -->
     <div id="adDlgAfter" class="ad-after" style="display:none">
-      <div class="ad-card-label">중단 내역에 적을 줄</div>
+      <div class="ad-card-label">게시 중단 내역 등록용 HTML</div>
       <p class="ad-card-p">아래를 <code>notices.html</code>의 <code>&lt;tbody&gt;</code> 맨 위에
         붙여 넣으세요. 그 자리가 게시자에 대한 통지를 갈음합니다(약관 제6조 제4항).</p>
       <textarea id="adDlgTr" class="ad-tr" rows="5" readonly></textarea>
@@ -186,7 +186,7 @@
 
 <script src="js/cloud-config.js"></script>
 <!-- 세션·토큰 갱신·RPC는 여기 한 벌뿐이다(편집기의 cloud.js도 같은 것을 쓴다) -->
-<script src="js/admin-session.js"></script>
-<script src="js/admin.js"></script>
+<script src="js/admin-session.js?v=copy1"></script>
+<script src="js/admin.js?v=copy1"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오선보 가져오기 · 우물사이</title>
-<meta name="description" content="악보 프로그램에서 MusicXML로 내보낸 오선보를 정간보로 옮깁니다.">
+<meta name="description" content="MusicXML 형식의 오선보를 정간보로 변환합니다.">
 <!-- 공유마당·문의·제안과 같은 껍데기(색 변수는 styles.css, 판짜임 되돌리기·머리말은 browse.css).
      staff-import.css는 차례(1 파일 → 2 악보 → 3 옮기는 방식 → 4 확인)만 그린다.
      app.js를 싣지 않는다 — 변환은 js/mxl-import*.js(순수 셈)가 하고, 결과는 편집기의
@@ -35,7 +35,7 @@
 <main class="si-main">
   <header class="si-head">
     <h1>오선보 가져오기</h1>
-    <p class="sc-lead">MusicXML을 정간보로 변환합니다. 파일은 이 브라우저에서만 읽습니다.</p>
+    <p class="sc-lead">MusicXML 파일을 정간보로 변환합니다. 파일은 현재 브라우저에서만 처리됩니다.</p>
   </header>
 
   <!-- 1 파일 -->
@@ -92,7 +92,7 @@
     </div>
 
     <div class="si-field">
-      <label class="si-check"><input type="checkbox" id="siLyrics" checked> 가사를 곁줄에 옮기기</label>
+      <label class="si-check"><input type="checkbox" id="siLyrics" checked> 가사를 곁줄에 표시</label>
     </div>
   </details>
 
@@ -129,6 +129,6 @@
 <script src="js/jangdan-presets.js"></script>
 <script src="js/mxl-options.js"></script>
 <script src="js/mxl-options-ui.js"></script>
-<script src="js/staff-import.js"></script>
+<script src="js/staff-import.js?v=copy1"></script>
 </body>
 </html>

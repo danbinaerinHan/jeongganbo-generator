@@ -68,7 +68,7 @@
     return navigator.clipboard.writeText(text).then(function () {
       alert(okMsg);
     }).catch(function () {
-      prompt("자동 복사가 막혀 있습니다. 아래를 직접 복사해 주세요.", text);
+      prompt("자동 복사가 제한되어 있습니다. 아래 내용을 직접 복사하세요.", text);
     });
   }
 
@@ -92,7 +92,7 @@
   }
   function signOut(quiet) {
     A.signOut();
-    showLogin(quiet ? "로그인이 풀렸습니다. 다시 들어와 주세요." : "");
+    showLogin(quiet ? "로그인이 만료되었습니다. 다시 로그인하세요." : "");
   }
 
   // 들어온 사람이 정말 관리자인지는 **서버가** 답한다. 화면을 먼저 열어 놓고 물으면
@@ -132,7 +132,7 @@
     // 내려간 악보도 열린다 — 관리자 열기는 admin_get_score를 타므로 hidden을 안 가린다.
     // 무엇 때문에 내렸는지 보려면 열어 봐야 한다.
     const openBtn = '<button type="button" class="ad-btn ad-mini ad-ghost" data-act="open" ' +
-      'title="편집기에서 관리자로 엽니다 — 고친 뒤 오른쪽 [게시]에서 갱신할 수 있습니다">열기</button>';
+      'title="관리자 권한으로 악보 편집 · [게시]에서 갱신">열기</button>';
 
     const offBtn = s.hidden_at
       ? '<button type="button" class="ad-btn ad-mini ad-ghost" data-act="show">다시 열기</button>'
@@ -303,7 +303,7 @@
     const box = $("adVerRows");
     box.innerHTML = "";
     if (!list.length) {
-      box.innerHTML = '<div class="ad-log-none">남아 있는 판이 없습니다.</div>';
+      box.innerHTML = '<div class="ad-log-none">저장된 버전이 없습니다.</div>';
       return;
     }
     // 서버가 최신 판을 맨 앞에 준다(ver desc). 첫 줄이 곧 지금 쓰이는 판이다.
@@ -462,7 +462,7 @@
   function doHide() {
     if (!dlgScore) return;
     const reason = $("adDlgReason").value.trim();
-    if (!reason) { dlgErr("사유를 적어 주세요. 이 주소를 여는 사람에게 그대로 보입니다."); return; }
+    if (!reason) { dlgErr("공개할 게시 중단 사유를 입력하세요."); return; }
     dlgErr("");
     $("adDlgGo").disabled = true;
 
@@ -484,19 +484,19 @@
       load(true);
     }).catch(function (e) {
       $("adDlgGo").disabled = false;
-      dlgErr((e && e.message) || "내리지 못했습니다.");
+      dlgErr((e && e.message) || "게시를 중단하지 못했습니다.");
     });
   }
 
   function unhide(s) {
-    if (!confirm("‘" + (s.title || "제목 없음") + "’을 다시 엽니다.\n" +
-                 "올린 사람이 골랐던 공개 설정(" +
+    if (!confirm("‘" + (s.title || "제목 없음") + "’의 게시를 재개하시겠습니까?\n" +
+                 "게시자가 지정한 공개 범위(" +
                  (s.visibility === "public" ? "공유마당 목록에 올림" : "주소를 아는 사람만") +
-                 ")으로 돌아갑니다. 계속할까요?")) return;
+                 ")를 적용합니다.")) return;
     rpc("admin_set_hidden", { p_id: s.id, p_hidden: false }).then(function () {
       load(true);
     }).catch(function (e) {
-      alert((e && e.message) || "다시 열지 못했습니다.");
+      alert((e && e.message) || "게시를 재개하지 못했습니다.");
     });
   }
 
@@ -515,7 +515,7 @@
       A.signOut();
       btn.disabled = false;
       const e2 = $("adLoginErr");
-      e2.textContent = (err && err.message) || "들어가지 못했습니다.";
+      e2.textContent = (err && err.message) || "로그인하지 못했습니다.";
       e2.style.display = "";
     });
   });

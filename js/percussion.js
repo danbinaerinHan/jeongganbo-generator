@@ -576,7 +576,7 @@
     // 입력칸은 종이 묶음(sheets) 밖에 산다 — 다시 그릴 때 함께 지워지면 포커스와 한글 조합이 끊긴다
     const host = sheets;
     if (!L.rows.length) {
-      host.innerHTML = `<p class="pc-empty">켜 둔 악기가 없습니다. 설정 › 악기에서 하나 이상 켜십시오.</p>`;
+      host.innerHTML = `<p class="pc-empty">설정 › 악기에서 연주할 악기를 하나 이상 선택하세요.</p>`;
     } else {
       host.innerHTML = L.pages.map((_, i) => pageSvg(L, i, true)).join("");
       applyZoom();
@@ -1025,7 +1025,7 @@
   $("pcPaper").addEventListener("change", () => { S.paper = $("pcPaper").value; save(); render(); });
   $("pcOrient").addEventListener("change", () => { S.orient = $("pcOrient").value; save(); render(); });
   $("pcReset").addEventListener("click", () => {
-    if (!confirm("적어 둔 구음을 모두 지웁니다. 정간 수·대강·악기 설정은 그대로입니다. 계속할까요?")) return;
+    if (!confirm("구음을 모두 삭제하시겠습니까? 정간 수·대강·악기 설정은 유지됩니다.")) return;
     // 게시 id도 끊는다 — 비운 악보로 남들이 보는 게시물을 덮지 않게(편집기의 전체 초기화와 같은 규칙)
     S.cells = {}; S.pubId = null; input.value = ""; save(); render();
   });
@@ -1395,7 +1395,7 @@
     const qs = new URLSearchParams(location.search);
     if (qs.has("sample")) {
       const has = Object.values(S.cells).some((a) => (a || []).some((r) => (r || []).some((v) => v && String(v).trim())));
-      if (!has || confirm("시험 악보를 불러오면 지금 적어 둔 내용이 사라집니다. 계속할까요?")) { loadSample(); flush(); }
+      if (!has || confirm("시험 악보를 불러오시겠습니까? 현재 입력한 내용은 삭제됩니다.")) { loadSample(); flush(); }
       history.replaceState(null, "", location.pathname);
     }
   } catch (e) {}
@@ -1657,7 +1657,7 @@
   function buildGuSizes() {
     const box = $("pcGuSizes"), list = usedGueum();
     // 쓰지 않게 된 구음의 값은 남겨 둔다(다시 쓰면 그대로 돌아온다) — 목록에만 안 띄운다
-    box.innerHTML = list.length ? "" : `<p class="pc-pop-note">아직 적은 구음이 없습니다.</p>`;
+    box.innerHTML = list.length ? "" : `<p class="pc-pop-note">입력한 구음이 없습니다.</p>`;
     list.forEach((t) => {
       const row = document.createElement("div");
       row.className = "sp-row";
@@ -1813,7 +1813,7 @@
     async adopt(doc, has, msg) {
       const perc = doc && doc.kind === "perc" && normState(doc.perc);
       if (!perc) { alert("타악 정간보 문서가 아닙니다."); return false; }
-      if (has && !confirm((msg || "다른 악보를 엽니다.") + "\n지금 적어 둔 악보는 사라집니다(⌘Z로 되돌릴 수 있습니다). 계속할까요?")) return false;
+      if (has && !confirm((msg || "다른 악보를 엽니다.") + "\n현재 악보를 교체하시겠습니까? ⌘Z로 이전 악보를 복원할 수 있습니다.")) return false;
       adoptDoc(perc);
       return true;
     },

@@ -318,7 +318,7 @@ TIMES.forEach(([b, t], ti) => {
   ok("고르지 않았으면 예전 그대로(D → 넣기)", K.lookup({ code: "KeyD" }, "name", false)[0] === "enterNote");
   ok("커서 입력에는 고르기가 없다", K.lookup({ code: "KeyD" }, "cursor", true)[0] === "cLetter");
   ok("안내 한 줄이 고른 동안 바뀐다", K.hint("name", true) !== K.hint("name", false) && K.hint("name", true).includes("Esc"));
-  ok("툴팁이 고른 음표 고치기를 알린다", K.tip("Digit0", "name").includes("골라") && K.tip("Digit4", "name").includes("골라"));
+  ok("툴팁이 고른 음표 고치기를 알린다", /선택한 경우.*쉼표/.test(K.tip("Digit0", "name")) && /선택한 경우.*길이/.test(K.tip("Digit4", "name")));
 
   const base = play([["setDuration", "quarter"], ...notes("C", "D", "E")]);
   const atD = Object.assign({}, base, { cursor: 2 });          // 고른 음표 = D5

@@ -325,7 +325,7 @@ $('pick').closest('details').ontoggle=e=>{if(e.target.open){$('pick').value=gak;
 function save(change){
  const next={...edits}, n=starts[which]+Number($('pick').value);
  if(change==null)delete next[n];else next[n]=change;
- if(!calibrate(next)){$('info').textContent='앞뒤에 지정한 시각과 순서를 확인해 주세요.';return}
+ if(!calibrate(next)){$('info').textContent='이전 각과 다음 각의 시작점 사이로 지정하세요.';return}
  edits=next;chapters();sections();last='';show(cursor);describe();
  try{localStorage.setItem(key,JSON.stringify(edits))}catch{}
 }
@@ -374,7 +374,7 @@ function watchBuffering(){
    $('retry').hidden=$('startOver').hidden=false;
    delete $('openVideo').dataset.at;
    updateSourceLink(pending??cursor);
-   warning('영상 연결이 지연되고 있습니다. 기다리거나 위 링크에서 선택한 위치를 여세요.');
+   warning('영상 연결이 지연되고 있습니다. 위 링크에서 선택한 구간을 YouTube로 재생할 수 있습니다.');
  },8000);
 }
 function videoError(code){
@@ -384,7 +384,7 @@ function videoError(code){
  ready=false;held=true;pending=null;$('mark').disabled=true;$('retry').hidden=$('startOver').hidden=false;
  delete $('openVideo').dataset.at;
  console.warn('YouTube',code);
- warning('영상 재생이 멈췄습니다. 다시 연결하거나 YouTube에서 열어 주세요.');
+ warning('영상 재생이 중단되었습니다. 다시 연결하거나 YouTube에서 재생하세요.');
  show(at);
 }
 function onYouTubeIframeAPIReady(){

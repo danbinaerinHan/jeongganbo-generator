@@ -79,7 +79,7 @@
         match[i] && (remaining.length > 0 || terms.some(term => names[i].short.includes(term)))));
     }
     $('programEmpty').hidden = matches > 0;
-    $('programCount').textContent = matches ? '목록 '+matches+'개' : '일치하는 곡이 없습니다.';
+    $('programCount').textContent = matches ? '목록 '+matches+'개' : '검색 결과가 없습니다.';
     list.parentElement.scrollTop = 0;
   }
   function render() {

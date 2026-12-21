@@ -257,7 +257,7 @@
           (nParts > 1 ? " <b>(" + nParts + "악기)</b>" : "") + "<br>" +
           "⌘/Ctrl + <b>C</b> 복사 · <b>X</b> 잘라내기 · <b>V</b> 붙여넣기" +
           (melSelLane === "mel" ? " · <b>Delete</b> 내용 지우기" : "")
-        : clearArmHint ? "지울 구간을 악보에서 <b>끌어 선택한 뒤</b> [내용 지우기]를 다시 누르십시오" : "";
+        : clearArmHint ? "악보에서 <b>삭제할 구간을 드래그</b>한 후 [내용 지우기]를 선택하세요." : "";
     }
   }
   let cellStylePendingColor = "#ffe08a";     // 배경색 칠하기에 쓸 현재 색(여러 색을 번갈아 칠할 수 있음)
@@ -1571,7 +1571,7 @@
   // 곡마다 달라지는 '내용'만 지운다. 앱 전체 되돌리기(Cmd/Ctrl+Z)가 render()마다 스냅샷을
   // 찍어두므로 이 초기화도 그걸로 되돌릴 수 있다.
   function resetAllContent() {
-    if (!confirm("선율·장단·곁줄·텍스트·정간 서식 등 내용을 모두 지웁니다(레이아웃은 그대로 둠). 계속할까요?")) return;
+    if (!confirm("선율·장단·곁줄·텍스트·정간 서식을 모두 삭제하시겠습니까? 용지와 배치 설정은 유지됩니다.")) return;
     // 모든 파트의 내용을 지운다(악기 편성 자체는 레이아웃처럼 남긴다) — 전역 작업 사본은
     // hydrate가 빈 활성 파트를 따라간다. 먼저 stash: 지우지 않는 것(악기)까지 낡은 값으로
     // 되돌리지 않게 사본을 목록에 한 번 맞춰 두고 지운다.
@@ -1687,7 +1687,7 @@
     $("ndPartAdd").onclick = ndAddPartRow;
     modal.style.display = "flex";
     $("ndCreate").onclick = function () {
-      if (fromNewDoc && !confirm("새 문서를 만들까요? 지금 작업 내용(제목·레이아웃 포함)은 모두 사라집니다.")) return;
+      if (fromNewDoc && !confirm("새 문서를 만드시겠습니까? 현재 문서의 제목, 배치 설정 및 악보 내용이 모두 초기화됩니다.")) return;
       const answers = {
         beats: Math.max(1, parseInt($("ndBeats").value) || 12),
         daegang: $("ndDaegang").value.trim(),
@@ -1762,7 +1762,7 @@
   // 제목·레이아웃까지 포함해 모두 처음 상태(localStorage 없는 첫 실행과 동일)로 되돌린다.
   function startNewDocument() {
     openNewDocWizard(function (answers) {
-      if (confirm("계속하기 전에 지금 상태를 임시 저장할까요?")) snapSave();
+      if (confirm("현재 악보를 임시 저장하시겠습니까?")) snapSave();
       localStorage.setItem(NEWDOC_PENDING_KEY, JSON.stringify(answers));
       localStorage.removeItem(LS_KEY);
       location.reload();
@@ -2113,8 +2113,8 @@
     if (hasNotes && defBeats() !== p.beats) {
       const label = (p.group ? p.group + " " : "") + p.name;
       if (!confirm("‘" + label + "’은 한 각이 " + p.beats + "정간입니다.\n" +
-                   "지금 악보(" + defBeats() + "정간)의 정간 수가 바뀌면 적어 둔 선율의 칸 나눔이 달라집니다.\n" +
-                   "그래도 바꿀까요?")) {
+                   "현재 악보의 정간 수(" + defBeats() + "정간)를 변경하면 입력한 선율의 정간 배치가 달라집니다.\n" +
+                   "정간 수를 변경하시겠습니까?")) {
         return;
       }
     }
@@ -3139,7 +3139,7 @@
     if (!keys.length) {
       const empty = document.createElement("div");
       empty.className = "tx-empty";
-      empty.textContent = "아직 없습니다. 악보에서 각 위 빈 곳을 클릭하거나, 위 칸에 각 번호와 이름을 입력하고 '추가'를 선택합니다.";
+      empty.textContent = "등록된 각 이름이 없습니다. 각 위의 여백을 클릭하거나 각 번호와 이름을 입력한 후 ‘추가’를 선택하세요.";
       list.appendChild(empty);
       return;
     }
@@ -4687,7 +4687,7 @@
     if (!customTexts.length) {
       const empty = document.createElement("div");
       empty.className = "tx-empty";
-      empty.textContent = "아직 추가한 텍스트가 없습니다. 위 칸에 내용을 입력하고 '추가'를 선택합니다.";
+      empty.textContent = "등록된 텍스트가 없습니다. 내용을 입력한 후 ‘추가’를 선택하세요.";
       list.appendChild(empty);
       return;
     }
@@ -7122,7 +7122,7 @@
   }
   function removePart(i) {
     if (parts.length <= 1) return;   // 마지막 하나는 못 지운다(문서는 늘 파트 1개 이상)
-    if (!confirm("'" + partLabel(parts[i], i) + "' 악기를 지웁니다. 이 악기의 선율·곁줄·정간 서식이 함께 사라집니다(⌘Z로 되돌릴 수 있음). 계속할까요?")) return;
+    if (!confirm("'" + partLabel(parts[i], i) + "' 파트를 삭제하시겠습니까? 해당 파트의 선율·곁줄·정간 서식도 삭제됩니다. ⌘/Ctrl+Z로 복원할 수 있습니다.")) return;
     if (cellEditInput) commitCellEditor(false);
     stashActivePart();
     const wasActive = (i === activePart);
@@ -7185,8 +7185,8 @@
       const mute = document.createElement("button");
       mute.type = "button"; mute.className = "mel-btn part-mute";
       mute.textContent = p.muted ? "🔇" : "🔊";
-      mute.title = p.muted ? "재생에서 빠져 있습니다 — 누르면 다시 들립니다"
-                           : "재생에서 이 악기의 소리 끄기(악보에는 그대로)";
+      mute.title = p.muted ? "이 악기 음소거 해제"
+                           : "이 악기 음소거";
       mute.addEventListener("click", function () { p.muted = !p.muted; renderPartsList(); saveState(); });
       const up = document.createElement("button");
       up.type = "button"; up.className = "mel-btn"; up.textContent = "↑"; up.title = "위로";
@@ -8551,7 +8551,7 @@
       return;
     }
     if (data.type === "staff-entry-error") {
-      $("entryFrameInfo").textContent = "오선보를 반영하지 못했어요";
+      $("entryFrameInfo").textContent = "오선보를 반영하지 못했습니다.";
       if (data.invalid) {
         endStaffEntry();
         saveState();
@@ -8635,7 +8635,7 @@
       scores = buildStaffScores();
     } catch (err) {
       console.error("오선보를 만들지 못했습니다:", err);
-      body.innerHTML = "<div class='staff-empty'>이 악보는 아직 오선보로 옮기지 못합니다.</div>";
+      body.innerHTML = "<div class='staff-empty'>이 악보를 오선보로 변환할 수 없습니다.</div>";
       return;
     }
     const notes = scores.reduce(function (a, sc) {
@@ -8871,7 +8871,7 @@
       return sc;
     } catch (err) {
       console.error("오선보를 만들지 못했습니다:", err);
-      alert("이 악보는 아직 오선보로 옮기지 못합니다.");
+      alert("이 악보를 오선보로 변환할 수 없습니다.");
       return null;
     }
   }
@@ -9537,7 +9537,7 @@
     if (!list.length) {
       const d = document.createElement("div");
       d.className = "snap-empty";
-      d.textContent = "아직 임시 저장한 항목이 없습니다.";
+      d.textContent = "임시 저장 내역이 없습니다.";
       wrap.appendChild(d);
       return;
     }
@@ -9555,7 +9555,7 @@
       del.type = "button"; del.className = "snap-del"; del.textContent = "×"; del.title = "삭제";
       del.setAttribute("data-keep", "");
       del.addEventListener("click", function () {
-        if (!confirm("‘" + s.name + "’ 임시 저장을 삭제할까요?")) return;
+        if (!confirm("‘" + s.name + "’ 임시 저장본을 삭제하시겠습니까?")) return;
         saveSnaps(loadSnaps().filter(function (x) { return x.id !== s.id; }));
         renderSnapList();
         if (!loadSnaps().length) { $("importPop").classList.remove("on"); $("btnImport").classList.remove("on"); }
@@ -9710,7 +9710,7 @@
       track("share_open");
     } catch (e) {
       strip();
-      alert("링크의 악보를 읽지 못했습니다. 링크가 중간에 잘려 복사되었을 수 있습니다.");
+      alert("악보를 불러오지 못했습니다. 공유 주소가 모두 복사되었는지 확인하세요.");
     }
   }
 
@@ -9728,7 +9728,7 @@
       state = raw ? JSON.parse(raw) : null;
     } catch (e) { state = null; }
     if (!state || typeof state !== "object") {
-      alert("넘겨받은 악보가 없습니다. 오선보 입력 화면에서 다시 열어 주십시오.");
+      alert("전달된 악보가 없습니다. 오선보 입력 화면에서 다시 여세요.");
       if (!hadWork) openNewDocWizard(applyNewDocAnswers);
       return;
     }
@@ -12578,7 +12578,7 @@
     if (animate && (forward || b === 0) && tourBeats[tourBeat] && !tourBeatAll) tourTypeLine(tourBeats[tourBeat]);
   }
   // ── 장 고르기(tourScope) ──
-  // 16단계를 다 봐야 한다는 부담에 넘겨 버리는 것을 막으려고, 시작할 때 '무엇부터 알아볼까요?'로
+  // 16단계를 다 봐야 한다는 부담에 넘겨 버리는 것을 막으려고, 시작할 때 '정간보 편집기 사용 안내'로
   // 장을 고르게 한다(2026-09-29). 장을 고르면 그 장만 보고, 끝나면 이어 볼지·다른 장을 고를지·
   // 시작할지 묻는다. null = 전부 보기(예전 그대로). 이 두 화면(tourPanel)은 단계가 아니라서
   // tourIdx는 -1이고 강조 구멍 없이 어둠만 깔린다.
@@ -12626,7 +12626,7 @@
     body.appendChild(sub);
     if (kind === "chooser") {
       $("tourStepNum").textContent = "둘러보기";
-      $("tourTitle").textContent = T.title || "무엇부터 알아볼까요?";
+      $("tourTitle").textContent = T.title || "정간보 편집기 사용 안내";
       sub.textContent = T.sub || "";
       if (tourPhone() && T.mobileNote) {
         const note = document.createElement("div"); note.className = "tour-mobile-note";
@@ -12641,11 +12641,11 @@
       if ($("tourProgressFill")) $("tourProgressFill").style.width = "0%";
     } else if (kind === "done") {
       $("tourStepNum").textContent = "둘러보기";
-      $("tourTitle").textContent = T.doneTitle || "둘러보기를 다 보았습니다";
+      $("tourTitle").textContent = T.doneTitle || "둘러보기 완료";
       sub.textContent = T.doneSub || "";
       const again = document.createElement("button");
       again.type = "button"; again.className = "tour-opt tour-opt-plain";
-      again.textContent = T.again || "다른 장 고르기";
+      again.textContent = T.again || "다른 단계 선택";
       again.addEventListener("click", function (e) { e.stopPropagation(); tourShowPanel("chooser"); });
       body.appendChild(again);
       $("tourNext").textContent = T.done || "시작하기";
@@ -12663,7 +12663,7 @@
       }
       const again = document.createElement("button");
       again.type = "button"; again.className = "tour-opt tour-opt-plain";
-      again.textContent = T.again || "다른 장 고르기";
+      again.textContent = T.again || "다른 단계 선택";
       again.addEventListener("click", function (e) { e.stopPropagation(); tourShowPanel("chooser"); });
       body.appendChild(again);
       $("tourNext").textContent = T.done || "시작하기";
@@ -13520,9 +13520,9 @@
     try { on = new URLSearchParams(location.search).has("first"); } catch (e) { return; }
     if (!on) return;
     try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
-    if (!confirm("처음 접속한 것처럼 환영 카드와 둘러보기를 다시 봅니다.\n\n" +
-                 "• 지금 편집 중인 곡은 지워집니다\n" +
-                 "• 보관함의 임시 저장과 색상 설정(색상 테마·다크)은 그대로 둡니다\n\n계속할까요?")) return;
+    if (!confirm("첫 방문 안내를 다시 표시합니다.\n\n" +
+                 "• 편집 중인 악보는 삭제됩니다.\n" +
+                 "• 임시 저장본과 테마 설정은 유지됩니다.\n\n계속하시겠습니까?")) return;
     try {
       [LS_KEY, NEWDOC_PENDING_KEY, WELCOME_LS_KEY, "jgb_guide_seen_v1"]
         .forEach(function (k) { localStorage.removeItem(k); });

@@ -45,9 +45,9 @@
   function track(name, props) { try { if (window.jgbTrack) window.jgbTrack(name, props); } catch (e) {} }
 
   // 내용 칸의 길잡이. 오류는 되풀이해 볼 수 있어야 고칠 수 있어서 순서를 함께 묻는다.
-  const BODY_HINT = "• 질문: 하려던 작업과 문제가 발생한 단계\n"
-    + "• 오류: 수행한 조작(순서대로) · 기대한 결과 · 실제 결과\n"
-    + "• 제안: 필요한 기능과 그 기능으로 가능해지는 작업";
+  const BODY_HINT = "• 이용 문의: 사용 중인 기능과 문의 사항\n"
+    + "• 오류 신고: 작업 순서 · 예상 결과 · 실제 결과\n"
+    + "• 개선 제안: 필요한 기능과 용도";
 
   // ---------- 서버 ----------
   function rpc(fn, body) {
@@ -205,7 +205,7 @@
     if (!ON) {
       document.querySelector("#bdAsk .sc-controls").style.display = "none";
       setMsg("bdStatusMsg", CFG.board === false
-        ? "문의·제안는 준비 중입니다."
+        ? "문의·제안 게시판은 준비 중입니다."
         : "게시 서버가 연결되어 있지 않습니다.", "sc-empty");
       return;
     }
@@ -287,7 +287,7 @@
       const del = el("button", "bd-link bd-danger", "삭제");
       del.type = "button";
       del.addEventListener("click", function () {
-        if (!confirm("이 댓글을 삭제합니다. 삭제한 댓글은 복구할 수 없습니다.")) return;
+        if (!confirm("댓글을 삭제하시겠습니까? 삭제한 댓글은 복구할 수 없습니다.")) return;
         rpc("board_reply_delete", { p_reply: r.id, p_key: me().key })
           .then(function () { openPost(cur.id); })
           .catch(function (e) { alert(e.message); });
@@ -366,7 +366,7 @@
   $("bdPostEdit").addEventListener("click", function () { if (cur) location.hash = "#edit=" + encodeURIComponent(cur.id); });
   $("bdPostDel").addEventListener("click", function () {
     if (!cur) return;
-    if (!cur.mine || !confirm("이 글을 삭제합니다. 달린 댓글도 함께 삭제되며 복구할 수 없습니다.")) return;
+    if (!cur.mine || !confirm("게시글을 삭제하시겠습니까? 댓글도 함께 삭제되며 복구할 수 없습니다.")) return;
     rpc("board_delete", { p_id: cur.id, p_key: me().key }).then(function () {
       location.hash = "#ask";
     }).catch(function (e) { alert(e.message); });
@@ -375,7 +375,7 @@
   // ---------- 운영자 ----------
   $("bdStaffHide").addEventListener("click", function () {
     if (!cur) return;
-    const why = prompt("게시 중단 사유 (글 주소로 접속한 이용자에게 그대로 표시됩니다)");
+    const why = prompt("게시 중단 사유(게시글 주소로 접속하면 표시됩니다)");
     if (!why || !why.trim()) return;
     staffRpc("admin_board_set", { p_id: cur.id, p_hidden: true, p_reason: why.trim() })
       .then(function () { location.hash = "#ask"; })
@@ -405,7 +405,7 @@
     $("bdNewHead").textContent = editing ? "글 수정" : "글쓰기";
     $("bdNewSubmit").textContent = editing ? "수정 내용 등록" : "등록";
     $("bdNewName").parentNode.hidden = !!editing;
-    if (!ON) { showErr("bdNewErr", "문의·제안는 준비 중입니다."); $("bdNewSubmit").disabled = true; }
+    if (!ON) { showErr("bdNewErr", "문의·제안 게시판은 준비 중입니다."); $("bdNewSubmit").disabled = true; }
     if (editing) {
       if (!cur || cur.id !== editing) { location.hash = "#p=" + encodeURIComponent(editing); return; }
       $("bdNewTitle").value = cur.title;
@@ -619,7 +619,7 @@
     box.hidden = !hits.length;
     if (!hits.length) return;
     const cap = document.createElement("span");
-    cap.textContent = "관련된 자주 묻는 질문";
+    cap.textContent = "관련 질문";
     box.appendChild(cap);
     hits.forEach(function (x) {
       const a = document.createElement("a");
@@ -667,7 +667,7 @@
   // 편집기로 가는 버튼 이름 — 공유마당(browse.js)과 같은 규칙
   try {
     if (localStorage.getItem("jgb_state_v1")) {
-      $("scBack").textContent = "← 편집기로 돌아가기";
+      $("scBack").textContent = "← 편집기로";
       $("scBack").title = "작성 중인 악보로 돌아갑니다";
     }
   } catch (e) {}

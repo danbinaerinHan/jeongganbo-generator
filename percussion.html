@@ -26,15 +26,15 @@
     </a>
     <!-- 베타 배지 — 편집기에 있던 것을 옮겨 왔다(2026-11-16 사용자 요청 — 시험 중인 것은 이제 이쪽이다).
          누르는 것이라 첫 화면 링크(<a>) **밖**에 둔다. 꼴은 styles.css #betaBox·.beta-pop 그대로.
-         편집기와 달리 아직 파일 저장이 없어, 단추는 [지금 PNG로 저장]이다. -->
+         편집기와 달리 아직 파일 저장이 없어, 단추는 [PNG로 저장]이다. -->
     <div id="betaBox">
       <button type="button" id="betaBadge" title="베타 버전 · 저장 안내">BETA</button>
       <div id="betaPop" class="tb-menu beta-pop">
-        <div class="bp-title"><b>베타 버전입니다</b></div>
-        <p>타악 정간보는 아직 시험 중인 기능입니다.</p>
-        <p>작업은 이 브라우저에 <b>자동 저장</b>되지만, 브라우저·기기 환경에 따라 <b>저장이 사라질 수 있습니다.</b></p>
-        <p>아직 파일로 저장·불러오기가 없으므로, 중요한 악보는 <b>PNG·인쇄</b>로 남겨 두십시오.</p>
-        <button type="button" id="betaSaveBtn" class="bp-save">지금 PNG로 저장</button>
+        <div class="bp-title"><b>타악 정간보 저장 안내</b></div>
+        <p>현재 베타 버전에서는 악보 파일 저장과 불러오기를 지원하지 않습니다.</p>
+        <p>작업 내용은 현재 브라우저에 <b>자동 저장</b>됩니다. 기기 및 브라우저 환경에 따라 <b>저장 내역이 삭제될 수 있습니다.</b></p>
+        <p>보관할 악보는 <b>PNG로 저장</b>하거나 <b>인쇄</b>하세요.</p>
+        <button type="button" id="betaSaveBtn" class="bp-save">PNG로 저장</button>
       </div>
     </div>
   </div>
@@ -53,8 +53,8 @@
       <div class="pp-row"><span>선택한 정간부터</span><input type="checkbox" id="pcFromSel"></div>
       <div class="pp-sec">악기별 음량 <small>· 이름 더블클릭 = 100%</small></div>
       <div id="pcVols"></div>
-      <div class="hint">정간 하나가 한 박입니다. 칸 안을 띄어 나눈 구음은 그 박을 고르게 나눠 울립니다.<br>
-        지갱·기덕은 뒷소리(갱·덕)가 박에 오도록 앞소리를 당겨 울립니다. 북 소리는 좌고 녹음이며, 딱은 소리가 나지 않습니다.</div>
+      <div class="hint">한 정간은 한 박입니다. 한 정간에 공백으로 구분한 구음은 같은 길이로 나누어 재생합니다.<br>
+        지갱·기덕은 뒷소리(갱·덕)를 박에 맞추고 앞소리를 박 직전에 재생합니다. 북은 좌고 음원을 사용하며 ‘딱’은 재생하지 않습니다.</div>
     </div>
   </div>
 
@@ -110,7 +110,7 @@
   </div>
 
   <div id="outBox" class="topbar-box">
-    <button type="button" id="pcReset" class="topbar-cmd" title="적어 둔 구음을 모두 지웁니다 · 정간 수·대강·악기 설정은 그대로">＋<span class="lbl">새 악보</span></button>
+    <button type="button" id="pcReset" class="topbar-cmd" title="구음 전체 삭제 · 정간 수·대강·악기 설정 유지">＋<span class="lbl">새 악보</span></button>
     <button type="button" id="pcPrint" class="topbar-cmd" title="인쇄 — 종이에는 악보만 나갑니다">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
       <span class="lbl">인쇄</span></button>
@@ -155,7 +155,7 @@
       <div class="ribbon-group">
         <div class="rb-cap">장단</div>
         <div class="rb-items">
-          <button type="button" id="pcRepeat" class="ribbon-btn" title="바로 앞 장단을 지금 장단에 그대로 옮겨 적고 다음 장단으로 갑니다"><i class="pc-ic">⟲</i><span>앞 장단 반복</span></button>
+          <button type="button" id="pcRepeat" class="ribbon-btn" title="이전 장단을 현재 위치에 복사한 후 다음 장단으로 이동합니다"><i class="pc-ic">⟲</i><span>앞 장단 반복</span></button>
           <button type="button" id="pcClearJd" class="ribbon-btn" title="지금 장단의 모든 악기 칸을 비웁니다"><i class="pc-ic">⌫</i><span>장단 비우기</span></button>
         </div>
       </div>
@@ -220,7 +220,7 @@
 
     <div class="sec">악기</div>
     <div id="pcInsts" class="pc-insts"></div>
-    <p class="hint">끈 악기는 악보에서 빠집니다. 적어 둔 내용은 그대로 남습니다.</p>
+    <p class="hint">선택을 해제한 악기는 악보에 표시되지 않습니다. 입력한 구음은 유지됩니다.</p>
 
     <!-- 표기(구음·기호·막음새)는 상단바 [표기]로 옮겼다(2026-11-16) — 여기에 도로 두지 말 것 -->
 
@@ -312,14 +312,14 @@
       </div>
       <!-- 이미 올라가 있는 악보일 때만 — 주소를 다시 찾으러 딴 데 가지 않게 -->
       <div class="field" id="pubExisting" style="display:none;">
-        <label for="pubUrl">이 악보의 주소</label>
+        <label for="pubUrl">악보 공유 주소</label>
         <div class="row">
           <input type="text" id="pubUrl" readonly style="flex:1; min-width:0;">
           <button type="button" id="pubCopy" class="pub-copy">복사</button>
         </div>
       </div>
       <!-- 왜 '갱신'이 아니라 '게시'인지 미리 말해 준다. 위 붉은 표시와 한 짝이다. -->
-      <div class="hint" id="pubForkNote" style="display:none;"><ul class="guide-list"><li>남이 올린 악보를 열어 고친 것이라 <b>원본은 바뀌지 않습니다</b> — 내 것으로 <b>새 주소</b>에 올라가고, 원래 악보가 출처로 남습니다.</li></ul></div>
+      <div class="hint" id="pubForkNote" style="display:none;"><ul class="guide-list"><li>수정본은 <b>새 주소</b>로 게시되며 원본 악보가 출처로 표시됩니다. <b>원본은 변경되지 않습니다.</b></li></ul></div>
       <!-- 앱이 못 읽는 자리가 있으면 올리기 전에 한 줄로 알려 준다. **막지는 않는다** —
            무엇을 쓰려던 것인지는 앱이 모르고, 일부러 그렇게 둔 악보일 수도 있다.
            문구는 담백하게 사실만: 무엇이 어떻게 안 된다는 설명은 여기서 할 말이 아니다. -->
@@ -327,7 +327,7 @@
       <div class="field">
         <label for="pubAuthor">지은이 (선택)</label>
         <input type="text" id="pubAuthor" maxlength="60" placeholder="예: 홍길동">
-        <div class="hint">입력한 이름은 <b>공유마당 목록</b>과 <b>악보를 연 화면</b>에 표시됩니다. 별도의 본인 확인 절차가 없으므로 원하는 이름을 입력할 수 있습니다.</div>
+        <div class="hint">입력한 이름은 <b>공유마당 목록</b>과 <b>악보 화면</b>에 표시됩니다. 별도의 본인 인증은 없습니다.</div>
       </div>
       <div class="field">
         <label for="pubLicense">이용 조건</label>
@@ -346,7 +346,7 @@
            끄면 주소를 아는 사람만 보는 옛 방식(unlisted)이 된다. -->
       <div class="field">
         <label class="chk"><input type="checkbox" id="pubPublic" checked> 공유마당 목록에 올리기</label>
-        <div class="hint">끄면 <b>주소를 아는 사람만</b> 볼 수 있습니다(목록에 오르지 않습니다).</div>
+        <div class="hint">선택을 해제하면 공유마당 목록에 표시되지 않으며 <b>공유 주소를 아는 사람만</b> 열람할 수 있습니다.</div>
       </div>
       <!-- 권리 확인 — **체크 한 칸 + 조항으로 가는 길 한 줄**이 전부다. 예전엔 무엇이 왜 안
            되는지를 여기서 두 줄로 설명했는데(원곡 저작권 · 남의 채보), 올리려는 사람 앞에
@@ -358,7 +358,7 @@
         <label class="chk"><input type="checkbox" id="pubRights"> 이 악보를 공개할 권리가 있습니다</label>
         <div class="hint"><ul class="guide-list"><li>올릴 수 있는 악보의 범위는 <a href="policy.html" target="_blank" rel="noopener">이용약관 및 저작권 정책 →</a>에 있습니다.</li></ul></div>
       </div>
-      <div class="hint" id="pubKeyNote"><ul class="guide-list"><li>수정·삭제 열쇠는 <b>이 브라우저에만</b> 저장됩니다 — 지우면 되돌릴 수 없습니다.</li></ul></div>
+      <div class="hint" id="pubKeyNote"><ul class="guide-list"><li>게시물 수정·삭제 권한은 <b>현재 브라우저에만</b> 저장됩니다. 사이트 데이터를 삭제하면 이 권한을 복구할 수 없습니다.</li></ul></div>
       <!-- 관리자로 연 악보(#va=)일 때만 보인다. 여느 칸을 다 감추고 이것만 남기는 까닭은,
            남의 악보를 열어 둔 채 [게시]를 누르면 그 사람 것을 베낀 새 게시물이 하나 더
            생기기 때문이다. 여기서 할 수 있는 일은 '그 악보를 고쳐 같은 자리에 두는 것'
@@ -392,9 +392,9 @@
 <!-- 오선보 밑감·MusicXML 쓰기(편집기와 같은 파일) — 작아서 미리 싣는다. 조판기(verovio)는 칸을 열 때만. -->
 <script src="js/staff-core.js?v=20261116p"></script>
 <script src="js/musicxml.js?v=20261116p"></script>
-<script src="js/percussion.js?v=20261116y"></script>
+<script src="js/percussion.js?v=copy1"></script>
 <!-- 게시 — percussion.js가 내놓는 window.jgbDoc을 쓰므로 반드시 뒤에. 관리 세션은 cloud.js보다 먼저(#va= 관리자 열기) -->
-<script src="js/admin-session.js"></script>
-<script src="js/cloud.js?v=20261116a"></script>
+<script src="js/admin-session.js?v=copy1"></script>
+<script src="js/cloud.js?v=copy1"></script>
 </body>
 </html>

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>문의·제안 · 우물사이</title>
-<meta name="description" content="우물사이를 쓰다가 궁금한 점을 찾아보고, 질문과 제안을 남기는 곳입니다.">
+<meta name="description" content="우물사이 이용 안내, 자주 묻는 질문, 오류 신고 및 기능 개선 제안.">
 <!-- 공유마당과 같은 껍데기를 쓴다(색 변수는 styles.css, 판짜임 되돌리기·머리말·탭·검색은
      browse.css). board.css는 글 목록·글 보기·글쓰기 틀만 그린다. -->
 <link rel="stylesheet" href="css/styles.css">
-<link rel="stylesheet" href="css/browse.css">
+<link rel="stylesheet" href="css/browse.css?v=copy1">
 <link rel="stylesheet" href="css/board.css">
 </head>
 <body class="browse board">
@@ -27,7 +27,7 @@
   <nav class="bd-nav">
     <a href="browse.html">공유마당</a>
     <!-- 이름은 js/board.js가 상황에 따라 바꾼다(공유마당의 #scBack과 같은 규칙) -->
-    <a class="sc-make" id="scBack" href="editor.html">악보 만들기</a>
+    <a class="sc-make" id="scBack" href="editor.html">악보 작성</a>
   </nav>
 </div>
 
@@ -35,8 +35,7 @@
 <section id="bdList">
   <header class="sc-head">
     <h1>문의·제안</h1>
-    <p class="sc-lead">이용 중 궁금한 사항은 먼저 자주 묻는 질문에서 확인하시기 바랍니다. 원하는 답변을 찾지
-    못한 경우, 오류를 발견한 경우, 필요한 기능을 제안하려는 경우에는 게시판을 이용하시기 바랍니다.</p>
+    <p class="sc-lead">자주 묻는 질문에서 기능별 사용법을 확인할 수 있습니다. 이용 문의, 오류 신고, 개선 제안은 게시판에서 접수합니다.</p>
 
     <!-- 탭은 해시로도 고른다(""=자주 묻는 질문 · #ask=게시판) — 글에서 목록으로 돌아올 때
          보던 탭으로 돌아오게. -->
@@ -107,13 +106,11 @@
       <div class="bd-faq-card">
       <details class="bd-faq-item" id="faq-install" data-kw="가입 회원 로그인 설치 다운로드 프로그램 앱">
         <summary>프로그램 설치나 회원 가입이 필요한가요?</summary>
-        <div><p>필요하지 않습니다. 우물사이는 웹 브라우저에서 바로 실행됩니다. 악보의 작성·저장은 물론
-        공유마당 게시도 가입 없이 이용할 수 있습니다.</p></div>
+        <div><p>별도 설치나 회원 가입 없이 웹 브라우저에서 악보를 작성·저장하고 공유마당에 게시할 수 있습니다.</p></div>
       </details>
       <details class="bd-faq-item" id="faq-free" data-kw="무료 유료 돈 비용 가격 요금 결제">
         <summary>이용 요금이 있나요?</summary>
-        <div><p>없습니다. 악보 작성, 저장, 인쇄 및 파일 내보내기, 공유마당 게시를 포함한 모든 기능을 무료로
-        제공합니다.</p></div>
+        <div><p>악보 작성, 저장, 인쇄, 내보내기, 공유마당 게시 등 모든 기능은 무료입니다.</p></div>
       </details>
       <details class="bd-faq-item" id="faq-saved" data-kw="자동 저장 저장 위치 날아감 사라짐 새로고침">
         <summary>작성 중인 악보는 어디에 저장되나요?</summary>
@@ -125,9 +122,9 @@
       </details>
       <details class="bd-faq-item" id="faq-move" data-kw="다른 컴퓨터 노트북 집 학교 옮기기 이어 쓰기 기기">
         <summary>다른 컴퓨터에서 작업을 이어 갈 수 있나요?</summary>
-        <div><p>파일을 통해 옮길 수 있습니다. 기존 컴퓨터에서 오른쪽 세로 막대의 [저장]으로 파일을 내려받은 뒤,
+        <div><p>기존 컴퓨터의 편집기에서 [저장]으로 악보 파일을 내려받은 후
         새 컴퓨터에서 [불러오기]로 엽니다.</p>
-        <p>자동 저장은 해당 컴퓨터의 해당 브라우저에만 보관되므로 다른 브라우저에서는 확인되지 않습니다.</p></div>
+        <p>자동 저장한 악보는 작업한 브라우저에서만 열 수 있습니다.</p></div>
       </details>
       <details class="bd-faq-item" id="faq-versions" data-kw="버전 백업 이전 상태 스냅샷 임시 저장 보관">
         <summary>수정 이전의 상태를 별도로 보관할 수 있나요?</summary>
@@ -202,7 +199,7 @@
       </details>
       <details class="bd-faq-item" id="faq-jangdan" data-kw="장단 장구 구음 덩 기덕 쿵 프리셋 목록 여민락 가곡 도드리">
         <summary>장단은 어떻게 입력하나요? 목록에서 선택할 수 있나요?</summary>
-        <div><p>목록에서 선택할 수 있습니다. 기능바의 [장단] 창에서 '장단 입력'을 켜고 장단 목록에서 곡을
+        <div><p>기능바의 [장단] 창에서 '장단 입력'을 켜고 장단 목록에서 곡을
         선택하면, 장단 줄과 함께 <b>한 각의 정간 수와 대강이 해당 장단에 맞게</b> 설정됩니다. 새 문서를 만들 때도
         선택할 수 있습니다.</p>
         <p>장단 목록은 국립국악원 『양금정악보』(2021)의 곡별 장단을 옮긴 것입니다. 도드리와 같이 곡 중간에
@@ -304,7 +301,7 @@
         <summary>특정 악기의 악보만 인쇄하거나 재생할 수 있나요?</summary>
         <div><p>상단바의 보기 메뉴에서 해당 악기를 선택하면 파트보로 전환됩니다. 인쇄, PNG 출력, 재생은 화면에
         표시된 악보를 기준으로 하므로, 파트보에서는 해당 악기만 인쇄되고 재생됩니다.</p>
-        <p>총보를 재생하면서 특정 악기만 제외하려면 악기 편성 목록의 🔊를 선택합니다. 악보에는 그대로 남습니다.</p></div>
+        <p>악기 편성 목록에서 🔊를 선택하면 해당 악기만 음소거됩니다. 악보의 표기는 변경되지 않습니다.</p></div>
       </details>
       <details class="bd-faq-item" id="faq-scorelyrics" data-kw="총보 가사 안 보임 곁줄 작아짐 좁아짐 표시">
         <summary>총보에서 가사(곁줄)가 표시되지 않습니다.</summary>
@@ -382,8 +379,7 @@
         <div><p>국립국악원이 간행한 정악보를 광학 악보 인식(OMR)으로 변환한 연구 자료입니다. 이용 조건은
         CC BY-NC-SA 4.0으로, 출처를 표시하고 비영리 목적으로만 이용해야 하며, 변경한 자료도 같은 조건으로 배포해야
         합니다. 자료의 출처는 공유마당의 국립국악원 탭에 명시되어 있습니다.</p>
-        <p>자동 인식 결과이므로 원본과 다른 부분이 있을 수 있습니다. 오류를 발견하신 경우 문의·제안 게시판으로
-        알려 주시기 바랍니다.</p></div>
+        <p>자동 인식 결과이므로 원본과 다른 부분이 있을 수 있습니다. 악보 오류는 문의·제안 게시판에서 접수합니다.</p></div>
       </details>
       <details class="bd-faq-item" id="faq-rights" data-kw="저작권 출판 악보 옮겨 적기 올려도 되나 권리 신고">
         <summary>출판된 악보를 옮겨 적어 게시할 수 있나요?</summary>
@@ -433,11 +429,11 @@
     <p class="bd-faq-none" id="bdFaqNone" hidden>검색 결과가 없습니다.</p>
     <!-- 끝: 답을 못 찾았을 때 갈 곳 셋(Figma 'Couldn't find what you needed?'의 꼴) -->
     <section class="bd-faq-help">
-      <h2>원하는 답변을 찾지 못하셨나요?</h2>
+      <h2>추가 문의 및 이용 안내</h2>
       <div class="bd-help-cards">
         <a class="bd-help-card" href="#ask">
           <b>문의·제안 게시판</b>
-          <span>질문을 남기면 운영자와 다른 이용자가 답변합니다. 오류 신고와 기능 제안도 이 게시판에서 접수합니다.</span>
+          <span>이용 문의, 오류 신고 및 기능 개선 제안을 접수합니다.</span>
         </a>
         <a class="bd-help-card" href="editor.html">
           <b>편집기 도움말</b>
@@ -534,16 +530,16 @@
          붙는 글을 그대로 보여 준다(무엇이 올라가는지 모르는 채 보내지 않게). -->
     <label class="bd-env" id="bdEnvWrap">
       <input type="checkbox" id="bdEnv">
-      <span>사용 환경 함께 기재 — 오류 신고 시 원인 확인에 도움이 됩니다: <code id="bdEnvText"></code></span>
+      <span>오류 확인용 사용 환경 첨부 <code id="bdEnvText"></code></span>
     </label>
     <label class="bd-field"><span>이름 <small>(선택)</small></span>
       <input type="text" id="bdNewName" maxlength="30" placeholder="입력하지 않아도 됩니다">
     </label>
 
     <ul class="bd-notes">
-      <li>등록한 글은 누구나 열람할 수 있습니다. 전자우편 주소, 전화번호 등 연락처는 기재하지 않기 바랍니다.</li>
-      <li>이름 옆의 <code>#네 글자</code>는 현재 사용 중인 브라우저를 나타내는 식별 표시로, 같은 이름을 사용하는 다른 이용자와 구별하는 데 쓰입니다.</li>
-      <li>글의 수정·삭제 권한은 이 브라우저에만 보관됩니다. 브라우저의 사이트 데이터를 삭제하면 식별 표시가 바뀌며, 이전에 등록한 글은 수정할 수 없습니다.</li>
+      <li>게시글은 전체 공개됩니다. 이메일 주소, 전화번호 등 개인정보는 입력하지 마세요.</li>
+      <li>이름 옆의 <code>#네 글자</code>는 동명이인을 구분하는 브라우저 식별자입니다.</li>
+      <li>게시글은 작성한 브라우저에서만 수정·삭제할 수 있습니다. 사이트 데이터를 삭제하면 식별자가 변경되며 기존 글의 수정·삭제 권한을 복구할 수 없습니다.</li>
     </ul>
     <div class="bd-form-row bd-form-end">
       <p class="bd-err" id="bdNewErr" hidden></p>
@@ -562,8 +558,8 @@
 
 <script src="js/analytics.js"></script>
 <script src="js/cloud-config.js"></script>
-<script src="js/admin-session.js"></script>
+<script src="js/admin-session.js?v=copy1"></script>
 <script src="js/doc-brand.js"></script>
-<script src="js/board.js"></script>
+<script src="js/board.js?v=copy1"></script>
 </body>
 </html>

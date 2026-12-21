@@ -124,13 +124,13 @@
     if (s.fork_of) {
       const f = document.createElement("span");
       f.className = "sc-tag sc-tag-fork";
-      f.textContent = "다른 악보에서";
-      f.title = "이 악보는 다른 게시물을 고쳐 만든 것입니다";
+      f.textContent = "수정본";
+      f.title = "다른 공유 악보를 바탕으로 작성한 악보입니다.";
       tags.appendChild(f);
     }
     const v = document.createElement("span");
     v.className = "sc-views";
-    v.textContent = "본 횟수 " + (s.view_count || 0);
+    v.textContent = "조회수 " + (s.view_count || 0);
     tags.appendChild(v);
     body.appendChild(tags);
 
@@ -170,7 +170,7 @@
         b.setAttribute("role", "link");
         b.tabIndex = 0;
         b.textContent = "▶ 합주 감상";
-        b.title = "이 곡의 합주 음원을 정간보와 함께 감상합니다";
+        b.title = "합주 음원과 정간보 열기";
         const go = function (e) { e.preventDefault(); e.stopPropagation(); location.href = "listen-audio.html#" + num; };
         b.addEventListener("click", go);
         b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") go(e); });
@@ -196,12 +196,12 @@
     // 화면을 닫는 것이지 서버를 닫는 것은 아니다(까닭은 js/cloud-config.js 주석 참고).
     if (CFG.browse === false) {
       document.querySelector(".sc-controls").style.display = "none";
-      setStatus("공유마당은 준비 중입니다.\n악보는 [게시]로 만든 주소를 나눠 공유할 수 있습니다.", "sc-empty");
+      setStatus("공유마당 서비스 준비 중입니다.\n편집기의 [게시]에서 생성한 링크로 악보를 공유할 수 있습니다.", "sc-empty");
       $("scMore").style.display = "none";
       return;
     }
     if (!CFG.url || !KEY) {
-      setStatus("게시 서버가 아직 연결되지 않았습니다.", "sc-empty");
+      setStatus("게시 서버에 연결할 수 없습니다.", "sc-empty");
       $("scMore").style.display = "none";
       return;
     }
@@ -227,9 +227,9 @@
 
         if (total === 0) {
           setStatus(q ? ("'" + q + "'에 해당하는 악보가 없습니다.")
-                      : (tab === "ngc" ? "국악원 정악보가 아직 올라오지 않았습니다."
-                       : tab === "edu" ? "교과서 표준악보가 아직 올라오지 않았습니다."
-                                       : "아직 올라온 악보가 없습니다."), "sc-empty");
+                      : (tab === "ngc" ? "등록된 국악원 정악보가 없습니다."
+                       : tab === "edu" ? "등록된 교과서 표준악보가 없습니다."
+                                       : "등록된 공유 악보가 없습니다."), "sc-empty");
         } else {
           setStatus("");
           $("scCount").textContent = total + "곡";
@@ -298,8 +298,8 @@
   try {
     if (localStorage.getItem("jgb_state_v1")) {
       const back = $("scBack");
-      back.textContent = "← 편집기로 돌아가기";
-      back.title = "편집하던 악보를 그대로 이어서";
+      back.textContent = "← 편집기로";
+      back.title = "작성 중인 악보로 돌아가기";
     }
   } catch (e) {}
 

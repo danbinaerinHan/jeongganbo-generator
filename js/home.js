@@ -30,7 +30,7 @@
       let title = "";
       try { title = ((JSON.parse(raw).controls || {}).title || "").trim(); } catch (e) {}
       const r = $("hmResume");
-      r.textContent = title ? "작업 중인 악보 · 「" + title + "」" : "작업 중인 악보가 있습니다";
+      r.textContent = title ? "작업 중인 악보 · 「" + title + "」" : "작성 중인 악보 계속 편집";
       r.hidden = false;
     }
   } catch (e) {}
@@ -65,8 +65,8 @@
     ]).then(function (rs) {
       const shared = Number(rs[0].total), ngc = Number(rs[1].total);
       if (shared > 0 && ngc > 0) {
-        $("hmCounts").replaceChildren("국립국악원 정악보 " + ngc + "곡과", document.createElement("br"),
-          "공유 악보 " + shared + "곡을 둘러보세요.");
+        $("hmCounts").replaceChildren("국립국악원 정악보 " + ngc + "곡", document.createElement("br"),
+          "이용자 공유 악보 " + shared + "곡");
       }
     }).catch(function () {});
   }

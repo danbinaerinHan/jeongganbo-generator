@@ -81,7 +81,7 @@
       view.timer = 0;
       if (!tk) {
         onStatus("조판기를 불러오는 중입니다…");
-        loadVerovio(function (t) { if (t) draw(); else onStatus("조판기를 불러오지 못했습니다. 입력·저장·옮기기는 그대로 됩니다."); });
+        loadVerovio(function (t) { if (t) draw(); else onStatus("오선보를 표시할 수 없습니다. 음표 입력, 저장 및 정간보 변환은 가능합니다."); });
         return;
       }
       try {

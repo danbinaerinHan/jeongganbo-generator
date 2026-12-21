@@ -110,14 +110,10 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
       </button>
       <div id="inputModeGuide" class="melody-guide">
         <div class="mg-sec"><b>에디터</b><br>
-          곡 전체를 텍스트로 보며 편집합니다. 줄바꿈=각 구분, <span class="mono">|</span>=정간 구분,
-          스페이스=소박 같은 문법을 알아야 하지만, 반복 구절의 복사·붙여넣기나
-          일괄 수정에 적합합니다.
+          곡 전체를 텍스트로 편집합니다. 줄바꿈으로 각을, <span class="mono">|</span>로 정간을, 공백으로 소박을 구분합니다. 반복 구절 복사와 일괄 수정에 적합합니다.
         </div>
         <div class="mg-sec"><b>직접 입력</b><br>
-          악보의 정간을 클릭하면 그 자리에 입력창이 열리고, 왼쪽 팔레트를 눌러도 지금 열린
-          칸에 바로 들어갑니다. 문법을 몰라도 화면을 보며 입력할 수 있으나, 한 칸씩
-          입력하므로 대량 수정에는 에디터가 효율적입니다.
+          악보에서 정간을 선택한 후 키보드나 왼쪽 팔레트로 율명과 기호를 입력합니다. 여러 정간을 한 번에 수정하려면 에디터를 사용합니다.
         </div>
       </div>
     </span>
@@ -423,8 +419,8 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
            JGB_CLOUD.accounts가 꺼져 있으면 cloud.js가 이 버튼을 숨긴다. -->
       <a id="btnAccount" class="topbar-cmd tip" href="login.html" style="display:none"
         data-tip="계정
-· 전자우편으로 받은 링크로 로그인합니다 (비밀번호 없음)
-· 계정이 없어도 악보 작성과 게시를 모두 이용할 수 있습니다">
+· 이메일 인증으로 로그인
+· 로그인 없이 악보 작성 및 게시 가능">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         <span class="lbl">계정</span>
       </a>
@@ -450,8 +446,8 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
            JGB_CLOUD.board가 꺼져 있으면 cloud.js가 둘 다 숨긴 채로 둔다. -->
       <a id="btnBoard" class="topbar-cmd tip" href="board.html" style="display:none"
         data-tip="문의·제안
-· 자주 묻는 질문을 찾아볼 수 있습니다
-· 궁금한 점이나 바라는 기능을 남길 수 있습니다">
+· 자주 묻는 질문 검색
+· 이용 문의 · 오류 신고 · 개선 제안">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
         <span class="lbl">문의·제안</span>
       </a>
@@ -494,7 +490,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
       <div class="field">
         <label for="beats">한 각의 정간 수</label>
         <input type="number" id="beats" min="1" max="64" value="12">
-        <div class="hint"><ul class="guide-list"><li>각(세로 한 줄) 하나에 들어가는 정간의 수, 곧 <b>한 각의 박 수</b>입니다. 보통 한 각에 한 장단이 들어가므로 장단의 박 수를 따릅니다.</li></ul></div>
+        <div class="hint"><ul class="guide-list"><li>한 각(세로 한 줄)의 <b>정간 수</b>입니다. 일반적으로 한 장단의 박 수에 맞춰 설정합니다.</li></ul></div>
       </div>
 
       <!-- 각별 예외 — 가곡·수제천·취타처럼 곡 안에서 각 길이가 바뀌는 악보를 위한 칸.
@@ -503,13 +499,13 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
       <div class="field">
         <label for="gakBeats">각별 정간 수 (선택)</label>
         <input type="text" id="gakBeats" placeholder="예: 1:5, 16:11">
-        <div class="hint"><ul class="guide-list"><li>몇몇 각만 길이가 다를 때 <b>각 번호:정간 수</b>로 입력합니다. '1:5, 16:11'이면 1각은 5정간, 16각은 11정간이 되고 나머지는 위에서 정한 수를 씁니다.</li><li>가곡처럼 곡이 각의 한가운데에서 시작해 한 바퀴 돌아 끝나는 악보가 이런 꼴입니다.</li></ul></div>
+        <div class="hint"><ul class="guide-list"><li>각마다 정간 수가 다를 경우 <b>각 번호:정간 수</b>로 입력합니다. '1:5, 16:11'이면 1각은 5정간, 16각은 11정간이 되고 나머지는 위에서 정한 수를 씁니다.</li><li>가곡처럼 첫 각이나 마지막 각의 정간 수가 다른 경우에 사용합니다.</li></ul></div>
       </div>
 
       <div class="field">
         <label for="daegang">대강 분절 (선택)</label>
         <input type="text" id="daegang" placeholder="예: 3 3 3 3">
-        <div class="hint"><ul class="guide-list"><li>각을 굵은 가로선(마디금)으로 나눈 단위를 <b>대강(大綱)</b>이라 합니다. '3 3 3 3'으로 입력하면 12박이 3박씩 네 대강으로 나뉩니다.</li><li>숫자의 합이 한 각의 정간 수와 같아야 하며, 비워 두면 박 수에 맞는 대표 패턴이 들어갑니다.</li><li>길이가 다른 각이 있으면 <b>정간 수:분절</b>을 쉼표로 덧붙입니다. '3 3 3 3, 5: 3 2'라면 5정간 각만 3·2로 나뉩니다(입력하지 않은 길이는 대표 패턴).</li></ul></div>
+        <div class="hint"><ul class="guide-list"><li>각을 굵은 가로선(마디금)으로 나눈 단위를 <b>대강(大綱)</b>이라 합니다. '3 3 3 3'으로 입력하면 12박이 3박씩 네 대강으로 나뉩니다.</li><li>숫자의 합이 한 각의 정간 수와 같아야 하며, 생략하면 박 수에 따른 기본 분절이 적용됩니다.</li><li>길이가 다른 각이 있으면 <b>정간 수:분절</b>을 쉼표로 덧붙입니다. '3 3 3 3, 5: 3 2'라면 5정간 각만 3·2로 나뉩니다(입력하지 않은 길이는 대표 패턴).</li></ul></div>
       </div>
 
       <div class="field">
@@ -545,7 +541,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
       <div class="field">
         <div id="partsList"></div>
         <button type="button" id="partAddBtn" class="at-add parts-add">＋ 악기 추가</button>
-        <div class="hint"><ul class="guide-list"><li>◉로 <b>지금 편집할 악기</b>를 선택합니다. 목록 위의 악기가 총보에서 오른쪽 열에 배치됩니다.</li><li>악기(파트)마다 선율·곁줄·정간 서식이 따로 있고, 레이아웃·장단·각 이름은 모든 악기가 공유합니다.</li><li>🔊를 누르면 재생에서만 그 악기 소리가 빠집니다(악보에는 그대로).</li></ul></div>
+        <div class="hint"><ul class="guide-list"><li>◉로 <b>편집할 악기</b>를 선택합니다. 총보는 목록 순서대로 오른쪽부터 배치됩니다.</li><li>선율·곁줄·정간 서식은 파트별로 설정합니다. 배치·장단·각 이름은 모든 파트에 공통으로 적용됩니다.</li><li>🔊를 선택하면 해당 악기만 음소거됩니다. 악보의 표기는 변경되지 않습니다.</li></ul></div>
       </div>
     </div>
 
@@ -597,7 +593,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
              선율이 몇 각 들어가는지 계산할 수 있게 자리 먹는 항목을 모두 나열한다.
              가사는 폭을 안 먹는다(간격 안에 들어감, 기능-정리.md '가사' 절) — 널리 알려진
              관행과 달라 오해가 잦아서 '안 먹는다'는 쪽을 명시. -->
-        <div class="hint"><ul class="guide-list"><li>한 줄(단)에 각을 <b>몇 개 나란히 놓을지</b>입니다. 넘치는 각은 다음 줄과 다음 페이지로 이어집니다.</li><li><b>세로 칸 제목</b>은 첫 페이지에서 <b>각 2개 자리</b>(자동, 각 수가 적으면 1개)를 차지합니다. '칸 폭: 좁게'를 선택하면 1각만 차지합니다.</li><li><b>장단</b>을 켜면 첫 줄 맨 앞에 장단 줄이 <b>한 각 자리</b>를 차지합니다.</li><li>곁줄은 각 사이 간격 안에 들어가 한 줄 폭과 각 수에 영향이 없습니다.</li></ul></div>
+        <div class="hint"><ul class="guide-list"><li>한 단에 배치할 <b>각 수</b>입니다. 나머지 각은 다음 단이나 다음 페이지에 배치됩니다.</li><li><b>세로 칸 제목</b>은 첫 페이지에서 <b>각 2개 자리</b>(자동, 각 수가 적으면 1개)를 차지합니다. '칸 폭: 좁게'를 선택하면 1각만 차지합니다.</li><li><b>장단</b>을 켜면 첫 줄 맨 앞에 장단 줄이 <b>한 각 자리</b>를 차지합니다.</li><li>곁줄은 각 사이 간격 안에 들어가 한 줄 폭과 각 수에 영향이 없습니다.</li></ul></div>
       </div>
 
       <div class="field">
@@ -606,7 +602,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
           <input type="number" id="stackCount" min="1" max="12" value="2" style="flex:1;">
           <label class="chk"><input type="checkbox" id="stackAuto" checked> 자동</label>
         </div>
-        <div class="hint"><ul class="guide-list"><li>위에서 만든 줄(단)을 한 페이지에 <b>세로로 최대 몇 개 쌓을지</b>입니다.</li><li><b>자동</b>을 켜면 용지에 들어가는 만큼 자동으로 배치합니다. 일반적으로 켜 둡니다.</li></ul></div>
+        <div class="hint"><ul class="guide-list"><li>한 페이지에 배치할 <b>최대 단 수</b>입니다.</li><li><b>자동</b>을 선택하면 용지 크기에 맞춰 단 수를 조정합니다.</li></ul></div>
       </div>
 
       <!-- 표시 — 곁줄·테두리는 보기별(VIEW_LAYOUT_IDS), 쪽·각 번호는 두 보기가 함께 쓴다.
@@ -1770,9 +1766,9 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
         <button id="ndBack" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>돌아가기</button>
       </div>
       <aside id="ndStaffHelp" hidden>
-        <strong>이럴 때 사용하세요</strong>
-        <p>오선보를 보고 옮겨 적을 때, 율명보다 도레미가 익숙할 때 편리해요.</p>
-        <p>아래에 음표와 가사를 넣으면 위 정간보에 바로 보여요. 정간보에서 선율이나 가사를 고치면 오선보 입력이 끝나요.</p>
+        <strong>오선보 입력 및 변환</strong>
+        <p>오선보에 입력한 음표와 가사를 정간보로 변환합니다.</p>
+        <p>변환 결과는 상단 정간보에 실시간으로 표시됩니다. 정간보에서 선율이나 가사를 수정하면 오선보 입력 모드가 종료됩니다.</p>
       </aside>
       <div id="ndStaffForm" hidden>
         <label>박자<select id="ndTime"><option value="3">3/4</option><option value="4">4/4</option></select></label>
@@ -1781,7 +1777,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
         <p id="ndSummary" aria-live="polite"></p>
       </div>
       <div id="ndRegular">
-      <p class="hint">필요한 항목을 선택합니다. 선택하지 않으면 12정간·8각의 빈 악보로 시작합니다.</p>
+      <p class="hint">새 악보의 기본값은 12정간·8각입니다.</p>
       <div class="field">
         <label for="ndJangdanPreset">장단 (선택)</label>
         <select id="ndJangdanPreset">
@@ -1865,14 +1861,14 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
       </div>
       <!-- 이미 올라가 있는 악보일 때만 — 주소를 다시 찾으러 딴 데 가지 않게 -->
       <div class="field" id="pubExisting" style="display:none;">
-        <label for="pubUrl">이 악보의 주소</label>
+        <label for="pubUrl">악보 공유 주소</label>
         <div class="row">
           <input type="text" id="pubUrl" readonly style="flex:1; min-width:0;">
           <button type="button" id="pubCopy" class="pub-copy">복사</button>
         </div>
       </div>
       <!-- 왜 '갱신'이 아니라 '게시'인지 미리 말해 준다. 위 붉은 표시와 한 짝이다. -->
-      <div class="hint" id="pubForkNote" style="display:none;"><ul class="guide-list"><li>남이 올린 악보를 열어 고친 것이라 <b>원본은 바뀌지 않습니다</b> — 내 것으로 <b>새 주소</b>에 올라가고, 원래 악보가 출처로 남습니다.</li></ul></div>
+      <div class="hint" id="pubForkNote" style="display:none;"><ul class="guide-list"><li>수정본은 <b>새 주소</b>로 게시되며 원본 악보가 출처로 표시됩니다. <b>원본은 변경되지 않습니다.</b></li></ul></div>
       <!-- 앱이 못 읽는 자리가 있으면 올리기 전에 한 줄로 알려 준다. **막지는 않는다** —
            무엇을 쓰려던 것인지는 앱이 모르고, 일부러 그렇게 둔 악보일 수도 있다.
            문구는 담백하게 사실만: 무엇이 어떻게 안 된다는 설명은 여기서 할 말이 아니다. -->
@@ -1880,7 +1876,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
       <div class="field">
         <label for="pubAuthor">지은이 (선택)</label>
         <input type="text" id="pubAuthor" maxlength="60" placeholder="예: 홍길동">
-        <div class="hint">입력한 이름은 <b>공유마당 목록</b>과 <b>악보를 연 화면</b>에 표시됩니다. 별도의 본인 확인 절차가 없으므로 원하는 이름을 입력할 수 있습니다.</div>
+        <div class="hint">입력한 이름은 <b>공유마당 목록</b>과 <b>악보 화면</b>에 표시됩니다. 별도의 본인 인증은 없습니다.</div>
       </div>
       <div class="field">
         <label for="pubLicense">이용 조건</label>
@@ -1899,7 +1895,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
            끄면 주소를 아는 사람만 보는 옛 방식(unlisted)이 된다. -->
       <div class="field">
         <label class="chk"><input type="checkbox" id="pubPublic" checked> 공유마당 목록에 올리기</label>
-        <div class="hint">끄면 <b>주소를 아는 사람만</b> 볼 수 있습니다(목록에 오르지 않습니다).</div>
+        <div class="hint">선택을 해제하면 공유마당 목록에 표시되지 않으며 <b>공유 주소를 아는 사람만</b> 열람할 수 있습니다.</div>
       </div>
       <!-- 권리 확인 — **체크 한 칸 + 조항으로 가는 길 한 줄**이 전부다. 예전엔 무엇이 왜 안
            되는지를 여기서 두 줄로 설명했는데(원곡 저작권 · 남의 채보), 올리려는 사람 앞에
@@ -1911,7 +1907,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
         <label class="chk"><input type="checkbox" id="pubRights"> 이 악보를 공개할 권리가 있습니다</label>
         <div class="hint"><ul class="guide-list"><li>올릴 수 있는 악보의 범위는 <a href="policy.html" target="_blank" rel="noopener">이용약관 및 저작권 정책 →</a>에 있습니다.</li></ul></div>
       </div>
-      <div class="hint" id="pubKeyNote"><ul class="guide-list"><li>수정·삭제 열쇠는 <b>이 브라우저에만</b> 저장됩니다 — 지우면 되돌릴 수 없습니다.</li></ul></div>
+      <div class="hint" id="pubKeyNote"><ul class="guide-list"><li>게시물 수정·삭제 권한은 <b>현재 브라우저에만</b> 저장됩니다. 사이트 데이터를 삭제하면 이 권한을 복구할 수 없습니다.</li></ul></div>
       <!-- 관리자로 연 악보(#va=)일 때만 보인다. 여느 칸을 다 감추고 이것만 남기는 까닭은,
            남의 악보를 열어 둔 채 [게시]를 누르면 그 사람 것을 베낀 새 게시물이 하나 더
            생기기 때문이다. 여기서 할 수 있는 일은 '그 악보를 고쳐 같은 자리에 두는 것'
@@ -1951,7 +1947,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
         <button type="button" id="adoptSave">저장하고 열기</button>
       </div>
       <button type="button" id="adoptDiscard" class="adopt-discard">저장하지 않고 열기</button>
-      <div class="adopt-hint">저장하지 않고 열어도 열고 난 뒤 ⌘/Ctrl+Z로 지금 작업을 되돌릴 수 있습니다.</div>
+      <div class="adopt-hint">저장하지 않고 연 경우에도 ⌘/Ctrl+Z로 이전 작업을 복원할 수 있습니다.</div>
     </div>
   </div>
 
@@ -2070,7 +2066,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
               <li><b>저장</b> — 입력하는 즉시 브라우저에 자동 저장되어 새로고침해도 유지됩니다. 여러 버전을 남기려면 오른쪽 세로 막대 <b>저장</b>의 <b>임시 저장</b>(되불러오기는 <b>불러오기</b>), 다른 컴퓨터로 옮기려면 같은 메뉴의 <b>파일로 저장</b>(.jgb.json)을 이용합니다.</li>
               <li><b>인쇄·내보내기</b> — 상단바의 <b>인쇄</b> 버튼으로 인쇄(PDF 저장)하고, 오른쪽 세로 막대의 <b>출력</b>에서 PNG 이미지로 내보냅니다.</li>
             </ol>
-            <p>화면 구성이 궁금하면 아래의 <b>둘러보기 다시 시작</b>을 눌러 주요 영역을 하나씩 확인할 수 있습니다.</p>
+            <p>화면 구성과 주요 기능은 <b>둘러보기 다시 시작</b>에서 확인할 수 있습니다.</p>
           </section>
 
           <section class="help-pane" data-help="input">
@@ -2188,7 +2184,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
           <a href="https://github.com/danbinaerinHan/jeongganbo-generator"
              target="_blank" rel="noopener">GitHub</a></span>
         <!-- 도움말에서 답을 못 찾은 사람이 갈 곳. 레일 [문의·제안]과 같이 cloud.js가 여닫는다. -->
-        <a id="helpBoardLink" class="help-board" href="board.html" style="display:none">찾는 답이 없나요? 문의·제안 →</a>
+        <a id="helpBoardLink" class="help-board" href="board.html" style="display:none">자주 묻는 질문 및 문의·제안 →</a>
         <button type="button" id="helpTourBtn">둘러보기 다시 시작</button>
       </div>
     </div>
@@ -2199,9 +2195,9 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
   <div id="welcomeModal" class="modal-overlay" style="display:none;">
     <div class="modal-box welcome-box">
       <h3>우물사이</h3>
-      <p class="welcome-sub">정간보를 만들고, 인쇄하거나 저장할 수 있습니다. 필요한 기능을 확인한 뒤 새 악보를 작성할 수 있습니다.</p>
+      <p class="welcome-sub">정간보 작성·재생·인쇄를 지원합니다. [바로 시작]을 선택하면 새 문서 설정이 열립니다.</p>
       <!-- 좁은 화면(휴대전화)에서만 보인다(styles.css .welcome-mobile-note) — 편집기는 PC 기준으로 짜여 있다 -->
-      <p class="welcome-mobile-note">이 편집기는 PC의 웹 브라우저에서 사용하는 것을 권장합니다. 휴대전화 등 작은 화면에서는 일부 화면이 온전히 표시되지 않을 수 있습니다.</p>
+      <p class="welcome-mobile-note">화면이 작은 기기에서는 일부 메뉴가 잘릴 수 있습니다. 악보 편집에는 PC 사용을 권장합니다.</p>
       <div class="welcome-btns">
         <!-- 버튼 셋의 무게가 다르다(채움 / 테두리 / 글자만) — 처음 온 사람에게 권하는 길이
              하나뿐이라야 첫 화면이 고민거리가 되지 않는다. 셋 다 채우지 말 것. -->
@@ -2265,7 +2261,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
      위 그림 데이터에 이름을 붙이는 표라 그 뒤, app.js보다는 먼저 로드해야 한다 -->
 <script src="js/symbols-registry.js?v=gaya1"></script>
 <!-- 둘러보기 문구 — 사람이 직접 고치는 파일. app.js보다 먼저 로드해야 한다 -->
-<script src="js/tour-text.js"></script>
+<script src="js/tour-text.js?v=copy1"></script>
 <!-- 정악 장단 모음 — 사람이 직접 고치는 파일. 장단 창의 [장단] 칸이 이걸 읽어 목록을
      만드므로 app.js보다 먼저 로드해야 한다(기호 사전과 같은 성격). -->
 <script src="js/jangdan-presets.js"></script>
@@ -2279,7 +2275,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
 <script src="js/staff-view.js"></script>
 <script src="js/musicxml.js"></script>
 <script src="js/yul-fonts.js"></script>
-<script src="js/app.js?v=stage1"></script>
+<script src="js/app.js?v=copy1"></script>
 <!-- 악보 게시 — app.js가 내놓는 window.jgbDoc을 쓰므로 반드시 뒤에. 설정(cloud-config.js)이
      비어 있으면 cloud.js가 스스로 물러나므로 서버 없이도 앱은 예전 그대로 돈다. -->
 <script src="js/cloud-config.js"></script>
@@ -2289,8 +2285,8 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
 <!-- 이용자 세션(window.jgbUser) — 관리 세션과 짜임은 닮았지만 사는 곳(localStorage)과
      드는 길(비밀번호 없는 매직 링크)이 달라 일부러 따로 선다. 까닭은 그 파일 머리말 참고.
      cloud.js보다 **먼저** — 레일의 [계정] 버튼을 cloud.js가 이 값을 보고 여닫는다. -->
-<script src="js/user-session.js"></script>
-<script src="js/admin-session.js"></script>
-<script src="js/cloud.js"></script>
+<script src="js/user-session.js?v=copy1"></script>
+<script src="js/admin-session.js?v=copy1"></script>
+<script src="js/cloud.js?v=copy1"></script>
 </body>
 </html>

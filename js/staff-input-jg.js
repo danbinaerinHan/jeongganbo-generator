@@ -156,7 +156,7 @@
         r = O.resolve(choice, info);
         result = I.convert(xml, r.opts);
       } catch (err) {
-        showError("정간보로 옮기지 못했습니다. " + (err && err.message ? err.message : ""));
+        showError("정간보로 변환하지 못했습니다. " + (err && err.message ? err.message : ""));
         return;
       }
       syncControls(info, r);
@@ -231,7 +231,7 @@
       if (!result) return;
       if (opts.beforeLeave) opts.beforeLeave();
       try { sessionStorage.setItem(DOC_HANDOFF_KEY, JSON.stringify(result.doc)); } catch (e) {
-        showError("편집기로 넘기지 못했습니다. 브라우저 저장 공간을 쓸 수 없습니다.");
+        showError("브라우저 저장 공간에 접근할 수 없어 편집기에서 악보를 열지 못했습니다.");
         return;
       }
       location.href = EDITOR_URL;

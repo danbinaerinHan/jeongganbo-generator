@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>공연 영상 · 합주 감상 · 우물사이</title>
-<meta name="description" content="국립국악원 공연 영상과 정간보를 함께 보며 악기별 악보와 구간 반복으로 연습합니다.">
+<meta name="description" content="국립국악원 공연 영상과 정간보를 함께 제공합니다. 악기별 악보, 구간 반복, 재생 속도 조절을 지원합니다.">
 <link rel="stylesheet" href="css/styles.css?v=stage1">
 <link rel="stylesheet" href="css/listen.css?v=stage1">
 <link rel="stylesheet" href="css/concert.css?v=stage3">
@@ -13,7 +13,7 @@
 </head>
 <body class="video initializing">
 <section id="concertLoad" role="status">
-  <p id="concertStatus">공연 목록을 불러오고 있습니다.</p>
+  <p id="concertStatus">공연 목록 불러오는 중…</p>
   <div id="concertFallback" hidden>
     <button type="button" id="concertRetry">다시 시도</button>
     <a href="concert.html">곡 목록</a>
@@ -39,7 +39,7 @@
       <h2 id="programTitle">공연 영상</h2>
       <label class="program-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
-        <input type="search" id="programSearch" placeholder="곡명 또는 공연 연도" aria-label="곡명 또는 공연 연도 검색" aria-controls="programList" autocomplete="off" enterkeyhint="search">
+        <input type="search" id="programSearch" placeholder="곡명 또는 공연 연도" aria-label="곡명·공연 연도 검색" aria-controls="programList" autocomplete="off" enterkeyhint="search">
       </label>
       <button type="button" id="closeProgram" aria-label="곡 목록 닫기" autofocus hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
@@ -48,7 +48,7 @@
     <div class="program-results">
       <ul id="programList"></ul>
       <div id="programEmpty" hidden>
-        <p>일치하는 곡이 없습니다.</p>
+        <p>검색 결과가 없습니다.</p>
         <button type="button" id="clearProgramSearch">전체 목록 보기</button>
       </div>
     </div>
@@ -92,18 +92,18 @@
  </div>
  <div class="setting" id="zoomSetting" hidden>
   <label><input type="checkbox" id="largeNotes" aria-describedby="zoomHelp"> 작은 정간 확대</label>
-  <span id="zoomHelp">연주 위치를 따라 악보가 움직입니다.</span>
+  <span id="zoomHelp">재생 위치에 따라 악보가 자동으로 이동합니다.</span>
  </div>
  <div id="notice" role="status"></div>
 </section>
 <details><summary>각 시작점 조정</summary>
-<p>각을 선택하고 연주가 시작되는 순간에 ‘지금 위치로 맞추기’를 누르세요. 변경 사항은 이 브라우저에만 저장됩니다.</p>
-<div class="tune"><select aria-label="맞출 각" id="pick"></select><button id="mark" disabled>지금 위치로 맞추기</button><button id="clear" disabled>이 위치 초기화</button></div>
+<p>각을 선택한 후 해당 각의 연주가 시작될 때 ‘지금 위치로 맞추기’를 누릅니다. 설정은 현재 브라우저에만 저장됩니다.</p>
+<div class="tune"><select aria-label="조정할 각" id="pick"></select><button id="mark" disabled>지금 위치로 맞추기</button><button id="clear" disabled>이 위치 초기화</button></div>
 <p id="info" role="status"></p></details>
 <details class="sources"><summary>연주와 정간보 출처</summary>
 <p id="concertArchive">국립국악원 정악단 · <a href="https://archive.gugak.go.kr/portal/detail/searchAudioDetail?clipid=27020&amp;recording_type_code=A&amp;system_id=AA" target="_blank" rel="noopener">국악아카이브 공연 기록 A023451 ↗</a></p>
 <p id="programNote" hidden></p>
-<p id="voiceGuide" hidden>총보에서 화살표는 합주 위치를, 색은 각 악기의 연주 위치를 나타냅니다. 쉬는 악기에는 색이 표시되지 않습니다.</p>
+<p id="voiceGuide" hidden>총보의 화살표는 합주 위치를, 색상은 악기별 연주 위치를 표시합니다. 쉼표 구간에는 해당 악기의 색상이 표시되지 않습니다.</p>
 <p id="scoreCredit">국립국악원 정악보 · 우물사이 편집</p>
 <p>Kim, Han, Jeong &amp; Valero-Mas, <i>On the Automatic Recognition of Jeongganbo Music Notation</i> (2025) · Han et al., <i>Six Dragons Fly Again</i> (2026) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
 <p><a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 이용약관</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a></p>
@@ -116,14 +116,14 @@
 <div class="ls-view listeningOnly" role="group" aria-label="악보 보기"><button data-mode="focus" aria-pressed="true" class="on">각별 확대</button><button data-mode="sheet" aria-pressed="false">악보 전체</button></div>
 <div class="practiceOnly viewTools">
  <select id="instrument" aria-label="악보에 표시할 악기"><option value="">합주 총보</option></select>
- <div class="ls-view" id="ensembleLayout" role="group" aria-label="한 화면에 보이는 각 수"><button data-count="2" aria-pressed="false">2각</button><button data-count="4" class="on" aria-pressed="true">4각</button></div>
- <select id="grouping" aria-label="한 악기 악보 모아보기" hidden>
+ <div class="ls-view" id="ensembleLayout" role="group" aria-label="화면당 각 수"><button data-count="2" aria-pressed="false">2각</button><button data-count="4" class="on" aria-pressed="true">4각</button></div>
+ <select id="grouping" aria-label="파트보 배열" hidden>
    <option value="2">2각 번갈아 보기</option><option value="4">4각 한 줄</option><option value="8" selected>8각 한 줄</option>
    <option value="4x2">4각씩 두 줄</option><option value="2x2">2각씩 두 줄</option>
  </select>
 </div></div>
 <div id="board" class="practiceOnly" aria-label="연습 정간보"></div>
-<div class="practiceOnly foot"><span id="tip">오른쪽부터 읽으세요. 각을 누르면 그 위치로 이동합니다.</span><a id="yangRecording" hidden>이 각 양금 독주 →</a><b id="count" aria-live="polite"></b></div>
+<div class="practiceOnly foot"><span id="tip">정간보는 오른쪽부터 읽습니다. 각을 선택하면 해당 위치로 이동합니다.</span><a id="yangRecording" hidden>해당 각 양금 독주 →</a><b id="count" aria-live="polite"></b></div>
 <iframe id="score" title="천년만세 정간보"></iframe>
 </aside>
 </main>
@@ -140,9 +140,9 @@
 <script src="js/listen-yanggeum.js"></script>
 <script src="js/listen-bows.js?v=1"></script>
 <script src="js/concert-voices.js"></script>
-<script src="js/concert-catalog.js?v=3"></script>
-<script src="js/concert-list.js?v=1"></script>
-<script src="js/concert-practice.js?v=1"></script>
-<script src="js/concert-load.js?v=5"></script>
+<script src="js/concert-catalog.js?v=copy1"></script>
+<script src="js/concert-list.js?v=copy1"></script>
+<script src="js/concert-practice.js?v=copy1"></script>
+<script src="js/concert-load.js?v=copy1"></script>
 </body>
 </html>

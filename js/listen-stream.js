@@ -37,7 +37,7 @@
         method: "POST", credentials: "omit", cache: "no-store", signal,
         headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ num: song.num, ...data })
       });
-      if (!r.ok) throw new Error(r.status === 429 ? "잠시 후 다시 재생해 주세요." : "음원을 불러오지 못했습니다. 다시 재생해 주세요.");
+      if (!r.ok) throw new Error(r.status === 429 ? "요청이 많습니다. 잠시 후 다시 재생하세요." : "음원을 불러오지 못했습니다. 다시 재생하세요.");
       return r;
     }
     async function load(n, id) {

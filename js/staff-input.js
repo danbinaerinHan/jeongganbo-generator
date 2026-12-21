@@ -184,7 +184,7 @@
     const length = !duration || st.gap ? "" : (duration.dots ? "점" : "") +
       K.DUR_LABEL[duration.dur].replace("음표", duration.rest ? "쉼표" : "음표");
     const mi = st.mode === "name" && st.cursor > 0 && !st.gap ? MS.cursorMeasure(C.setCursor(st, st.cursor - 1)) : MS.cursorMeasure(st);
-    $("siInfo").textContent = [picked() ? "고른 음표" : "", (mi + 1) + "마디", [label, length].filter(Boolean).join(" ")]
+    $("siInfo").textContent = [picked() ? "선택한 음표" : "", (mi + 1) + "마디", [label, length].filter(Boolean).join(" ")]
       .filter(Boolean).join("  ·  ");
     $("siModeHint").textContent = lyrics.active() ? "Space 다음 음 · Esc 취소" : K.hint(st.mode, picked());
   }
@@ -469,7 +469,7 @@
   function wireActions() {
     $("siNew").addEventListener("click", function () {
       $("siFiles").close();
-      if ((hasNotes() || st.doc.title) && !window.confirm("새 악보로 시작할까요? 현재 악보와 설정은 ⌘/Ctrl + Z로 되돌릴 수 있습니다.")) return;
+      if ((hasNotes() || st.doc.title) && !window.confirm("새 악보를 만드시겠습니까? 현재 악보와 설정은 ⌘/Ctrl+Z로 복원할 수 있습니다.")) return;
       const fresh = C.createState(undefined, { mode: st.mode });
       dispatch(Object.assign(C.commit(st, fresh.doc, 0), { entry: fresh.entry, pitch: fresh.pitch }));
     });
@@ -481,7 +481,7 @@
       $("siOptions").close();
       if (!hasNotes()) { showMsg("먼저 음표를 입력하세요."); return; }
       if (!S.save(st.doc)) showMsg("이 브라우저에 저장하지 못했습니다.");
-      if (!S.handoff(X.build(st.doc), st.doc.jg)) showMsg("넘겨주지 못했습니다. [MusicXML 저장]으로 파일을 받아 불러오십시오.");
+      if (!S.handoff(X.build(st.doc), st.doc.jg)) showMsg("악보를 전달하지 못했습니다. [MusicXML 저장]으로 파일을 저장한 후 다시 불러오세요.");
     });
     $("siMidi").addEventListener("click", function () {
       $("siFiles").close();
@@ -521,15 +521,15 @@
       lyrics.stop();
       if (player.playing()) { player.stop(); return; }
       if (!dock) jg.play(false);
-      if (!player.play(st.doc)) showMsg("들려줄 음표가 없습니다. 음을 먼저 적으십시오.");
+      if (!player.play(st.doc)) showMsg("재생할 음표가 없습니다. 먼저 음표를 입력하세요.");
       focusStaff();
     });
     $("siPlayJg").addEventListener("click", function () {
       lyrics.stop();
       if (this.classList.contains("on")) { jg.play(false); return; }
       player.stop();
-      if (!hasNotes()) { showMsg("들려줄 음표가 없습니다. 음을 먼저 적으십시오."); return; }
-      if (!jg.play(true)) showMsg("정간보를 아직 준비하는 중입니다. 잠시 뒤 다시 누르십시오.");
+      if (!hasNotes()) { showMsg("재생할 음표가 없습니다. 먼저 음표를 입력하세요."); return; }
+      if (!jg.play(true)) showMsg("정간보 변환 중입니다. 잠시 후 다시 시도하세요.");
       focusStaff();
     });
   }
@@ -571,7 +571,7 @@
     if (dock) {
       $("siPiano").hidden = true;
       $("siKeysBtn").setAttribute("aria-expanded", "false");
-      $("siEmptyHint").firstElementChild.textContent = "오선을 누르거나 A–G로 입력하세요. 가사는 음표를 두 번 누르세요.";
+      $("siEmptyHint").firstElementChild.textContent = "오선 선택 또는 A–G로 음표 입력 · 음표 더블클릭으로 가사 입력";
     } else $("siJgFrame").src = $("siJgFrame").dataset.src;
     wireListen();
     window.addEventListener("resize", function () { view.redraw(); if (!dock) jg.flush(false); });

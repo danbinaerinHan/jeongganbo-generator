@@ -12,7 +12,7 @@
   // 감상 방식에서 '악기별로 듣기'를 명시한 경우만 악기별 믹서로 시작한다.
   // 공유마당의 곡 링크와 기존 북마크는 완성 음원으로 바로 열린다.
   let preferStems = new URL(location.href).searchParams.get("mix") === "stems";
-  if (preferStems) $("lsIntroDesc").textContent = "악기별 음량에서 ‘독주’를 누르면 한 악기만 들립니다. ‘음소거’를 누르면 그 악기만 빼고 들을 수 있습니다.";
+  if (preferStems) $("lsIntroDesc").innerHTML = "<b>독주</b>　선택한 악기만 재생<br><b>음소거</b>　선택한 악기를 제외하고 재생";
   const bows = window.JGB_LISTEN_BOWS.bind($("lsBows"), function () {
     if (!frameReady || !cur?.doc) return;
     frame.contentWindow.postMessage({ type: "jgb-embed-lanes", lanes: bows.visible ? null : cur.bowless }, location.origin);
@@ -181,7 +181,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     const hasTracks = !!list.childElementCount;
     $("lsNoScore").querySelector("h3").hidden = $("lsVoiceCredit").hidden = !hasTracks;
     $("lsVoiceCredit").href = $("lsPhotosLink").href;
-    $("lsNoScoreText").textContent = message + (hasTracks ? " 사진을 누르면 그 악기만 들을 수 있습니다." : "");
+    $("lsNoScoreText").textContent = message + (hasTracks ? " 악기 사진을 선택하면 해당 악기의 음원만 재생합니다." : "");
     $("lsGuide").querySelector(".tip").hidden = true;
     updateSoloButtons();
   }
@@ -211,10 +211,10 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     const guide = $("lsGuide");
     const pair = names.includes("가야금") && names.includes("거문고") ? ["가야금","거문고"] :
       names.includes("피리") && names.includes("대금") ? ["피리","대금"] : names.slice(0,2);
-    guide.innerHTML = '<div class="kicker">' + icon("head") + ' 감상 길잡이</div><h3></h3>' +
-      '<p>같은 대목을 두 악기의 독주로 번갈아 감상해 보세요. 소리가 시작될 때와 잦아들 때 어떤 차이가 들리나요?</p>' +
-      '<div class="compare"></div><div class="tip"><b>정간보에서 악기 선택</b>악기 이름을 누르면 해당 악기가 음소거됩니다. 다시 누르면 소리가 돌아옵니다.</div>';
-    guide.querySelector("h3").textContent = pair.join(pair[0] === "피리" ? "와 " : "과 ") + ",\n어떻게 다를까요?";
+    guide.innerHTML = '<div class="kicker">' + icon("head") + ' 악기별 감상</div><h3></h3>' +
+      '<p>악기를 선택하면 해당 파트만 재생합니다. ‘구간 반복’을 설정하면 같은 대목에서 악기별 음색을 비교할 수 있습니다.</p>' +
+      '<div class="compare"></div><div class="tip"><b>악기별 음소거</b>정간보에서 악기명을 선택하면 음소거되고, 다시 선택하면 해제됩니다.</div>';
+    guide.querySelector("h3").textContent = pair.length > 1 ? pair.join("·") + " 음색 비교" : (pair[0] || "악기별") + " 독주";
     for (const n of pair) {
       const b = document.createElement("button");
       b.className = "plain";
@@ -234,7 +234,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     $("lsMixTitle").hidden = $("lsInstruments").hidden = master;
     const host = master ? $("lsMaster") : $("lsInstruments");
     if (host !== $("lsMixer").parentNode) host.append($("lsMixer"));
-    const label = master ? "감상 길잡이" : "악기별 음량";
+    const label = master ? "악기 비교" : "악기별 음량";
     if ($("lsShowPanel").getAttribute("aria-label") !== label) {
       $("lsShowPanel").setAttribute("aria-label", label);
       $("lsShowPanel").innerHTML = icon(master ? "head" : "menu") + "<span>" + label + "</span>" + icon("right");
@@ -277,7 +277,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     }
     const a = seconds($("lsA")), b = seconds($("lsB"));
     if (!(b-a >= 1 && b <= cur.song.duration + .05)) {
-      $("lsB").setCustomValidity("곡 안에서 1초 이상인 구간을 지정해 주세요.");
+      $("lsB").setCustomValidity("곡의 재생 범위 안에서 1초 이상 지정하세요.");
       $("lsB").reportValidity();
       return;
     }
@@ -301,7 +301,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     const nav = $("lsGroups");
     nav.textContent = "";
     if (!songs.length) {
-      nav.innerHTML = "<p class=\"ls-empty\">지금은 감상할 수 있는 곡이 없습니다.</p>";
+      nav.innerHTML = "<p class=\"ls-empty\">재생 가능한 곡이 없습니다.</p>";
       return;
     }
     const groups = new Map();
@@ -438,7 +438,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     $("lsScoreWrap").hidden = !song.score;
     $("lsExpand").hidden = !song.score;
     $("lsAlign").hidden = !ALIGN_UI || !song.score;
-    if (!song.score) return showInstruments("이 곡은 정간보 없이 감상합니다.");
+    if (!song.score) return showInstruments("이 곡은 음원만 제공합니다.");
     Promise.all([
       service.local ? song.supplement || api("/nia/score/" + encodeURIComponent(song.score)) : service.score(song),
       service.local ? api("/nia/anchors/" + num) : {},
@@ -663,7 +663,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     const player = cur.player;
     if (player.playing) player.pause();
     else player.play().catch(function (e) {
-      if (cur.player === player && e.name !== "AbortError") alert("재생하지 못했습니다: " + e.message);
+      if (cur.player === player && e.name !== "AbortError") alert("음원 재생 오류 · " + e.message);
     });
   }
   let seekDragging = false;
@@ -870,13 +870,13 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     if (!cur || !cur.beats) return;
     const n = cur.beats.length;
     $("lsAlignState").textContent = cur.guessed
-      ? "자동으로 맞춘 위치를 보여 줍니다."
-      : "짚은 자리 " + cur.anchors.length + "곳으로 따라갑니다. (정간보 " + n + "각)";
+      ? "각 시작점 자동 설정"
+      : "시작점 " + cur.anchors.length + "개 지정 · 총 " + n + "각";
     const ng = nextGak();
     $("lsNextGak").max = String(n);
     $("lsNextGak").value = String(Math.min(n, ng + 1));
     $("lsNextGak").disabled = !cur.guessed && cur.anchors.length > 0;
-    $("lsMark").textContent = (Math.min(n, ng + 1)) + "각 시작 짚기";
+    $("lsMark").textContent = (Math.min(n, ng + 1)) + "각 시작점 지정";
     $("lsMark").disabled = ng >= n;
     const ol = $("lsAnchors");
     ol.textContent = "";
@@ -932,13 +932,13 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
         c.song.anchored = !c.guessed && c.anchors.length > 0;
         renderList();
       })
-      .catch(function (e) { $("lsAlignState").textContent = "저장하지 못했습니다: " + e.message; });
+      .catch(function (e) { $("lsAlignState").textContent = "시작점 저장 오류 · " + e.message; });
   }
   $("lsMark").addEventListener("click", markHere);
   $("lsUndo").addEventListener("click", undoMark);
   $("lsClear").addEventListener("click", function () {
     if (!cur || cur.guessed) return;
-    if (!confirm("짚은 자리를 모두 지웁니다.")) return;
+    if (!confirm("지정한 시작점을 모두 삭제하고 자동 설정으로 전환하시겠습니까?")) return;
     cur.anchors = [];
     afterAnchorChange();
   });
@@ -993,7 +993,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     $("lsGroups").innerHTML = "";
     const p = document.createElement("p");
     p.className = "ls-empty";
-    p.textContent = "곡 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+    p.textContent = "곡 목록을 불러오지 못했습니다. 잠시 후 다시 시도하세요.";
     $("lsWelcome").hidden = true;
     $("lsGroups").appendChild(p);
     console.error(e);

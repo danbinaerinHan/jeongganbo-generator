@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오선보 입력 · 우물사이</title>
-<meta name="description" content="자판으로 오선보 가락을 적고, 그대로 정간보로 옮깁니다. MusicXML 파일이 없어도 됩니다.">
+<meta name="description" content="오선보를 직접 입력하고 정간보로 변환합니다. MusicXML 파일 없이도 이용할 수 있습니다.">
 <meta name="author" content="한단비내린 (Danbinaerin Han)">
 <!-- 색 변수는 편집기와 같은 styles.css에서, 맨 윗줄(문패)·꼬리말 꼴은 공유마당과 같은 browse.css에서
      받는다. 이 페이지만의 것은 staff-input.css. -->
@@ -85,9 +85,9 @@
         <input type="text" id="siLyric" placeholder="가" aria-label="선택한 음표의 가사" maxlength="40" autocomplete="off" spellcheck="false" enterkeyhint="next" hidden>
         <!-- 빈 악보일 때만 첫 보표 아래에 뜬다(js/staff-input.js placeEmptyHint) -->
         <div id="siEmptyHint" class="si-empty-hint" hidden>
-          <p><b>오선 위를 누르면</b> 그 높이에 음표가 들어갑니다. 아래 건반을 눌러도 됩니다.</p>
-          <p>글쇠로는 <kbd>C</kbd> <kbd>D</kbd> <kbd>E</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>A</kbd> <kbd>B</kbd> = 도 레 미 파 솔 라 시, 길이는 위 줄의 <kbd>1</kbd>~<kbd>6</kbd>입니다.</p>
-          <p>잘못 넣은 음표는 눌러 고른 뒤 다른 음·길이를 누르면 바뀌고, <kbd>Esc</kbd>를 누르면 넣던 자리로 돌아갑니다.</p>
+          <p>오선에서 <b>음높이를 선택</b>하거나 아래 건반으로 음표를 입력합니다.</p>
+          <p>음높이　<kbd>C</kbd> <kbd>D</kbd> <kbd>E</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>A</kbd> <kbd>B</kbd> = 도 레 미 파 솔 라 시　·　음표 길이　<kbd>1</kbd>~<kbd>6</kbd></p>
+          <p>음표를 선택하면 음높이와 길이를 수정할 수 있습니다. <kbd>Esc</kbd>를 누르면 이전 입력 위치로 돌아갑니다.</p>
         </div>
       </div>
       <div class="si-status">
@@ -175,14 +175,14 @@
 <script src="js/staff-input-model.js"></script>
 <script src="js/staff-input-layout.js"></script>
 <script src="js/staff-input-musicxml.js"></script>
-<script src="js/staff-input-commands.js"></script>
+<script src="js/staff-input-commands.js?v=copy1"></script>
 <script src="js/staff-input-cursor.js"></script>
 <script src="js/staff-input-measures.js"></script>
-<script src="js/staff-input-keys.js"></script>
+<script src="js/staff-input-keys.js?v=copy1"></script>
 <script src="js/staff-input-store.js"></script>
-<script src="js/staff-input-render.js"></script>
+<script src="js/staff-input-render.js?v=copy1"></script>
 <script src="js/staff-input-midi.js"></script>
-<script src="js/staff-input-hot.js"></script>
+<script src="js/staff-input-hot.js?v=copy1"></script>
 <script src="js/staff-input-play.js"></script>
 <script src="js/staff-input-bars.js"></script>
 <script src="js/jangdan-presets.js"></script>
@@ -195,9 +195,9 @@
 <script src="js/mxl-import-convert.js"></script>
 <script src="js/mxl-options.js"></script>
 <script src="js/mxl-options-ui.js"></script>
-<script src="js/staff-input-jg.js"></script>
+<script src="js/staff-input-jg.js?v=copy1"></script>
 <script src="js/staff-input-lyrics.js"></script>
 <script src="js/staff-input-tools.js"></script>
-<script src="js/staff-input.js"></script>
+<script src="js/staff-input.js?v=copy1"></script>
 </body>
 </html>

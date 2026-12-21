@@ -186,10 +186,10 @@ function practicePanel(){
      link.href='listen-audio.html?solo=양금&gak='+(take.gak+1)+'#'+take.num;
      link.title='별도 녹음 · '+title+' '+(take.gak+1)+'각';
    }else link.removeAttribute('href');
-   $('tip').textContent=extraSelected()?'양금 연습용 악보입니다. 공연 편성에 양금이 따로 표기되지 않았습니다.':
+   $('tip').textContent=extraSelected()?'양금 연습용 악보 · 공연 편성표에는 양금이 명시되어 있지 않습니다.':
      next?(program.chapters?'다음 장　':'다음 곡　')+pieces[next.i].name:
-     instrument.value?instrument.value+' 악보　·　소리는 합주로 재생됩니다.':
-     lines===1&&width===2?'홀수 각은 오른쪽, 짝수 각은 왼쪽에서 읽으세요.':'오른쪽부터 읽으세요. 각을 누르면 그 위치로 이동합니다.';
+     instrument.value?instrument.value+' 파트보　·　합주 음원 재생':
+     lines===1&&width===2?'홀수 각은 오른쪽에, 짝수 각은 왼쪽에 표시합니다.':'정간보는 오른쪽부터 읽습니다. 각을 선택하면 해당 위치로 이동합니다.';
    fit();
  }
  function redraw(){
@@ -274,7 +274,7 @@ function practicePanel(){
    }else{
      expectedRate=player.getPlaybackRate();
      $('speed').value=expectedRate;
-     $('notice').textContent='이 영상에서 지원하는 속도로 재생합니다.';
+     $('notice').textContent='영상에서 지원하는 재생 속도를 적용했습니다.';
    }
  }
  function updateAddress(){
@@ -328,7 +328,7 @@ function practicePanel(){
      if(state!==1||Math.abs(t-session.t)>.65){
        if(performance.now()-session.requested<3000)return true;
        stop();pending=null;
-       $('notice').textContent='영상에서 재생 위치를 확인해 주세요.';
+       $('notice').textContent='영상의 재생 위치를 확인하세요.';
        return false;
      }
      session.seeking=false;

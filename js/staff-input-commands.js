@@ -95,7 +95,7 @@
 
   // 중간 편집은 해당 마디의 자동 쉼표만 늘이거나 줄인다. 사용자 쉼표·가사와
   // 다음 마디의 첫 박을 보존하고, 여유가 없으면 되돌리기 기록도 바꾸지 않는다.
-  const NO_ROOM = "이 마디에 자리가 부족합니다. 음표를 줄이거나 지워 주세요.";
+  const NO_ROOM = "마디의 박자 수를 초과합니다. 음표 길이를 줄이거나 음표를 삭제하세요.";
   function editMeasureTime(s, doc, at, cursor) {
     const LY = root.JGB_SI_LAYOUT, p = s.part;
     const before = events(s), after = doc.parts[p].events;
@@ -201,7 +201,7 @@
   // ----- 고른 음표 고치기 -----
   function editSelected(s, fn, needNote) {
     const ev = selected(s);
-    if (!ev) return say(s, "고른 음표가 없습니다. ← → 로 커서를 옮기십시오.");
+    if (!ev) return say(s, "선택한 음표가 없습니다. ← 또는 → 키로 커서를 이동하세요.");
     if (needNote && ev.rest) return say(s, "쉼표에는 쓸 수 없습니다.");
     let next = fn(ev);
     if (typeof next === "string") return say(s, next);

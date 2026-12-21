@@ -160,6 +160,17 @@ body.browse {
   .sc-count { width: 100%; margin-left: 0; }
 }
 
+/* 공유마당과 문의·제안의 편집기 링크를 작은 화면에서도 한 줄에 표시한다. */
+@media (max-width: 430px) {
+  body.browse .sc-top, body.browse.board .sc-top { padding-inline: 10px; gap: 8px; }
+  .sc-top .bd-nav, .sc-top .sc-topnav { gap: 8px; white-space: nowrap; }
+  .sc-top .sc-make { padding-inline: 10px; }
+}
+@media (max-width: 350px) {
+  .sc-top #brandBox img { height: 24px; }
+  .sc-top .sc-make { padding-inline: 7px; }
+}
+
 /* 합주 감상 — 국악원 정악보 중 합주 녹음이 있는 곡(js/browse.js decorateListen). 감상 서버가 있을 때만 붙는다.
    미리보기 그림 오른쪽 아래에 뜨는 강조색 알약 — 카드 안에서 따로 누를 수 있는 것은 이것 하나라서. */
 .sc-thumb { position: relative; }

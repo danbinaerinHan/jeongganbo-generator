@@ -119,8 +119,8 @@
       cb.addEventListener("change", recompute);
       lab.appendChild(cb);
       let note = "";
-      if (p.percussion) note = " — 음높이가 없는 타악이라 옮기지 않습니다";
-      else if (p.staffCount > 1) note = " — 보표 " + p.staffCount + "개 중 가장 위 보표의 주 성부만 옮깁니다";
+      if (p.percussion) note = " — 고정 음높이가 없는 타악기 파트는 변환 대상에서 제외됩니다";
+      else if (p.staffCount > 1) note = " — 보표 " + p.staffCount + "개 중 최상단 보표의 주성부만 변환합니다";
       lab.appendChild(document.createTextNode((p.name || p.id) + note));
       box.appendChild(lab);
     });
@@ -191,7 +191,7 @@
       $("siOpen").disabled = $("siSave").disabled = true;
       $("siResult").hidden = true;
       $("siOpts").open = true;
-      showError("옮길 파트를 하나 이상 선택하세요.");
+      showError("변환할 파트를 하나 이상 선택하세요.");
       return;
     }
     try {
@@ -204,14 +204,14 @@
       state.result = null;
       $("siResult").hidden = true;
       $("siOpts").open = true;
-      showError("옮기지 못했습니다. " + (err && err.message ? err.message : ""));
+      showError("정간보로 변환하지 못했습니다. " + (err && err.message ? err.message : ""));
     }
   }
 
   function start(xml, name, choice) {
     let info;
     try { info = M.analyze(xml); } catch (err) {
-      showError("MusicXML 악보로 읽지 못했습니다. " + (err && err.message ? err.message : ""));
+      showError("MusicXML 악보 파일을 읽지 못했습니다. " + (err && err.message ? err.message : ""));
       return;
     }
     state = { xml: xml, info: info, name: name, result: null, frame: choice || {} };
@@ -248,7 +248,7 @@
   async function openInEditor() {
     if (!state.result) return;
     if (typeof CompressionStream === "undefined") {
-      showError("이 브라우저에서는 편집기로 바로 넘길 수 없습니다. .jgb.json 파일로 저장한 뒤 편집기에서 불러오십시오.");
+      showError("이 브라우저에서는 편집기로 직접 전송할 수 없습니다. 정간보 파일(.jgb.json)로 저장한 후 편집기에서 불러오세요.");
       return;
     }
     track("staff_import_open");
@@ -284,7 +284,7 @@
       } catch (err) { xml = null; }
     }
     if (xml) start(xml, "입력한 오선보", choice);
-    else showError("넘겨받은 오선보가 없습니다. 파일을 골라 주십시오.");
+    else showError("전달된 오선보가 없습니다. 변환할 파일을 선택하세요.");
   }
 
   function fillOptions() {
@@ -302,7 +302,7 @@
     document.querySelectorAll("input[name=siMode]").forEach(function (r) { r.addEventListener("change", recompute); });
     ["siHwang", "siLyrics"].forEach(function (id) { $(id).addEventListener("change", recompute); });
     $("siOpen").addEventListener("click", function () {
-      openInEditor().catch(function (err) { showError("편집기로 넘기지 못했습니다. " + (err && err.message ? err.message : "")); });
+      openInEditor().catch(function (err) { showError("편집기에서 악보를 열지 못했습니다. " + (err && err.message ? err.message : "")); });
     });
     $("siSave").addEventListener("click", saveFile);
     takeHandoff();

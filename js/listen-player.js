@@ -119,7 +119,7 @@
     ref.addEventListener("timeupdate", function () { if (ref.paused) onTick(time(), false); });
     const ready = new Promise(function (ok, no) {
       ref.addEventListener("loadedmetadata", function () { ok(cut || ref.duration); }, { once: true });
-      ref.addEventListener("error", function () { no(new Error("음원을 읽지 못했습니다")); }, { once: true });
+      ref.addEventListener("error", function () { no(new Error("음원을 불러오지 못했습니다.")); }, { once: true });
     });
 
     return {

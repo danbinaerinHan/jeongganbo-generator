@@ -77,7 +77,7 @@
 
   function send(to, btn, errBox, label) {
     err(errBox, "");
-    busy(btn, true, "보내는 중…");
+    busy(btn, true, "발송 중…");
     return U.sendLink(to).then(function () {
       track("login_send");
       showSent(to);
@@ -94,7 +94,7 @@
       e.preventDefault();
       const to = $("lgEmail").value.trim();
       if (!to) return;
-      send(to, $("lgGo"), "lgErr", "메일로 링크 받기");
+      send(to, $("lgGo"), "lgErr", "로그인 링크 받기");
     });
 
     $("lgResend").addEventListener("click", function () {
@@ -115,7 +115,7 @@
     $("lgCodeForm").addEventListener("submit", function (e) {
       e.preventDefault();
       const code = $("lgCode").value.replace(/\D/g, "");
-      if (code.length < 6) { err("lgErr2", "여섯 자리 번호를 입력하십시오."); return; }
+      if (code.length < 6) { err("lgErr2", "인증번호 6자리를 입력하세요."); return; }
       err("lgErr2", "");
       busy($("lgCodeGo"), true, "확인하는 중…");
       U.verifyCode(email, code).then(function (s) {
@@ -125,17 +125,17 @@
       }).catch(function (ex) {
         // 서버는 만료와 오타를 같은 오류로 준다(번호를 훑어 맞히지 못하게) — 여기서
         // 지어내지 말고 둘 다일 수 있다고 그대로 적는다.
-        err("lgErr2", "번호가 일치하지 않거나 유효 시간이 지났습니다. 다시 요청하십시오.");
+        err("lgErr2", "인증번호가 일치하지 않거나 만료되었습니다. 인증 메일을 다시 요청하세요.");
       }).then(function () {
-        busy($("lgCodeGo"), false, "번호로 들어가기");
+        busy($("lgCodeGo"), false, "인증번호로 로그인");
       });
     });
 
     $("lgOut").addEventListener("click", function () {
-      busy($("lgOut"), true, "나가는 중…");
+      busy($("lgOut"), true, "로그아웃 중…");
       U.signOut().then(function () {
         track("logout");
-        busy($("lgOut"), false, "나가기");
+        busy($("lgOut"), false, "로그아웃");
         show("lgAsk");
         $("lgEmail").focus();
       });

@@ -81,8 +81,8 @@
       if (lbl) lbl.textContent = s ? "내 계정" : "계정";
       a.classList.toggle("on", !!s);
       a.setAttribute("data-tip", s
-        ? "내 계정\n· " + (s.email || "들어와 있습니다")
-        : "계정\n· 전자우편으로 링크를 받아 들어옵니다 (비밀번호 없음)\n· 계정 없이도 악보를 만들고 올리는 일은 그대로 됩니다");
+        ? "내 계정\n· " + (s.email || "로그인 상태")
+        : "계정\n· 이메일 인증으로 로그인\n· 로그인 없이 악보 작성 및 게시 가능");
     });
   })();
 
@@ -104,7 +104,7 @@
     if (br) br.style.display = "none";   // 목록도 서버가 있어야 뜻이 있다
     if (HASH_RE.test(location.hash)) {
       stripHash();
-      alert("이 주소의 악보를 여는 기능이 아직 켜져 있지 않습니다.");
+      alert("현재 공유 주소로 악보를 열 수 없습니다.");
     }
     return;
   }
@@ -195,7 +195,7 @@
     return navigator.clipboard.writeText(text).then(function () {
       alert(okMsg);
     }).catch(function () {
-      prompt("자동 복사가 차단되어 있습니다. 아래 주소를 직접 복사하십시오.", text);
+      prompt("공유 주소를 자동으로 복사할 수 없습니다. 아래 주소를 직접 복사하세요.", text);
     });
   }
 
@@ -272,7 +272,7 @@
     const el = $("pubSyntax");
     if (!el) return;
     const n = badCount() || 0;
-    el.textContent = n ? ("문법이 틀린 곳이 " + n + "군데 있습니다.") : "";
+    el.textContent = n ? ("입력 문법 오류 " + n + "건") : "";
     el.style.display = n ? "" : "none";
   }
 
@@ -353,8 +353,8 @@
     const done = function () { setBusy(false); };
     const fail = function (e) { setBusy(false); alert((e && e.message) || "게시하지 못했습니다."); };
     const whereNote = isPublic
-      ? "• 공유마당 목록에 올라갑니다\n"
-      : "• 주소를 아는 사람만 볼 수 있습니다(목록에 오르지 않습니다)\n";
+      ? "• 공개 범위 · 공유마당에 공개\n"
+      : "• 공개 범위 · 공유 주소를 아는 사람만 열람 가능(목록 비공개)\n";
 
     // 그림을 먼저 뜬 뒤 올린다. 못 떠도(null) 그냥 올린다 — 카드에 그림만 안 보일 뿐이다.
     makeThumb().then(function (thumb) {
@@ -365,7 +365,7 @@
           rememberPub(id, tok, window.jgbDoc.title(), isPublic);
           track("publish_update");
           done(); closePubModal();
-          return copyText(scoreUrl(id), "악보를 갱신했습니다.\n주소는 그대로입니다(복사되었습니다).");
+          return copyText(scoreUrl(id), "악보를 갱신하고 기존 공유 주소를 복사했습니다.");
         });
       }
       return rpc("publish_score", {
@@ -385,8 +385,8 @@
         track("publish", { v: isPublic ? "public" : "unlisted" });
         done(); closePubModal();
         return copyText(scoreUrl(r.id),
-          "악보를 게시했습니다. 주소가 복사되었습니다.\n\n" + whereNote +
-          "• 수정·삭제 열쇠는 이 브라우저에만 저장됩니다 — 지우면 되돌릴 수 없습니다");
+          "악보를 게시하고 공유 주소를 복사했습니다.\n\n" + whereNote +
+          "• 수정·삭제 권한은 현재 브라우저에만 저장됩니다. 사이트 데이터를 삭제하면 이 권한을 복구할 수 없습니다.");
       });
     }).catch(fail);
   }
@@ -395,16 +395,16 @@
     const id = window.jgbDoc.pubId();
     const tok = tokenFor(id);
     if (!tok) return;
-    if (!confirm("게시한 악보를 내립니다.\n주소를 나눠 준 사람은 더 이상 볼 수 없게 됩니다. 계속할까요?")) return;
+    if (!confirm("악보 게시를 중단하시겠습니까?\n기존 공유 주소로는 더 이상 악보를 열람할 수 없습니다.")) return;
     setBusy(true);
     rpc("delete_score", { p_id: id, p_token: tok }).then(function () {
       forgetPub(id);
       window.jgbDoc.setPubId(null);
       track("publish_delete");
       setBusy(false); closePubModal();
-      alert("게시를 내렸습니다.\n지금 편집 중인 악보는 그대로 남아 있습니다.");
+      alert("게시를 중단했습니다.\n편집 중인 악보는 유지됩니다.");
     }).catch(function (e) {
-      setBusy(false); alert((e && e.message) || "내리지 못했습니다.");
+      setBusy(false); alert((e && e.message) || "게시를 중단하지 못했습니다.");
     });
   }
 
@@ -438,9 +438,9 @@
       // 메모가 스스로 무엇을 고쳤는지 말하므로 여기서 되풀이하지 않는다('표기를 교정한 판'
       // + '표기 자동 교정 —'이 겹쳐 읽혔다). 메모 끝의 도구 이름은 게시자에게 쓸모가 없어 뗀다.
       $("cbText").textContent =
-        "운영자가 고친 판입니다 (v" + ae.ver + ")" +
+        "운영자 수정본 (v" + ae.ver + ")" +
         (ae.note ? " · " + String(ae.note).replace(/\s*\(tools\/[^)]*\)\s*$/, "") : "") +
-        (mine ? " — 되돌리기를 요구하시려면 [문의]로 알려 주세요" : "");
+        (mine ? " · 이전 버전 복원 요청은 [문의]에서 접수합니다." : "");
       // 내 악보라도 이때는 연락할 길이 있어야 한다(원상회복 요구) — [신고]를 살려 둔다
       const rep0 = $("cbReport");
       rep0.style.display = "";
@@ -458,10 +458,10 @@
       org.style.display = forkOf ? "" : "none";
       if (forkOf) org.href = scoreUrl(forkOf);
     }
-    const forkNote = forkOf ? " · 다른 악보를 바탕으로 만든 악보입니다" : "";
+    const forkNote = forkOf ? " · 원본 악보 있음" : "";
     $("cbText").textContent = mine
-      ? ("내가 게시한 악보입니다" + who + forkNote + " — 수정한 뒤 오른쪽 [게시]에서 같은 주소로 갱신할 수 있습니다")
-      : ("공유받은 악보입니다" + who + lic + forkNote + " — 편집한 내용은 원본에 반영되지 않습니다");
+      ? ("내가 게시한 악보" + who + forkNote + " · [게시]에서 갱신하면 기존 공유 주소가 유지됩니다.")
+      : ("공유 악보" + who + lic + forkNote + " · 수정 사항은 원본에 반영되지 않습니다.");
     // 내가 올린 악보를 나에게 신고하라고 할 일은 없다
     const rep = $("cbReport");
     rep.style.display = mine ? "none" : "";
