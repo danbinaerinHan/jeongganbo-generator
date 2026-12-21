@@ -54,11 +54,11 @@
        서버(list_scores의 p_author/p_author_not)가 거른다 — 69곡을 최신순에 섞으면 사람들이
        올린 악보가 통째로 묻혀서 선반을 따로 뒀다. 정렬(.sc-sorts)과 층위가 다르므로 탭 꼴. -->
   <div class="sc-tabs">
-    <button type="button" class="sc-tab on" data-tab="all">올라온 악보</button>
-    <button type="button" class="sc-tab" data-tab="ngc">국악원 정악보</button>
+    <button type="button" disabled class="sc-tab on" data-tab="all">올라온 악보</button>
+    <button type="button" disabled class="sc-tab" data-tab="ngc">국악원 정악보</button>
     <!-- 교과서 표준악보(2026-11-18) — 『교과서 표준악보집』(2022)의 단소·소금 정간보 42곡.
          tools/publish-edu-standard.mjs가 지은이 EDU_AUTHOR로 올린다(js/browse.js). -->
-    <button type="button" class="sc-tab" data-tab="edu">교과서 표준악보</button>
+    <button type="button" disabled class="sc-tab" data-tab="edu">교과서 표준악보</button>
   </div>
 
   <!-- 탭마다 안내문이 다르다(js/browse.js가 표시를 갈아끼움). 국악원 탭의 출처·이용 조건
@@ -72,10 +72,10 @@
   <span class="sc-lead-src">자료 출처: 국립국악원, 『국악교육안내서 4: 2022 개정 교육과정 국립국악원 교과서 표준악보집』(2022)</span></p>
 
   <div class="sc-controls">
-    <input type="search" id="scSearch" class="sc-search" placeholder="제목·지은이로 찾기" autocomplete="off">
+    <input type="search" disabled id="scSearch" class="sc-search" placeholder="제목·지은이로 찾기" autocomplete="off">
     <div class="sc-sorts">
-      <button type="button" class="sc-sort on" data-sort="recent">최신순</button>
-      <button type="button" class="sc-sort" data-sort="popular">많이 본 순</button>
+      <button type="button" disabled class="sc-sort on" data-sort="recent">최신순</button>
+      <button type="button" disabled class="sc-sort" data-sort="popular">많이 본 순</button>
     </div>
     <span id="scCount" class="sc-count"></span>
   </div>
@@ -98,6 +98,6 @@
 <script src="js/analytics.js"></script>
 <script src="js/cloud-config.js"></script>
 <script src="js/listen-service.js"></script>
-<script src="js/browse.js?v=listen3"></script>
+<script src="js/browse.js?v=listen4"></script>
 </body>
 </html>

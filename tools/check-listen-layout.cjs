@@ -65,6 +65,17 @@ async function check(p) {
   }
 
   await resize(phone);
+  // Check that a tap on the newly visible score list tab works while scripts are still arriving.
+  const stubList = r=>r.fulfill({json:{items:[],total:0},headers:{'access-control-allow-origin':'*'}});
+  await p.route('**/rest/v1/rpc/list_scores',stubList);
+  await p.route('**/js/browse.js*',async r=>{
+    await new Promise(done=>setTimeout(done,350));
+    await r.continue();
+  },{times:1});
+  await p.goto(new URL('browse.html',base).href,{waitUntil:'commit'});
+  await p.tap('.sc-tab[data-tab=ngc]');
+  assert.ok(await p.isVisible('#scLeadNgc'));
+  await p.unroute('**/rest/v1/rpc/list_scores',stubList);
   await open('index.html');
   const menu = async selector=>p.locator(selector).evaluateAll(items=>items.map(a=>a.getAttribute('href')));
   assert.deepEqual(await menu('.hm-main>.hm-doors .hm-door'),['#edit','listen.html','browse.html']);
@@ -89,10 +100,20 @@ async function check(p) {
   await p.tap('.ls-links a[href="listen.html"]');
   await p.tap('.choice.concert');
   await p.waitForFunction(()=>typeof drawn!=='undefined' && drawn);
+  // A cached editor can finish before the audio script. Its ready message must still reach the parent.
+  await p.route('**/js/listen.js*', async r=>{
+    await new Promise(done=>setTimeout(done,500));
+    await r.continue();
+  },{times:1});
   await open('listen.html?gak=2#0005');
   await p.waitForURL('**/listen-audio.html?gak=2#0005');
   await p.waitForSelector('.ls-item.on[data-num="0005"]',{state:'attached'});
   assert.ok(await p.isChecked('input[name=lsSrc][value=master]'));
+  await p.waitForFunction(()=>{
+    const frame=document.querySelector('#lsScore');
+    return getComputedStyle(frame).visibility==='visible' &&
+      frame.contentDocument.querySelector('.ef-cur text.ef-name')?.textContent;
+  });
   await open('listen-audio.html');
   await p.waitForSelector('#lsArt svg');
   await p.tap('#lsBrowse');

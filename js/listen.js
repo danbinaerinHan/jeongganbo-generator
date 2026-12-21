@@ -858,6 +858,9 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     }
   });
 
+  // 편집기가 캐시에 있어도 첫 준비 신호를 놓치지 않도록 수신기를 연결한 뒤 연다.
+  frame.src = frame.dataset.src || frame.src;
+
   // ---------- 각 맞춤 ----------
   function nextGak() {
     if (!cur.guessed && cur.anchors.length) return cur.anchors[cur.anchors.length - 1].gak + 1;

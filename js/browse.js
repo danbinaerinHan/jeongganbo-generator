@@ -321,6 +321,8 @@
     if (q0) { q = q0; $("scSearch").value = q0; }
   } catch (e) {}
 
+  // 첫 화면에서 바로 넘어올 때 탭과 검색이 작동하는 시점부터 입력을 받는다.
+  document.querySelectorAll(".sc-tab, .sc-sort, #scSearch").forEach(el => { el.disabled = false; });
   track("browse_open");
   load(true);
 })();
