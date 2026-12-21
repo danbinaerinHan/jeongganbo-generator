@@ -39,19 +39,51 @@
     return a;
   }
 
+  function thumbnail(program) {
+    const box = make('span','program-thumbnail');
+    const image = make('img','');
+    image.alt = '';
+    image.width = 320;
+    image.height = 180;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.referrerPolicy = 'no-referrer';
+    const base = 'https://i.ytimg.com/vi/' + (program.video || program.id) + '/';
+    // 대체 장면이 없으면 대표 이미지, 외부 이미지가 차단되면 재생 기호를 표시한다.
+    const standard = base + 'mqdefault.jpg';
+    image.onerror = () => {
+      if (image.src !== standard) image.src = standard;
+      else image.remove();
+    };
+    image.src = program.thumbnail ? base + program.thumbnail + '.jpg' : standard;
+    const seconds = program.playSeconds;
+    const duration = make('span','program-time',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'));
+    duration.title = '연주 시간';
+    box.append(image,duration);
+    return box;
+  }
+
   function row(program) {
     const item = make('li','program-row');
     item.dataset.program = program.id;
     const title = program.label || program.title, parts = program.movements || [];
     const start = link(program);
-    const play = make('span','program-play');
-    play.setAttribute('aria-hidden','true');
     const heading = make('span','program-heading');
-    heading.append(make('strong','',title),make('small','',program.date+'　'+program.event.replace(/^국립국악원 /,'')));
-    const seconds = program.playSeconds;
-    const duration = make('span','program-time',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'));
-    duration.title = '연주 시간';
-    start.append(play,heading);
+    const info = make('small','');
+    info.append(make('span','',program.date),make('span','',program.event.replace(/^국립국악원 /,'')));
+    heading.append(make('strong','',title),info);
+
+    const lineup = make('span','program-lineup');
+    lineup.id = 'lineup-' + program.id;
+    const names = make('span','program-instruments');
+    const instruments = program.instruments.map(name => make('span','',name));
+    instruments.forEach((el,i) => {
+      if (i) names.append(' ');
+      names.append(el);
+    });
+    lineup.append(make('b','','편성'),' ',names);
+    start.setAttribute('aria-describedby',lineup.id);
+    start.append(thumbnail(program),heading,lineup);
     item.append(start);
     if (program.id === current?.id) item.classList.add('is-current');
     const partLinks = parts.map((_,i) => link(program,i));
@@ -60,23 +92,24 @@
       group.append(...partLinks);
       item.append(group);
     }
-    item.append(duration);
-    const fields = [title,program.title,program.date,program.event,...(program.aliases || [])].map(text);
-    const names = parts.map(name => ({short:text(name),full:text(program.title+name)}));
-    return {item,fields,names,partLinks};
+    const fields = [title,program.title,program.date,program.event,...(program.aliases || []),...program.instruments].map(text);
+    const movements = parts.map(name => ({short:text(name),full:text(program.title+name)}));
+    return {item,fields,movements,partLinks,instruments};
   }
 
   let rows;
   function filter() {
     const terms = search.value.normalize('NFC').split(/\s+/).map(text).filter(Boolean);
     let matches = 0;
-    for (const {item,fields,names,partLinks} of rows) {
+    for (const {item,fields,movements,partLinks,instruments} of rows) {
       const remaining = terms.filter(term => !fields.some(field => field.includes(term)));
-      const match = names.map(name => remaining.every(term => name.full.includes(term)));
+      const match = movements.map(name => remaining.every(term => name.full.includes(term)));
       item.hidden = !!remaining.length && !match.some(Boolean);
       if (!item.hidden) matches++;
+      instruments.forEach(el => el.classList.toggle('is-match',
+        terms.some(term => text(el.textContent).includes(term))));
       partLinks.forEach((a,i) => a.classList.toggle('is-match',
-        match[i] && (remaining.length > 0 || terms.some(term => names[i].short.includes(term)))));
+        match[i] && (remaining.length > 0 || terms.some(term => movements[i].short.includes(term)))));
     }
     $('programEmpty').hidden = matches > 0;
     $('programCount').textContent = matches ? '목록 '+matches+'개' : '검색 결과가 없습니다.';
@@ -92,7 +125,7 @@
     if (event.key !== 'Enter' || event.isComposing) return;
     event.preventDefault();
     const first = list.querySelector('li:not([hidden])');
-    if (first) (first.querySelector('.is-match') || first.querySelector('a')).focus();
+    if (first) (first.querySelector('.program-piece.is-match') || first.querySelector('a')).focus();
     else $('clearProgramSearch').focus();
   });
   $('clearProgramSearch').onclick = () => {

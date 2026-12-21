@@ -18,6 +18,9 @@ async function check(p) {
   p.on('pageerror',e=>errors.push(e.message));
   // Isolate the score UI from the remote player. The separate audio page uses local tracks.
   await p.route('https://www.youtube.com/iframe_api',r=>r.fulfill({contentType:'text/javascript',body:''}));
+  // 썸네일과 외부 플레이어의 로딩을 분리한다. 첫 공연은 이미지가 차단된 경우도 확인한다.
+  await p.route('https://i.ytimg.com/vi/**',r=>r.request().url().includes('/YYGyC1qnr78/')
+    ? r.abort() : r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"/>'}));
   const open = path=>p.goto(new URL(path,base).href,{waitUntil:'domcontentloaded'});
   async function resize([width,height]) {
     await p.setViewportSize({width,height});
@@ -131,18 +134,34 @@ async function check(p) {
   }
   await resize(phone);
   assert.deepEqual(await p.locator('[data-program="WPulqJMLf4E"] .program-piece').allTextContents(),['1장','3장','4장']);
+  await p.waitForSelector('[data-program="YYGyC1qnr78"] .program-thumbnail img',{state:'detached'});
+  assert.ok(await p.isVisible('[data-program="YYGyC1qnr78"] .program-thumbnail .program-time'));
+  assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.program-row')].every(row=>
+    row.querySelector('.program-instruments').children.length && row.querySelector('.program-thumbnail'))));
+  const sharedVideo = await p.getAttribute('[data-program="Da_GbWOnw8E-pyeong"] img','src');
+  assert.equal(sharedVideo,'https://i.ytimg.com/vi/Da_GbWOnw8E/mqdefault.jpg');
+  assert.notEqual(await p.getAttribute('[data-program="Da_GbWOnw8E"] img','src'),sharedVideo);
+  await p.fill('#programSearch','생황');
+  assert.equal(await p.locator('.program-row:visible').count(),1);
+  assert.equal(await p.locator('.program-row:visible .program-instruments .is-match').textContent(),'생황');
+  await p.press('#programSearch','Enter');
+  assert.ok(await p.locator('[data-program="TVgonc_yATI"] .program-work:focus').count());
+  await p.fill('#programSearch','양금 타령 2016');
+  assert.equal(await p.locator('.program-row:visible').count(),2);
+  await p.press('#programSearch','Enter');
+  assert.equal(await p.locator('.program-piece:focus').textContent(),'타령');
   await p.fill('#programSearch','없는악곡');
   await p.tap('#clearProgramSearch');
   await p.fill('#programSearch','평조회상 2024 군악');
   assert.equal(await p.locator('.program-row:visible').count(),1);
-  assert.equal(await p.locator('.program-row:visible .is-match').textContent(),'군악');
-  const link=new URL(await p.locator('.program-row:visible .is-match').getAttribute('href'),base);
+  assert.equal(await p.locator('.program-row:visible .program-piece.is-match').textContent(),'군악');
+  const link=new URL(await p.locator('.program-row:visible .program-piece.is-match').getAttribute('href'),base);
   assert.equal(link.searchParams.get('v'),'Da_GbWOnw8E-pyeong');
   assert.equal(link.searchParams.get('piece'),'8');
   await p.fill('#programSearch','양청도드리');
   p.off('request',trackConcerts);
   assert.deepEqual(fetched,[]);
-  await p.tap('.program-row:visible .is-match');
+  await p.tap('.program-row:visible .program-piece.is-match');
   await p.waitForFunction(()=>typeof drawn!=='undefined' && drawn);
   assert.equal(await p.evaluate(()=>which),1);
   await p.tap('#program');
@@ -263,8 +282,8 @@ async function check(p) {
   await p.selectOption('#instrument','해금');
   assert.ok(!await p.isVisible('#lsBows'));
   await p.tap('#program');
-  await p.fill('#programSearch','수제천 3장');
-  const nextPiece=new URL(await p.locator('.program-row:visible .is-match').getAttribute('href'),base);
+  await p.fill('#programSearch','수제천 좌고 3장');
+  const nextPiece=new URL(await p.locator('.program-row:visible .program-piece.is-match').getAttribute('href'),base);
   assert.equal(nextPiece.searchParams.get('instrument'),'해금');
   assert.equal(nextPiece.hash,'#practice');
   assert.equal(nextPiece.searchParams.get('piece'),'2');
