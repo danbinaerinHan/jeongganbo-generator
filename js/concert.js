@@ -38,25 +38,26 @@ $('program').onchange=()=>{
  location.assign(url);
 };
 $('chapters').style.setProperty('--count',Math.min(4,pieces.length));
-if(program!==programs[0]){
+const cheon=program.id==='YYGyC1qnr78';
+if(!cheon){
  document.title=$('program').selectedOptions[0].text+' · 우물사이';
  document.querySelector('.heading h2').textContent=program.title;
  frame.title=program.title+' 정간보';
  const credit=(program.event||'국립국악원 토요명품공연')+'　'+program.date;
  document.querySelector('.credit span').textContent=credit;
- const source=document.querySelectorAll('.sources p');
- source[0].textContent=credit+' 영상과 소리는 국립국악원 YouTube에서 재생합니다.';
- if(yeoneum)source[1].textContent='양옆의 화살표는 합주 진행을, 색은 악기별 위치를 보여 줍니다. 쉬는 동안에는 색이 사라집니다. 연음에서 구별되는 선율은 따로 맞추고, 소리가 겹쳐 구별하기 어려운 곳은 공통 박자를 따릅니다. 한 악기만 펼치면 화살표도 그 악기를 따라갑니다.';
- source[2].textContent=program.note;
- const books=pieces[0].cols.filter(c=>['해금','아쟁'].includes(c.name)).map(c=>'『'+c.name+'정악보』');
- source[3].textContent='국립국악원 정악보를 우물사이 정간보로 변환했습니다.'+(books.length?' 활 방향은 '+books.join('와 ')+'를 참고했습니다.':'');
- if(pieces.length===1)document.querySelector('.row b').textContent='연주 시작';
- if(program.chapters)document.querySelector('.row b').textContent='장별 이동';
+ $('concertArchive').hidden=true;
 }
-if(performer){
- document.querySelectorAll('.sources p')[1].append(' 양금은 율명과 타점이 함께 뚜렷한 곳에서만 위치를 따로 맞췄습니다.');
- document.querySelectorAll('.sources p')[3].append(' 양금은 '+performer+'의 연주이며, 악보는 국립국악원 『양금정악보』(2025)를 따랐습니다.');
+if(program.chapters)$('chaptersTitle').textContent='장별 이동';
+else if(pieces.length===1)$('chaptersTitle').textContent='연주 시작';
+if(program.note){
+ $('programNote').textContent=program.note;
+ $('programNote').hidden=false;
 }
+$('voiceGuide').hidden=!yeoneum;
+const books=pieces[0].cols.filter(c=>['해금','아쟁'].includes(c.name))
+ .map(c=>'『'+(cheon?'2021 ':'')+c.name+'정악보』');
+if(books.length)$('scoreCredit').append(' · 활 표시 '+books.join(', '));
+if(performer)$('scoreCredit').append(' · 양금 연주 '+performer+' · 국립국악원 『양금정악보』(2025)');
 if(timing.video!==id||timing.pieces.length!==pieces.length)throw Error('영상 정렬 자료 불일치');
 const rows=timing.pieces.flatMap((entry,i)=>{
  const p=pieces[i];
@@ -192,7 +193,7 @@ window.addEventListener('message',e=>{
 function describe(){
  const g=Number($('pick').value),mark=starts[which]+g;
  const t=pieces[which].anchors[g].t;
- $('info').textContent=(edits[mark]==null?'연주 분석　':'지정한 시각　')+precise(t);
+ $('info').textContent=(edits[mark]==null?'기본 시각　':'조정한 시각　')+precise(t);
  $('clear').disabled=edits[mark]==null;
 }
 function show(t){
@@ -302,7 +303,7 @@ function sections(){
    b.dataset.start=start;b.dataset.end=end;
    const range=(start+1)+'–'+(end+1)+'각';
    b.textContent=byChapter?(j+1)+'장':range;
-   b.title=range+' · '+precise(p.anchors[start].t);
+   b.title=range+' · '+fmt(p.anchors[start].t);
    b.onclick=()=>selectRange(which,start,end);
    return b;
  }));
@@ -310,7 +311,7 @@ function sections(){
 function chapters(){
  $('chapters').replaceChildren(...pieces.map((p,i)=>{
    const b=document.createElement('button'), tm=document.createElement('time');
-   tm.textContent=precise(p.anchors[0].t);b.append(p.name,tm);
+   tm.textContent=fmt(p.anchors[0].t);b.append(p.name,tm);
    b.classList.toggle('active',i===which);b.setAttribute('aria-pressed',String(i===which));
    b.onclick=()=>selectRange(i,0,p.beats.length-1);return b;
  }));
@@ -385,7 +386,8 @@ function videoError(code){
  practice.stop();$('startPractice').disabled=true;
  ready=false;held=true;pending=null;$('mark').disabled=true;$('retry').hidden=$('startOver').hidden=false;
  delete $('openVideo').dataset.at;
- warning('영상 재생이 멈췄습니다. 다시 연결하거나 위 링크에서 선택한 위치를 여세요. (YouTube '+code+')');
+ console.warn('YouTube',code);
+ warning('영상 재생이 멈췄습니다. 다시 연결하거나 YouTube에서 열어 주세요.');
  show(at);
 }
 function onYouTubeIframeAPIReady(){

@@ -7,7 +7,7 @@
 <meta name="description" content="국립국악원 공연 영상과 정간보를 함께 보며 악기별 악보와 구간 반복으로 연습합니다.">
 <link rel="stylesheet" href="css/styles.css?v=stage1">
 <link rel="stylesheet" href="css/listen.css?v=stage1">
-<link rel="stylesheet" href="css/concert.css?v=stage1">
+<link rel="stylesheet" href="css/concert.css?v=stage2">
 <link rel="stylesheet" href="css/concert-score.css?v=stage1">
 </head>
 <body class="video initializing">
@@ -53,8 +53,8 @@
 <div class="controls" id="controls">
 <div class="credit"><span>국립국악원 토요명품공연　2016. 4. 9.</span><a id="openVideo" href="https://www.youtube.com/watch?v=YYGyC1qnr78" target="_blank" rel="noopener">국립국악원 YouTube ↗</a></div>
 <p id="msg" role="status" hidden></p><button id="retry" hidden>선택 위치 다시 연결</button> <button id="startOver" hidden>영상 처음부터 연결</button>
-<div class="row"><b>곡별 이동</b><span>연주 음향에 맞춘 정간보</span></div>
-<div id="chapters"></div>
+<b id="chaptersTitle">곡별 이동</b>
+<div id="chapters" role="group" aria-labelledby="chaptersTitle"></div>
 <div id="sections" role="group" aria-label="구간 이동" hidden></div>
 <section id="practiceTools" class="practiceOnly" aria-label="연습 설정">
  <div class="setting">
@@ -71,15 +71,15 @@
  </div>
  <div id="notice" role="status"></div>
 </section>
-<details><summary>영상에 맞춰 각 시작 위치 조정</summary>
-<p>영상에서 각이 시작될 때 해당 각을 선택하고 ‘지금 위치로 맞추기’를 누르세요. 조정한 시각은 이 브라우저에만 저장됩니다.</p>
+<details><summary>각 시작점 조정</summary>
+<p>각을 선택하고 연주가 시작되는 순간에 ‘지금 위치로 맞추기’를 누르세요. 변경 사항은 이 브라우저에만 저장됩니다.</p>
 <div class="tune"><select aria-label="맞출 각" id="pick"></select><button id="mark" disabled>지금 위치로 맞추기</button><button id="clear" disabled>이 위치 초기화</button></div>
 <p id="info" role="status"></p></details>
 <details class="sources"><summary>연주와 정간보 출처</summary>
-<p>국립국악원 정악단의 2016년 4월 9일 토요명품공연입니다. 영상과 소리는 국립국악원 YouTube에서 재생합니다. <a href="https://archive.gugak.go.kr/portal/detail/searchAudioDetail?clipid=27020&amp;recording_type_code=A&amp;system_id=AA" target="_blank" rel="noopener">국악아카이브 공연 기록 A023451 ↗</a></p>
-<p>악보의 율명과 연주에서 들리는 음높이, 소리가 시작되는 시점을 대조해 정간을 맞췄습니다. 한 음을 길게 끌거나 쉬는 곳에서는 표시가 조금 어긋날 수 있습니다.</p>
-<p>이 연주에 맞춰 양청도드리와 우조가락도드리의 6정간 구절을 각각 제60각과 제19각에 배치했습니다.</p>
-<p>국립국악원 정악보를 판독한 자료를 우물사이 정간보로 변환했습니다. 계면가락도드리는 MusicXML에서 옮겨 일부 꾸밈음이 생략됐습니다. 해금의 활 표시는 『2021 해금정악보』를 따랐습니다.</p>
+<p id="concertArchive">국립국악원 정악단 · <a href="https://archive.gugak.go.kr/portal/detail/searchAudioDetail?clipid=27020&amp;recording_type_code=A&amp;system_id=AA" target="_blank" rel="noopener">국악아카이브 공연 기록 A023451 ↗</a></p>
+<p id="programNote" hidden></p>
+<p id="voiceGuide" hidden>총보에서 화살표는 합주 위치를, 색은 각 악기의 연주 위치를 나타냅니다. 쉬는 악기에는 색이 표시되지 않습니다.</p>
+<p id="scoreCredit">국립국악원 정악보 · 우물사이 편집</p>
 <p>Kim, Han, Jeong &amp; Valero-Mas, <i>On the Automatic Recognition of Jeongganbo Music Notation</i> (2025) · Han et al., <i>Six Dragons Fly Again</i> (2026) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
 <p><a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 이용약관</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a></p>
 </details>
@@ -115,8 +115,8 @@
 <script src="js/listen-yanggeum.js"></script>
 <script src="js/listen-bows.js?v=1"></script>
 <script src="js/concert-voices.js"></script>
-<script src="js/concert-catalog.js?v=1"></script>
+<script src="js/concert-catalog.js?v=2"></script>
 <script src="js/concert-practice.js?v=1"></script>
-<script src="js/concert-load.js?v=1"></script>
+<script src="js/concert-load.js?v=2"></script>
 </body>
 </html>
