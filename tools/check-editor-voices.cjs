@@ -367,8 +367,86 @@ async function check(browser, recorded, web = false) {
       assert.equal(fetched.length, 11, "파트보·총보·탐색에서 음원을 재사용한다");
       assert.equal(await locator("#webSound").getAttribute("hidden"), null);
     }
+    // 기본 악기는 음원을 불러올 때만 적용하고, 문서의 "all"이나 지정된 편성은 그대로 둔다.
+    const def = locator("#playDefaultInstrument");
+    await click("#playSettingsToggle");
+    assert.ok(await def.isVisible() && await def.isEnabled());
+    assert.equal(await def.inputValue(), "가야금");
+    assert.deepEqual((await def.locator("option").evaluateAll(opts => opts.map(o => o.value))).sort(), [...voices].sort());
+    if (web) {
+      const size = page.viewportSize();
+      await page.setViewportSize({ width: 480, height: 320 });
+      const pop = locator("#playPop");
+      await pop.evaluate(el => { el.scrollTop = el.scrollHeight; });
+      await click("#playSettingsToggle");
+      await click("#playSettingsToggle");
+      const box = await def.boundingBox();
+      assert.ok(box.x >= 0 && box.x + box.width <= 480 && box.y >= 0 && box.y + box.height <= 320);
+      assert.equal(await pop.evaluate(el => el.scrollTop), 0, "창을 다시 열면 기본 악기가 바로 보임");
+      await page.setViewportSize(size);
+    }
+    await def.selectOption("대금");
+    await click("#playSettingsToggle");
+    assert.deepEqual(await page.evaluate(() => {
+      const doc = jgbDoc.state();
+      return [doc.parts.map(p => p.instrument), "playDefaultInstrument" in doc.controls];
+    }), [["편종", "all"], false]);
+    await page.waitForFunction(() => voiceProbe.level() < 1e-6);
+    await palette();
+    await audible("기본 악기 미리듣기", "buffer");
+    assert.equal((await entries()).filter(e => e.kind === "buffer" && e.rms > 1e-5).map(e => e.signature).join(","),
+      signatures.get("대금"), "악기를 지정하지 않은 파트에서 고른 악기로 미리듣기");
+    await page.waitForFunction(() => voiceProbe.level() < 1e-6);
+    await view(-1);
+    const arranged = () => page.evaluate(() => [...new Set(jgbInstruments.arrange(jgbAudioEvents().events).map(n => n.ins))]);
+    assert.deepEqual(await arranged(), ["편종", "대금"]);
+    await click("#btnPlay");
+    await waitPlaying();
+    await position(.3, 1.5);
+    await click("#playSettingsToggle");
+    await reset();
+    const playingFrom = await time();
+    await def.selectOption("해금");
+    await audible("재생 중 기본 악기 바꾸기", "buffer");
+    assert.ok((await time()) >= playingFrom - .10);
+    assert.deepEqual(await arranged(), ["편종", "해금"]);
+    await checkEvents([[0, "편종"], [1, "all"]]);
+    await click("#playSettingsToggle");
+    await stop();
+    console.log("✓ 미지정 파트만 기본 악기 적용, 미리듣기, 악보 보존, 재생 중 기본 악기 변경");
+
+    // 먼저 고른 악기의 로드가 끝나도 마지막 요청이 준비되기 전에는 첫 박을 시작하지 않는다.
+    await page.evaluate(() => {
+      const { prepare, arrange } = jgbInstruments;
+      voiceProbe.gates = [];
+      voiceProbe.starts = [];
+      jgbInstruments.arrange = events => {
+        const notes = arrange(events);
+        voiceProbe.starts.push([...new Set(notes.map(n => n.ins))]);
+        return notes;
+      };
+      jgbInstruments.prepare = (...args) => Promise.all([
+        prepare(...args), new Promise(resolve => voiceProbe.gates.push(resolve))
+      ]);
+      voiceProbe.restore = () => Object.assign(jgbInstruments, { prepare, arrange });
+    });
+    await reset();
+    await click("#btnPlay");
+    await click("#playSettingsToggle");
+    await def.selectOption("피리");
+    await def.selectOption("양금");
+    assert.equal(await page.evaluate(() => voiceProbe.gates.length), 3);
+    await page.evaluate(() => { voiceProbe.gates[1](); voiceProbe.gates[0](); });
+    assert.equal(await locator("#btnPlayLbl").textContent(), "준비 중");
+    assert.equal((await entries()).length, 0);
+    await page.evaluate(() => voiceProbe.gates[2]());
+    await audible("준비 중 기본 악기 변경", "buffer");
+    assert.deepEqual(await page.evaluate(() => { voiceProbe.restore(); return voiceProbe.starts; }), [["편종", "양금"]]);
+    await stop();
+    console.log("✓ 음원 준비 중 연이어 바꾼 기본 악기는 마지막 선택으로 한 번만 재생");
     await mode("sine");
     if (web) assert.ok(await locator("#webSound").evaluate(el => el.hidden));
+    assert.ok(await def.isDisabled());
     await palette();
     await audible("사인파 미리듣기", "sine");
     assert.ok((await entries()).every(e => e.kind === "osc" && e.type === "sine"));
@@ -376,6 +454,7 @@ async function check(browser, recorded, web = false) {
     await page.reload({ waitUntil: "load" });
     assert.equal(await sound.inputValue(), "sine");
     await adopt(["가야금"]);
+    assert.equal(await def.inputValue(), "양금", "새로고침과 다른 악보 열기 후에도 기본 악기 유지");
     assert.equal(await sound.inputValue(), "sine");
     await reset();
     await click("#btnPlay");
@@ -384,6 +463,8 @@ async function check(browser, recorded, web = false) {
     await stop();
     assert.equal(fetched.length, 0, "사인파는 음원을 받지 않는다");
     await mode("instrument");
+    assert.ok(await def.isEnabled());
+    assert.deepEqual(await arranged(), ["가야금"], "지정한 악기가 기본 악기보다 우선");
     // 다시 연 페이지에서는 악기 파일을 아직 로드하지 않았다. 준비 중 정지한
     // 요청이 비동기 디코딩이 끝나면서 뒤늦게 재생되는지도 검사한다.
     await reset();

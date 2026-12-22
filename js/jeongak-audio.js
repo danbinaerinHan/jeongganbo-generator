@@ -11,7 +11,13 @@
   const bowed = new Set(["해금", "아쟁"]);
   const isBow = m => /^(가로|세로)(표|막대)$/.test(m);
   const strokes = new WeakMap();
-  const nameOf = ins => files.has(ins) ? ins : "가야금";
+  // 악보의 "all"은 그대로 두고, 음원을 고를 때만 사용자의 기본 악기로 해석한다.
+  let defaultInstrument = "가야금";
+  function setDefaultInstrument(name) {
+    defaultInstrument = files.has(name) ? name : "가야금";
+    return defaultInstrument;
+  }
+  const nameOf = ins => files.has(ins) ? ins : defaultInstrument;
   const localSamples = root.location.protocol === "file:";
   const rate = (zone, key) => 2 ** ((key - zone.root - zone.cents / 100) / 12);
   const sounding = (ins, midi) => ins === "아쟁" ? midi - 12 : midi;
@@ -393,5 +399,5 @@
     if (bowed.has(ins)) strokes.set(e, { tones: [e], end: e.dur });
     schedule(ctx, ctx.destination, e, ctx.currentTime + .004, 0, .72, true);
   }
-  root.jgbInstruments = { prepare, arrange, schedule, preview };
+  root.jgbInstruments = { prepare, arrange, schedule, preview, setDefaultInstrument };
 })(window);

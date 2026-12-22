@@ -7164,9 +7164,23 @@
     if (!ps && !pending) return;
     const built = (ps || pending).built;
     const ctx = ps ? audioCtx : pending.ctx;
-    const ready = instrumentSound() ? window.jgbInstruments.prepare(ctx, built.events) : Promise.resolve();
-    ready.then(function () {
-      if (serial !== soundChange || !playState || playState.built !== built) return;
+    const hasMelody = built.events.some(e => e.freq != null);
+    const voices = hasMelody && instrumentSound() ? window.jgbInstruments.prepare(ctx, built.events) : null;
+    // 준비 중 악기를 바꾸면 장구는 재사용하고 마지막으로 고른 악기가 준비될 때만 시작한다.
+    Promise.all([pending?.drums, voices]).then(function ([bufs]) {
+      if (serial !== soundChange) return;
+      if (pending) {
+        if (playPending !== pending) return;
+        if (!hasMelody && !built.janggu.some(h => bufs && bufs[h.name])) {
+          stopPlayback();
+          if (listenSession) $("listenHint").textContent = "장구 소리를 불러오지 못했습니다. 다시 시도하세요.";
+          return;
+        }
+        playPending = null;
+        startPlayback(built, ctx, bufs);
+        return;
+      }
+      if (playState !== ps) return;
       // 음색만 바꾸는 동안에는 기존 재생 시계를 그대로 두고 두 소리를 짧게 겹친다.
       const now = playbackPosition();
       if (now < playState.total) scheduleFrom(now, true);
@@ -7196,20 +7210,10 @@
     $("playSeekRange").value = String(built.t0);
     updatePlayButtons();
     if (listenSession) $("listenHint").textContent = "재생할 소리를 준비하고 있습니다.";
-    const drums = built.janggu.length ? loadJangguAudio().then(function (data) {
+    request.drums = built.janggu.length ? loadJangguAudio().then(function (data) {
       return playPending === request && data ? jangguBuffers(ctx) : null;
     }).catch(function () { return null; }) : null;
-    const voices = useSamples ? window.jgbInstruments.prepare(ctx, built.events) : null;
-    Promise.all([drums, voices]).then(function ([bufs]) {
-      if (playPending !== request) return;
-      if (!hasMelody && !built.janggu.some(h => bufs && bufs[h.name])) {
-        stopPlayback();
-        if (listenSession) $("listenHint").textContent = "장구 소리를 불러오지 못했습니다. 다시 시도하세요.";
-        return;
-      }
-      playPending = null;
-      startPlayback(built, request.ctx, bufs);
-    });
+    refreshPlaybackSound();
   }
 
   // 음원을 다 푼 뒤의 실제 재생. ctx는 장구 음원을 풀 때 미리 만든 컨텍스트(없으면 여기서 만듦).
@@ -12219,14 +12223,29 @@
     if (palView === "yul" && yulMode === "piano") buildPalette();
   });
   // 개인의 청취 설정은 문서에 넣지 않는다. 다른 악보를 열어도 같은 선택을 유지한다.
-  const soundChoice = $("playSound");
+  const soundChoice = $("playSound"), defaultChoice = $("playDefaultInstrument");
+  const defaultKey = "jgb_play_default_instrument_v1";
+  Object.keys(INSTRUMENT_PRIORITY).forEach(name => defaultChoice.add(new Option(name, name)));
   function describeSound() {
+    defaultChoice.disabled = !instrumentSound() || !window.jgbInstruments.setDefaultInstrument;
     $("playSoundHint").textContent = instrumentSound()
-      ? "악기를 지정하지 않은 파트는 가야금으로 연주합니다."
+      ? "악기를 정하지 않은 파트에만 적용됩니다."
       : "모든 파트의 선율을 사인파로 재생합니다.";
   }
-  try { if (localStorage.getItem("jgb_play_sound_v1") === "sine") soundChoice.value = "sine"; } catch (e) {}
+  let savedInstrument;
+  try {
+    if (localStorage.getItem("jgb_play_sound_v1") === "sine") soundChoice.value = "sine";
+    savedInstrument = localStorage.getItem(defaultKey);
+  } catch (e) {}
+  defaultChoice.value = window.jgbInstruments?.setDefaultInstrument?.(savedInstrument) || "가야금";
   describeSound();
+  defaultChoice.addEventListener("change", function () {
+    const name = window.jgbInstruments.setDefaultInstrument(defaultChoice.value);
+    try { localStorage.setItem(defaultKey, name); } catch (e) {}
+    if (ornInstrument === "all") previewSerial++;
+    const request = playState || playPending;
+    if (instrumentSound() && request?.built.events.some(e => e.instrument === "all")) refreshPlaybackSound();
+  });
   soundChoice.addEventListener("change", function () {
     try { localStorage.setItem("jgb_play_sound_v1", soundChoice.value); } catch (e) {}
     describeSound();
@@ -12480,18 +12499,32 @@
   });
   $("wantTempo").addEventListener("change", render);
   $("wantTempo").addEventListener("input", render);
-  // 재생 설정(기준음·템포) 팝오버
+  // 휴대전화에서는 상단바가 접혀 재생 버튼이 줄의 왼쪽에도 오른쪽에도 올 수 있다.
+  function placePlayPop() {
+    const pop = $("playPop");
+    if (!pop.classList.contains("on")) return;
+    const bar = $("playBar").getBoundingClientRect();
+    const left = Math.min(bar.right, window.innerWidth - 8) - pop.offsetWidth;
+    pop.style.left = Math.max(8, left) - bar.left + "px";
+    pop.style.maxHeight = Math.max(0, window.innerHeight - pop.getBoundingClientRect().top - 8) + "px";
+  }
+  function setPlayPop(open) {
+    const pop = $("playPop"), btn = $("playSettingsToggle");
+    pop.classList.toggle("on", open);
+    btn.classList.toggle("on", open);
+    btn.setAttribute("aria-expanded", String(open));
+    if (open) { placePlayPop(); pop.scrollTop = 0; }
+  }
+  window.addEventListener("resize", placePlayPop);
   $("playSettingsToggle").addEventListener("click", function (e) {
     e.stopPropagation();
-    $("playPop").classList.toggle("on");
-    $("playSettingsToggle").classList.toggle("on");
+    setPlayPop(!$("playPop").classList.contains("on"));
   });
   document.addEventListener("click", function (e) {
     // 둘러보기 카드를 누른 것은 '바깥'이 아니다 — 둘러보기가 열어 보여 주는 중이다
     if (e.target.closest && e.target.closest("#tourLayer")) return;
     if ($("playPop").classList.contains("on") && !$("playPop").contains(e.target) && e.target !== $("playSettingsToggle")) {
-      $("playPop").classList.remove("on");
-      $("playSettingsToggle").classList.remove("on");
+      setPlayPop(false);
     }
   });
   // 글자 크기 팝업(기능바 #sizeToggle → #sizePop) — 율명·곁줄 크기 슬라이더 둘을 담는다.
@@ -14059,6 +14092,7 @@
   function tourMenusClose(except) {
     Object.keys(TOUR_MENUS).forEach(function (k) {
       if (k === except || !tourMenuOpen(k)) return;
+      if (k === "play") { setPlayPop(false); return; }
       document.querySelector(TOUR_MENUS[k].pop).classList.remove("on");
       document.querySelector(TOUR_MENUS[k].btn).classList.remove("on");
     });
