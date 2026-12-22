@@ -22,7 +22,7 @@ for(const doc of docs){
 }
 const pieces=docs.map(doc=>({
  doc, name:doc.controls.title.split(' ').at(-1), beats:sync.gakBeatsOf(doc),
- bowless:window.JGB_LISTEN_BOWS.withoutBows(doc),
+ plainLanes:window.JGB_LISTEN_LANES.withoutMarks(doc),
  cols:doc.parts.map(p=>({name:p.instrument,color:colors[p.instrument],toggle:false}))
 }));
 $('chapters').style.setProperty('--count',Math.min(4,pieces.length));
@@ -41,9 +41,10 @@ if(program.note){
  $('programNote').hidden=false;
 }
 $('voiceGuide').hidden=!yeoneum;
-const books=pieces[0].cols.filter(c=>['해금','아쟁'].includes(c.name))
- .map(c=>'『'+(cheon?'2021 ':'')+c.name+'정악보』');
-if(books.length)$('scoreCredit').append(' · 활 표시 '+books.join(', '));
+const books=['해금','아쟁','가야금']
+ .filter(name=>docs.some(doc=>doc.parts.some(p=>p.instrument===name&&p.lyrics?.includes('{'))))
+ .map(name=>'『'+(cheon&&name==='해금'?'2021 ':'')+name+'정악보』');
+if(books.length)$('scoreCredit').append(' · 곁줄 '+books.join(', '));
 if(performer)$('scoreCredit').append(' · 양금 연주 '+performer+' · 국립국악원 『양금정악보』(2025)');
 if(timing.video!==id||timing.pieces.length!==pieces.length)throw Error('영상 정렬 자료 불일치');
 const rows=timing.pieces.flatMap((entry,i)=>{
@@ -107,9 +108,9 @@ function locate(p,t,a=p.cells){
  return spot;
 }
 if(!calibrate(edits)){edits={};calibrate(edits)}
-const bows=window.JGB_LISTEN_BOWS.bind($('lsBows'),()=>{
+const laneControl=window.JGB_LISTEN_LANES.bind($('lsBows'),()=>{
  if(practice.enabled)practice.redraw();
- else if(connected&&which>=0)send({type:'jgb-embed-lanes',lanes:bows.visible?null:pieces[which].bowless});
+ else if(connected&&which>=0)send({type:'jgb-embed-lanes',lanes:laneControl.visible?null:pieces[which].plainLanes});
 });
 const practice=practicePanel();
 
@@ -164,7 +165,7 @@ function draw(){
  if(practice.enabled){last='';return}
  drawn=false;
  sendView();
- send({type:'jgb-embed-doc',version:++version,doc:pieces[which].doc,lanes:bows.visible?null:pieces[which].bowless});
+ send({type:'jgb-embed-doc',version:++version,doc:pieces[which].doc,lanes:laneControl.visible?null:pieces[which].plainLanes});
 }
 function warning(s){$('msg').textContent=s;$('msg').hidden=false}
 function updateSourceLink(t){
@@ -231,7 +232,7 @@ function show(t){
  const state=[index,mode,gak,spot?.cell,spot?.frac.toFixed(3),Math.floor(t),held,pending!=null].join('/');
  if(last===state)return;
  last=state;
- bows.available(!!p.bowless&&!(practice.enabled&&$('instrument').value));
+ laneControl.available(!!p.plainLanes&&!(practice.enabled&&$('instrument').value));
  for(const b of $('sections').children){
    const active=gak>=+b.dataset.start&&gak<=+b.dataset.end;
    if(b.getAttribute('aria-pressed')!==String(active))b.setAttribute('aria-pressed',String(active));
@@ -351,7 +352,7 @@ if(location.hash==='#practice'){
  if(initialPiece&&section)$('to').value=section.dataset.end;
  practice.updateLabel();
 }
-frame.src='editor.html?embed=1&practice=1&v=stage1';
+frame.src='editor.html?embed=1&practice=1&v=lanes1';
 function tick(){
  if(!ready||held)return;
  const state=player.getPlayerState();

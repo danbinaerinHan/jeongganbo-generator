@@ -9,13 +9,14 @@
   // 칸과 단축키 A·Z가 돌아온다. 이미 짚어 둔 파일이 있으면 숨겨도 따라가기는 그것을 쓴다.
   const ALIGN_UI = false;
   const service = window.JGB_LISTEN_API;
+  let gayageum = {};
   // 감상 방식에서 '악기별로 듣기'를 명시한 경우만 악기별 믹서로 시작한다.
   // 공유마당의 곡 링크와 기존 북마크는 완성 음원으로 바로 열린다.
   let preferStems = new URL(location.href).searchParams.get("mix") === "stems";
   if (preferStems) $("lsIntroDesc").innerHTML = "<b>독주</b>　선택한 악기만 재생<br><b>음소거</b>　선택한 악기를 제외하고 재생";
-  const bows = window.JGB_LISTEN_BOWS.bind($("lsBows"), function () {
+  const laneControl = window.JGB_LISTEN_LANES.bind($("lsBows"), function () {
     if (!frameReady || !cur?.doc) return;
-    frame.contentWindow.postMessage({ type: "jgb-embed-lanes", lanes: bows.visible ? null : cur.bowless }, location.origin);
+    frame.contentWindow.postMessage({ type: "jgb-embed-lanes", lanes: laneControl.visible ? null : cur.plainLanes }, location.origin);
   });
   $("lsCredit").addEventListener("click", () => $("lsCredits").showModal());
   function notice(message) {
@@ -376,7 +377,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     if (cur && cur.player) cur.player.destroy();
     flushSave();
     const version = ++songVersion;
-    bows.available(false);
+    laneControl.available(false);
     frame.style.visibility = "hidden";   // 새 곡을 읽는 동안 직전 악보를 보이지 않는다
     seekDragging = false;
     headT = lastCt = -1;
@@ -439,15 +440,16 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     $("lsExpand").hidden = !song.score;
     $("lsAlign").hidden = !ALIGN_UI || !song.score;
     if (!song.score) return showInstruments("이 곡은 음원만 제공합니다.");
+    const original = service.local ? song.supplement || api("/nia/score/" + encodeURIComponent(song.score)) : service.score(song);
     Promise.all([
-      service.local ? song.supplement || api("/nia/score/" + encodeURIComponent(song.score)) : service.score(song),
+      Promise.resolve(original).then(doc => window.JGB_LISTEN_LANES.addGayageum(doc, gayageum[song.score])),
       service.local ? api("/nia/anchors/" + num) : {},
     ]).then(function (r) {
       if (version !== songVersion) return;
       cur.doc = service.local && window.JGB_YANGGEUM && cur.tracks.includes("양금")
         ? window.JGB_YANGGEUM.addPart(r[0], song.score, num) : r[0];
-      cur.bowless = window.JGB_LISTEN_BOWS.withoutBows(cur.doc);
-      bows.available(!!cur.bowless);
+      cur.plainLanes = window.JGB_LISTEN_LANES.withoutMarks(cur.doc);
+      laneControl.available(!!cur.plainLanes);
       $("lsYangNote").hidden = !cur.doc.parts.some(p => p.instrument === "양금");
       $("lsYangVariant").hidden = $("lsYangNote").hidden || !window.YANGGEUM_EXTRA?.variants[num];
       if ($("lsYangNote").hidden) $("lsEdit").hidden = !song.pub;
@@ -477,7 +479,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
   }
 
   function scoreUnavailable() {
-    bows.available(false);
+    laneControl.available(false);
     showInstruments("정간보를 불러오지 못했습니다.");
   }
 
@@ -835,7 +837,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     doc.controls = Object.assign({}, doc.controls, { lyricsLane: true, scoreView: (doc.parts || []).length > 1 });
     lastMark = "";
     frame.contentWindow.postMessage({ type: "jgb-embed-doc", doc: doc, version: songVersion,
-      lanes: bows.visible ? null : cur.bowless }, location.origin);
+      lanes: laneControl.visible ? null : cur.plainLanes }, location.origin);
   }
   window.addEventListener("message", function (e) {
     if (e.origin !== location.origin || e.source !== frame.contentWindow) return;
@@ -976,7 +978,8 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
   const localParts = service.local ? import("./listen-yanggeum.js")
     .then(() => window.JGB_YANGGEUM.localCollection())
     .catch(e => { console.warn("추가 정간보를 읽을 수 없습니다.", e); }) : null;
-  Promise.all([service.songs(), localParts]).then(function ([j, extra]) {
+  Promise.all([service.songs({ lanes: true }), localParts]).then(function ([j, extra]) {
+    gayageum = j.gayageum || {};
     songs = (j.songs || []).map(s => SYNC.forListening(extra ? extra.attach(s) : s));
     renderList();
     const want = location.hash.slice(1);

@@ -3,8 +3,8 @@
   "use strict";
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const base = local ? "/nia" : "https://umulsai-listen.quaintcoral512.chatgpt.site";
-  async function songs() {
-    const r = await fetch(base + "/songs", { cache: "no-store", credentials: "omit" });
+  async function songs({ lanes = false } = {}) {
+    const r = await fetch(base + "/songs" + (lanes ? "?lanes=1" : ""), { cache: "no-store", credentials: "omit" });
     if (!r.ok) throw new Error("곡 목록을 불러오지 못했습니다.");
     return r.json();
   }

@@ -31,6 +31,7 @@ import { fileURLToPath } from "url";
 import { homedir } from "os";
 import { dirname, join, resolve, sep, extname } from "path";
 import { concertData } from "./concert-data.mjs";
+import { audioLanes, gayageumBook } from "./listen-gayageum.mjs";
 let concerts;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -224,7 +225,11 @@ const server = createServer(async (req, res) => {
       const data = concerts[path.slice("/nia/concert/v1/".length)];
       return data ? sendJSON(res, data) : sendJSON(res, {message:"공연을 찾을 수 없습니다."}, 404);
     }
-    if (path === "/nia/songs") return sendJSON(res, { songs: songList() });
+    if (path === "/nia/songs") {
+      const songs = songList();
+      const gayageum = url.searchParams.get("lanes") === "1" ? audioLanes(gayageumBook(), songs) : undefined;
+      return sendJSON(res, { songs, gayageum });
+    }
 
     // /nia/audio/<번호>/<트랙 이름> — 확장자는 서버가 고른다(m4a든 flac이든)
     let m = /^\/nia\/audio\/(\d{4})\/([^/]+)$/.exec(path);

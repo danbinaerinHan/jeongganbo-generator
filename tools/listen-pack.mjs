@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import vm from "node:vm";
+import { audioLanes, gayageumBook } from "./listen-gayageum.mjs";
 const exec = promisify(execFile);
 const base = new URL(process.argv[2] || "http://127.0.0.1:4176");
 if (base.hostname !== "127.0.0.1") throw Error("로컬 서버 주소를 지정하세요.");
@@ -52,7 +53,7 @@ async function encode() {
     fs.renameSync(path+".part", path);
   }
 }
-fs.writeFileSync(join(out, "songs.json"), JSON.stringify({ songs }));
+fs.writeFileSync(join(out, "songs.json"), JSON.stringify({ songs, gayageum: audioLanes(gayageumBook(), songs) }));
 console.log(songs.length, queue.length);
 await Promise.all(Array.from({ length: 5 }, encode));
 console.log("준비 완료", out);

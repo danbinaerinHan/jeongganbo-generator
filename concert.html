@@ -6,8 +6,8 @@
 <title>공연 영상 · 합주 감상 · 우물사이</title>
 <meta name="description" content="국립국악원 공연 영상과 정간보를 함께 제공합니다. 악기별 악보, 구간 반복, 재생 속도 조절을 지원합니다.">
 <link rel="stylesheet" href="css/styles.css?v=stage1">
-<link rel="stylesheet" href="css/listen.css?v=stage1">
-<link rel="stylesheet" href="css/concert.css?v=stage3">
+<link rel="stylesheet" href="css/listen.css?v=lanes1">
+<link rel="stylesheet" href="css/concert.css?v=lanes1">
 <link rel="stylesheet" href="css/concert-score.css?v=stage1">
 <link rel="stylesheet" href="css/concert-list.css?v=program2">
 </head>
@@ -112,7 +112,7 @@
 </div>
 </article>
 <aside><div class="bar"><div class="position"><b id="pos">정간보 불러오는 중</b><span id="clock"></span><span id="voiceState" hidden></span></div>
-<button type="button" class="ls-bows" id="lsBows" aria-pressed="false" hidden>해금 활</button>
+<button type="button" class="ls-bows" id="lsBows" aria-pressed="false" hidden>곁줄</button>
 <div class="ls-view listeningOnly" role="group" aria-label="악보 보기"><button data-mode="focus" aria-pressed="true" class="on">각별 확대</button><button data-mode="sheet" aria-pressed="false">악보 전체</button></div>
 <div class="practiceOnly viewTools">
  <select id="instrument" aria-label="악보에 표시할 악기"><option value="">합주 총보</option></select>
@@ -135,14 +135,14 @@
  <div id="toolsContent"></div>
 </dialog>
 <script src="js/doc-brand.js"></script>
-<script src="js/listen-service.js"></script>
+<script src="js/listen-service.js?v=lanes1"></script>
 <script src="js/listen-sync.js"></script>
 <script src="js/listen-yanggeum.js"></script>
-<script src="js/listen-bows.js?v=1"></script>
+<script src="js/listen-bows.js?v=lanes1"></script>
 <script src="js/concert-voices.js"></script>
 <script src="js/concert-catalog.js?v=program2"></script>
 <script src="js/concert-list.js?v=program2"></script>
-<script src="js/concert-practice.js?v=copy1"></script>
-<script src="js/concert-load.js?v=copy1"></script>
+<script src="js/concert-practice.js?v=lanes1"></script>
+<script src="js/concert-load.js?v=lanes1"></script>
 </body>
 </html>

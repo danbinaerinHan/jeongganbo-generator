@@ -9,7 +9,7 @@
      공개 재생은 구간 단위로 요청한다. 개발용 음원은 tools/listen-local.mjs에서만 받는다.
      색 변수·상단바 꼴은 편집기와 같은 styles.css에서 받는다(테마·다크도 js/doc-brand.js가 따라간다). 정간보는 editor.html?embed=1 을 끼워 그린다. -->
 <link rel="stylesheet" href="css/styles.css">
-<link rel="stylesheet" href="css/listen.css?v=stage1">
+<link rel="stylesheet" href="css/listen.css?v=lanes1">
 <link rel="stylesheet" href="css/listen-design.css?v=stage3">
 </head>
 <body class="listen loading">
@@ -37,7 +37,7 @@
     <button type="button" data-view="focus">각별 확대</button>
     <button type="button" data-view="sheet">악보 전체</button>
   </div>
-  <button type="button" class="ls-bows" id="lsBows" aria-pressed="false" hidden>해금 활</button>
+  <button type="button" class="ls-bows" id="lsBows" aria-pressed="false" hidden>곁줄</button>
   <span class="ls-grow"></span>
   <a class="ls-choose" href="listen.html">감상 방식 선택</a>
   <button type="button" class="ls-credit" id="lsCredit">출처</button>
@@ -65,6 +65,7 @@
     음원은 감상용으로 제공하며 저장 및 재배포할 수 없습니다.</p>
   <h3>국립국악원 정악보</h3>
   <p>국립국악원 정악보의 광학 악보 인식(OMR) 결과를 정간보로 변환했습니다. 악보에 표시된 재생 위치와 실제 연주 시점에는 차이가 있을 수 있습니다.</p>
+  <p>해금과 아쟁의 활 방향, 가야금의 주법은 국립국악원 『해금정악보』, 『아쟁정악보』, 『가야금정악보』를 따랐습니다.</p>
   <p id="lsYangNote" hidden>양금 선율은 국립국악원 『양금정악보』(2025)를 따랐습니다. <a id="lsYangBook" href="concert.html" target="_blank" rel="noopener">양금 악보 모아 보기</a></p>
   <p lang="en">Kim, Han, Jeong &amp; Valero-Mas, <i>On the Automatic Recognition of Jeongganbo Music Notation</i> (2025) ·
     <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a><br>
@@ -139,7 +140,7 @@
 
     <!-- 정간보 — 편집기 끼워 보기(읽기 전용) -->
     <section class="ls-score" id="lsScoreWrap" hidden>
-      <iframe id="lsScore" title="정간보" data-src="editor.html?embed=1&amp;v=stage1"></iframe>
+      <iframe id="lsScore" title="정간보" data-src="editor.html?embed=1&amp;v=lanes1"></iframe>
     </section>
     <section class="ls-noscore" id="lsNoScore" hidden>
       <div>
@@ -211,12 +212,12 @@
 
 <script src="js/doc-brand.js"></script>
 <script src="js/cloud-config.js"></script>
-<script src="js/listen-service.js"></script>
+<script src="js/listen-service.js?v=lanes1"></script>
 <script src="js/listen-stream.js?v=copy1"></script>
 <script src="js/listen-timing.js?v=take1"></script>
 <script src="js/listen-sync.js?v=take1"></script>
 <script src="js/listen-player.js?v=copy1"></script>
-<script src="js/listen-bows.js?v=1"></script>
-<script src="js/listen.js?v=copy1"></script>
+<script src="js/listen-bows.js?v=lanes1"></script>
+<script src="js/listen.js?v=lanes1"></script>
 </body>
 </html>

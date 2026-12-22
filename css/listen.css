@@ -63,7 +63,7 @@ body.listen input, body.listen textarea { -webkit-user-select: text; user-select
 .ls-view button:hover { color: var(--ink); }
 .ls-view button.on { background: var(--panel); color: var(--accent); box-shadow: 0 1px 4px #27291516,0 0 0 1px #2c47380a; }
 
-/* 총보에서만 보이는 해금 활 스위치. 켜짐은 색과 손잡이 위치로 함께 표시한다. */
+/* 총보의 악기 곁줄 스위치. 켜짐은 색과 손잡이 위치로 함께 표시한다. */
 button.ls-bows {
   display: inline-flex; flex: none; align-items: center; gap: 6px; white-space: nowrap;
   min-height: 40px; padding: 4px 5px; border: 0; border-radius: 6px;

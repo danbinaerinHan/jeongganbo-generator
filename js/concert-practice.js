@@ -13,9 +13,9 @@ function practicePanel(){
      return /[^|\s]/.test(text||'')?text.split('\n').map(line=>line.split('|').map(x=>x.trim())):null;
    }
    const lanes=doc.parts.map(part=>rows(part.lyrics));
-   const bowless=doc.parts.map((_,k)=>p.bowless?.[k]==null?lanes[k]:rows(p.bowless[k]));
+   const plainLanes=doc.parts.map((_,k)=>p.plainLanes?.[k]==null?lanes[k]:rows(p.plainLanes[k]));
    return p.beats.map((n,g)=>({i,g,n,parts:cols.map((col,k)=>({
-     ...col,pi:k,lane:lanes[k]?.[g],bowless:bowless[k]?.[g],cells:lines[k][g].split('|').map(x=>x.trim())
+     ...col,pi:k,lane:lanes[k]?.[g],plainLanes:plainLanes[k]?.[g],cells:lines[k][g].split('|').map(x=>x.trim())
    }))}));
  });
  for(const col of pieces[0].cols)instrument.add(new Option(col.name+' 악보',col.name));
@@ -101,7 +101,7 @@ function practicePanel(){
  function render(el,k){
    const m=measures[k], selected=instrument.value
      ?m.parts.filter(p=>p.name===instrument.value)
-     :m.parts.filter(p=>!p.extra).map(p=>bows.visible?p:{...p,lane:p.bowless});
+     :m.parts.filter(p=>!p.extra).map(p=>laneControl.visible?p:{...p,lane:p.plainLanes});
    const cap=make('span','cap');
    cap.append(make('small','movement',pieces[m.i].name),make('b','',m.g+1+'각'),make('span','status'));
    const grid=make('span','grid'), paper=make('span','paper');

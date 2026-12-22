@@ -22,6 +22,14 @@ async function check(p) {
   await p.route('https://i.ytimg.com/vi/**',r=>r.request().url().includes('/YYGyC1qnr78/')
     ? r.abort() : r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"/>'}));
   const open = path=>p.goto(new URL(path,base).href,{waitUntil:'domcontentloaded'});
+  const focusLanes = (frame,parts)=>p.waitForFunction(([selector,expected])=>{
+    const doc=document.querySelector(selector).contentDocument;
+    const lanes=[...doc.querySelectorAll('.ef-cur .ef-lane')];
+    return lanes.map(e=>e.dataset.part).join(',')===expected &&
+      lanes.every(e=>!e.textContent.includes('{'));
+  },[frame,parts.join(',')]);
+  const practiceLanes = ()=>p.locator('.measure.active .beat:first-child .lane')
+    .evaluateAll(els=>els.map(e=>e.dataset.instrument));
   async function resize([width,height]) {
     await p.setViewportSize({width,height});
     await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))));
@@ -164,6 +172,10 @@ async function check(p) {
   await p.tap('.program-row:visible .program-piece.is-match');
   await p.waitForFunction(()=>typeof drawn!=='undefined' && drawn);
   assert.equal(await p.evaluate(()=>which),1);
+  assert.equal(await p.textContent('#lsBows'),'곁줄');
+  await focusLanes('#score',[]);
+  await p.tap('#lsBows');
+  await focusLanes('#score',[2,3]);
   await p.tap('#program');
   assert.equal(await p.textContent('#programDialog [aria-current]'),'양청도드리');
   await p.keyboard.press('Escape');
@@ -210,6 +222,17 @@ async function check(p) {
     return getComputedStyle(frame).visibility==='visible' &&
       frame.contentDocument.querySelector('.ef-cur text.ef-name')?.textContent;
   });
+  // 평조회상은 해금·아쟁·가야금이 모두 있고 공연 영상과 표시 설정을 공유한다.
+  assert.equal(await p.getAttribute('#lsBows','aria-pressed'),'true');
+  await focusLanes('#lsScore',[2,3,4]);
+  await p.tap('[data-view="sheet"]');
+  const sheetImages = ()=>p.evaluate(()=>document.querySelector('#lsScore').contentDocument.querySelectorAll('#sheet image').length);
+  const marked=await sheetImages();
+  await p.tap('#lsBows');
+  await p.waitForFunction(n=>document.querySelector('#lsScore').contentDocument.querySelectorAll('#sheet image').length<n,marked);
+  assert.ok(await sheetImages()>0);
+  await p.tap('[data-view="focus"]');
+  await focusLanes('#lsScore',[]);
   await open('listen-audio.html');
   await p.waitForSelector('#lsArt svg');
   await p.tap('#lsBrowse');
@@ -254,6 +277,9 @@ async function check(p) {
 
   await open('concert.html?v=YYGyC1qnr78&piece=1&gak=3#practice');
   await p.waitForSelector('.measure.active .beat');
+  assert.deepEqual(await practiceLanes(),[]);
+  await p.tap('#lsBows');
+  assert.deepEqual(await practiceLanes(),['해금','가야금']);
   const checkBoard = ()=>geometry('.film','#board','.measure.active .notes','#instrument','#next','#back','#startPractice');
   for(const size of sizes){
     await resize(size);
@@ -277,8 +303,13 @@ async function check(p) {
   await resize(wide);await checkBoard();
   assert.equal(await p.locator('#board .strip:visible').count(),2);
   await resize(padWide);
+  await p.tap('#lsBows');
+  assert.deepEqual(await practiceLanes(),[]);
   assert.deepEqual(await p.evaluate(()=>['from','to','speed'].map(id=>document.getElementById(id).value)),['2','7','.75']);
   assert.ok(await p.isChecked('#loop'));
+  await p.selectOption('#instrument','가야금');
+  assert.ok(!await p.isVisible('#lsBows'));
+  assert.deepEqual(await practiceLanes(),['가야금']);
   await p.selectOption('#instrument','해금');
   assert.ok(!await p.isVisible('#lsBows'));
   await p.tap('#program');
@@ -302,6 +333,13 @@ async function check(p) {
   }
   await open('concert.html?v=Zp-PAXT3S5Y&piece=1&gak=3#practice');
   await p.waitForSelector('.measure.active .beat');
+  await p.tap('#lsBows');
+  assert.deepEqual(await practiceLanes(),['해금','아쟁']);
+  await p.tap('#lsBows');
+  await p.selectOption('#instrument','아쟁');
+  assert.deepEqual(await practiceLanes(),['아쟁']);
+  await p.selectOption('#instrument','');
+  assert.deepEqual(await practiceLanes(),[]);
   for(const size of [phone,wide,pad,[1032,1376],[1376,1032]]){
     await resize(size);await checkBoard();
     assert.equal(await p.locator('.measure:not([hidden])').count(),2);
@@ -319,6 +357,12 @@ async function check(p) {
     const board=await p.locator('#board').boundingBox();
     assert.ok(row.y>=names.y+names.height-1 && row.y+row.height<=board.y+board.height+1,'current beat visible under sticky names');
   }
+  // 현악도드리에는 해금·아쟁이 없어도 가야금 곁줄을 켤 수 있다.
+  await open('concert.html?v=TVgonc_yATI&piece=1&gak=4');
+  await p.waitForFunction(()=>typeof drawn!=='undefined' && drawn);
+  await p.tap('#lsBows');
+  await focusLanes('#score',[0]);
+  assert.ok(await p.frameLocator('#score').locator('.ef-cur .ef-lane image').count());
   assert.deepEqual(errors,[]);
   console.log(engine+' ✓ '+sizes.length+' viewports, navigation, legacy bookmarks, focus, sheet, controls, rotation, loop settings, practice and solo scores');
 }

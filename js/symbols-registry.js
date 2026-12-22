@@ -206,6 +206,7 @@
     { id: "장지", ko: "장지", at: { lyric: 0.4 } },
     { id: "튕김", ko: "튕김", at: { lyric: 0.4 } },
     { id: "연튕김", ko: "연튕김", at: { lyric: 0.4 } },
+    { id: "압성", ko: "압성", at: { lyric: 0.4 } },
 
     // ── 장구 구음(assets/janggu_svgs → JANGGU_DATA) ──
     // 장단 텍스트는 스페이스를 분박 구분자로 쓰므로 이름에 공백을 넣지 않는다(예: '작은덩').
@@ -236,7 +237,7 @@
   // 가사줄 팔레트에 올릴 기호와 그 차례. 사전 순서와 따로 두는 건 같은 기호가 선율
   // 팔레트에선 다른 자리에 놓이기 때문 — 줄마다 자연스러운 차례가 다르다.
   const LYRIC_ORDER = ["가로표", "세로표", "늘임표", "뜰", "모지", "장지", "튕김", "연튕김",
-                       "roll-str", "bend-down", "bend-up",
+                       "roll-str", "bend-down", "bend-up", "압성",
                        "sigimsae-01", "sigimsae-02", "sigimsae-03", "sigimsae-04",
                        "sigimsae-05", "sigimsae-06", "sigimsae-07", "sigimsae-08",
                        "sigimsae-10",

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
+import { concertLanes, gayageumBook } from './listen-gayageum.mjs';
 
 function dataFiles() {
   const box={};box.window=box;
@@ -13,7 +14,7 @@ function dataFiles() {
   return box.window;
 }
 
-export function concertData() {
+export function concertData(book = gayageumBook()) {
   const w=dataFiles(), suite=w.SUITE_DATA, catalog=w.CONCERT_DATA;
   const versions={'Zp-PAXT3S5Y':w.SANG_TIMING,WPulqJMLf4E:w.SUJE_TIMING,YYGyC1qnr78:w.CHEON_TIMING};
   const concerts=Object.create(null);
@@ -36,7 +37,7 @@ export function concertData() {
       }
     }
     concerts[key]={
-      key,timing,docs,voices,yanggeum,isSuite,yeoneum:!!w.YEONEUM_DATA[key],
+      key,timing,docs:docs.map(doc=>concertLanes(doc,key,book)),voices,yanggeum,isSuite,yeoneum:!!w.YEONEUM_DATA[key],
       source:'국립국악원 정악보 OMR 자료 · Kim, Han, Jeong & Valero-Mas (2025), Han et al. (2026) · 공연에 맞춰 우물사이 정간보로 변환 및 발췌 · https://creativecommons.org/licenses/by-nc-sa/4.0/'
     };
   }

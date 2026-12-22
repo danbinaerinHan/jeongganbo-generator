@@ -34,7 +34,7 @@
     window.JGB_CONCERT = data;
     if (service.local) await import("../시안/양금-정렬.js");
     const player = document.createElement("script");
-    player.src = "js/concert.js?v=copy1";
+    player.src = "js/concert.js?v=lanes1";
     player.onerror = failed;
     player.onload = () => { if (document.body.classList.contains("initializing")) failed(); };
     document.head.append(player);
