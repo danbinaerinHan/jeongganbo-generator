@@ -360,6 +360,35 @@
     font-size: 14px;
     font-family: inherit;
   }
+  /* 대강 분절 — 설정과 새 문서가 같은 미리보기와 버튼을 쓴다. */
+  .dg-field { position: relative; }
+  .dg-tools { display: grid; grid-template-columns: 36px minmax(0, 1fr);
+    gap: 7px 10px; align-items: stretch; }
+  .dg-summary { position: absolute; right: 0; top: 0; font-size: 12px; line-height: 16px;
+    font-variant-numeric: tabular-nums; color: var(--muted); }
+  .dg-preview { grid-area: 1 / 1 / 4 / 2; align-self: stretch; width: 100%; height: 100%;
+    color: var(--ink); background: var(--panel); border: 1px solid var(--muted); }
+  .dg-buttons { display: flex; gap: 4px; }
+  .dg-tools button { flex: 1 0 auto; background: var(--panel); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 12px;
+    padding: 6px 3px; min-height: 31px; cursor: pointer; white-space: nowrap; }
+  .dg-tools button:hover:not(:disabled) { background: var(--hover); }
+  .dg-tools button[aria-pressed="true"], .dg-tools .dg-apply:not(:disabled) {
+    background: var(--accent-soft); border-color: var(--accent); font-weight: 650; color: var(--accent); }
+  .dg-tools button:disabled { color: var(--muted); opacity: .55; cursor: default; }
+  .dg-tools button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .dg-entry { min-width: 0; display: flex; gap: 5px; }
+  .dg-entry input[type="text"] { min-width: 0; font-variant-numeric: tabular-nums; word-spacing: 2px; }
+  .dg-entry .dg-apply { flex: none; padding-inline: 10px; }
+  .dg-lines button { flex: 1 1 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 4px; line-height: 1.2; }
+  .dg-lines svg { width: 32px; height: 8px; stroke: currentColor; }
+  .dg-field .dg-message:not(:empty) { margin-top: 5px; color: var(--danger); font-size: 12px; line-height: 1.5; }
+  .dg-field input[aria-invalid="true"] { border-color: var(--danger) !important; }
+  @media (max-width: 355px) {
+    #sidebar .dg-steps { grid-area: 1 / 1 / 2 / -1; }
+    #sidebar .dg-preview { grid-row: 2 / 4; }
+  }
   .field input:disabled { background: var(--soft); color: var(--muted); }
   .field input[type="range"] { width: 100%; padding: 0; accent-color: var(--accent); cursor: pointer; }
   .field select {

@@ -384,6 +384,39 @@
   function line(x1, y1, x2, y2, sw) {
     return el("line", { x1, y1, x2, y2, stroke: "#000", "stroke-width": sw, "stroke-linecap": "square" });
   }
+  // 대강선의 모양은 SVG 자체에 넣어 인쇄·PNG·확대 보기에서도 같은 간격과 굵기를 쓴다.
+  function drawDaegangLine(host, x1, x2, y, overrides) {
+    const value = $("daegangLine")?.value;
+    const style = value === "dashed" || value === "double" ? value : "solid";
+    const w = style === "double" ? CELL_BORDER_WIDTH_PX.medium : T_DAEGANG;
+    const offset = style === "double" ? borderDoubleInset(w) / 2 : 0;
+    function span(left, right) {
+      if (right - left < 1e-6) return;
+      function stroke(at) {
+        const ln = line(left, at, right, at, w);
+        ln.setAttribute("class", "daegang-line");
+        ln.setAttribute("data-style", style);
+        ln.setAttribute("pointer-events", "none");
+        if (style === "dashed") {
+          ln.setAttribute("stroke-linecap", "butt");
+          ln.setAttribute("stroke-dasharray", "1.5 1");
+          ln.setAttribute("stroke-dashoffset", left - x1);
+        }
+        host.appendChild(ln);
+      }
+      stroke(y - offset);
+      if (offset) stroke(y + offset);
+    }
+    // 개별 정간에 지정한 선 아래에 대강선이 비쳐 점선·이중선의 틈이 메워지지 않게 한다.
+    let left = x1;
+    if (overrides) for (const s of overrides) {
+      if (s.x2 <= left) continue;
+      if (s.x1 >= x2) break;
+      span(left, s.x1);
+      left = s.x2;
+    }
+    span(left, x2);
+  }
   // 세로쓰기에서 90° 눕혀 그리는 글자 — 전통 세로 조판 규칙. 괄호를 가로쓰기 모양 그대로
   // 세우면 글줄을 가로막는 막대처럼 보이고, 눕혀야 위/아래를 감싸는 ︵︶ 꼴이 된다.
   // ASCII '<'·'>'는 일부러 뺐다 — 이 앱에선 '<'가 숨표 토큰이라 괄호로 단정할 수 없다.
@@ -1707,7 +1740,7 @@
     };
     modal.querySelector(".nd-optional").open = false;
     $("ndBeats").value = "12";
-    $("ndDaegang").value = "";
+    dgWizard.reset();
     $("ndGakCount").value = "";   // 비워두면 기본 8각 = 한 줄 (placeholder로 안내)
     $("ndTitle").value = "";      // 비워두면 제목 없음
     $("ndTitleLayout").value = "side";
@@ -1719,15 +1752,18 @@
         ? jangdanPresets()[Number(presetSelect.value)] : null;
       if (p) {
         $("ndBeats").value = String(p.beats);
-        $("ndDaegang").value = p.daegang || "";
+        $("ndDaegang").value = p.daegang || String(p.beats);
+        dgWizard.refresh();
       }
     };
     // 틀을 직접 수정하면 선택한 장단의 기호를 다른 칸 수에 억지로 넣지 않는다.
     function useCustomFrame() {
       if (presetSelect.value !== "") presetSelect.value = "blank";
     }
-    $("ndBeats").oninput = useCustomFrame;
-    $("ndDaegang").oninput = useCustomFrame;
+    $("ndBeats").oninput = function () {
+      useCustomFrame();
+      if (this.value && this.validity.valid) dgWizard.resize();
+    };
     // 악기 편성(선택) — 행마다 악기 고르기 + 이름 칸. 비워 두면 악기 구분 없이 시작.
     const ndList = $("ndParts");
     ndList.innerHTML = "";
@@ -1752,10 +1788,13 @@
     $("ndPartAdd").onclick = ndAddPartRow;
     modal.style.display = "flex";
     $("ndCreate").onclick = function () {
+      if ($("ndStaffForm").hidden && !dgWizard.refresh(true)) { $("ndDaegang").focus(); return; }
       if (fromNewDoc && !confirm("새 문서를 만드시겠습니까? 현재 문서의 제목, 배치 설정 및 악보 내용이 모두 초기화됩니다.")) return;
       const answers = {
         beats: Math.max(1, parseInt($("ndBeats").value) || 12),
-        daegang: $("ndDaegang").value.trim(),
+        daegang: $("ndDaegang").value.trim() || DAEGANG_PRESET[+$("ndBeats").value] || "",
+        daegangLine: $("ndDaegangLine").value,
+        daegangDefault: dgWizard.isAuto(),
         gakCount: Math.max(1, parseInt($("ndGakCount").value) || 8),
         title: $("ndTitle").value.trim(),
         titleLayout: $("ndTitleLayout").value,
@@ -1774,6 +1813,8 @@
         answers.staff = { time, count };
         answers.beats = time * count;
         answers.daegang = Array(count).fill(time).join(" ");
+        answers.daegangLine = "solid";
+        answers.daegangDefault = false;
         answers.gakCount = 8;
         answers.wantJangdan = false;
         answers.jangdanPreset = null;
@@ -1790,6 +1831,8 @@
     if (!a) return;
     $("beats").value = a.beats;
     $("daegang").value = a.daegang;
+    $("daegangLine").value = a.daegangLine || "solid";
+    daegangAuto = a.daegangDefault ? a.daegang : "";
     $("gakCount").value = a.gakCount;
     // 마법사에서 정한(또는 기본 8) 각 수를 '사용자가 정한 값'으로 취급해야 페이지 채움
     // (capacity)으로 덮이지 않고 그대로 유지된다
@@ -1801,8 +1844,7 @@
     if (a.staff) startStaffEntry(a.staff);
     if (a.wantJangdan && a.jangdanPreset) {
       $("beats").value = a.jangdanPreset.beats;
-      $("daegang").value = a.jangdanPreset.daegang || "";
-      daegangAuto = a.jangdanPreset.daegang || "";
+      // 장단의 구음은 유지하면서 사용자가 마법사에서 조절한 대강을 적용한다.
       $("jangdan").value = a.jangdanPreset.jangdan;
     }
     // 악기 편성 — 마법사에서 고른 악기들로 파트를 짠다. 안 골랐으면 지금처럼 파트 1개.
@@ -5045,6 +5087,7 @@
     // 템포 글자 크기 배율 — 각/장 이름(gakNameSize)과 따로 논다. 아래 높이 예약과 실제
     // 그리기가 같은 값을 써야 키운 만큼 진짜로 커진다(예약을 안 늘리면 avail에 걸려 잘린다).
     const tempoMul = Math.max(0.3, parseFloat($("tempoSize").value) || 1);
+    dgPanel.refresh();
     const dg = parseDaegang(daegangTextFor(beats), beats);   // 기본 각의 대강(경고문·둘러보기용)
     noteMode = $("noteMode").value;   // "font" | "hangul"
     syncYulFont();                    // 율명 서체(drawGlyph·팔레트가 같은 값을 쓴다)
@@ -5429,8 +5472,7 @@
       playHi.push(phs);
 
       // 정간 커스텀 테두리 — 각 칸에서 바로 그리지 않고 페이지 단위로 모아뒀다가,
-      // 밴드 통줄·대강선까지 다 그려진 뒤에 한꺼번에 그린다. 그래야 '없음'(줄 숨김)의
-      // 흰 마스크가 그 선들 위에 얹혀 실제로 숨겨지고, 굵은 선도 끊김 없이 이어진다.
+      // 격자를 그린 뒤에 마스크와 선을 차례로 올린다.
       const cellBorderSegs = [];
       // 밴드 맨 위/아래 통줄·대강선은 악보의 뼈대라 '테두리 없음'으로도 지워지면 안 된다
       // — 마스크를 다 그린 뒤 이 목록으로 되살린다([x1,y1,x2,y2,굵기]).
@@ -5468,9 +5510,10 @@
         const gridBottom = gridTop + bandBeats * cell;
         const hasTitle = (b === 0 && page.hasTitle);
         const nMusic = page.bands[b];
+        const jdBand = wantJangdan && gakAccum === 0;   // 첫 밴드의 장단 줄은 표준 정간 수를 쓴다
         // 이 밴드의 각들이 다 같은 길이인가 — 그러면 밴드 아래 통줄·대강선을 예전처럼
         // 밴드 폭 전체에 한 줄로 긋는다(각 사이 간격에서 끊기지 않게). 섞여 있을 때만 각별로 끊는다.
-        let bandUniform = true;
+        let bandUniform = !jdBand || defBeats() === bandBeats;
         for (let g = gakAccum; g < gakAccum + nMusic; g++) if (beatsAt(g) !== bandBeats) bandUniform = false;
 
         // 제목 칸은 페이지 단위로 한 통(프레임 위~아래)으로 그려지므로,
@@ -5479,8 +5522,7 @@
         const musicRightEdge = page.hasTitle ? (bandRight - titleWidth - titleGutter) : bandRight;
         // 장단은 전체 악곡의 맨 처음 각(gakAccum===0) 옆에만 붙고, 한 각 자리(가사 폭 포함)를 차지함
         // — 그래야 아래 밴드들과 좌우 폭이 정확히 같아진다
-        const jdBand = wantJangdan && gakAccum === 0;   // 장단 줄이 붙는 밴드(악곡 맨 처음)
-        const bandJdExtra = (wantJangdan && gakAccum === 0 && !jdInSlack)
+        const bandJdExtra = (jdBand && !jdInSlack)
           ? jdExtraFull + (gakW - cell) : 0;   // 장단 자리 = 한 각(묶음) 자리와 같은 폭
         // 장단 칸의 오른쪽 끝 — 각 한 자리를 먹을 땐 그 자리 맨 왼쪽(각들 옆), 제목 칸이
         // 비워 준 띠에 들어갈 땐 격자 바로 오른쪽(첫 각 옆)에 붙는다. 어느 쪽이든 장단은
@@ -5918,10 +5960,9 @@
             svg.appendChild(line(jdRight, gridTop, jdRight, gBottom, jdLineW));
             svg.appendChild(line(jdLeft, gridTop, jdRight, gridTop, jdLineW));
             svg.appendChild(line(jdLeft, gBottom, jdRight, gBottom, jdLineW));
-            // 다른 정간과 똑같이 박(정간) 구분선을 그림(대강은 굵게)
+            // 대강은 아래의 밴드 대강선 한 벌로 그려 장단 줄에서도 점선의 틈을 남긴다.
             for (let i = 1; i < gBeats; i++) {
-              svg.appendChild(line(jdLeft, gridTop + i * cell, jdRight, gridTop + i * cell,
-                gDg.has(i) ? T_DAEGANG : T_THIN));
+              if (!gDg.has(i)) svg.appendChild(line(jdLeft, gridTop + i * cell, jdRight, gridTop + i * cell, T_THIN));
             }
           }
 
@@ -6080,7 +6121,6 @@
         const daegangRight = jdBand && jdInSlack ? jdRightX : Math.min(capBase, musicRightEdge);
         if (bandUniform) {
           dgSetFor(bandBeats).forEach(function (i) {
-            svg.appendChild(line(musicLeft, gridTop + i * cell, daegangRight, gridTop + i * cell, T_DAEGANG));
             structuralSegs.push([musicLeft, gridTop + i * cell, daegangRight, gridTop + i * cell, T_DAEGANG]);
           });
         } else {
@@ -6090,7 +6130,6 @@
             const gRight = Math.min(musicRightEdge - m * pgSlot - bandJdExtra, daegangRight);
             dgSetFor(beatsAt(gi)).forEach(function (i) {
               const y = gridTop + i * cell;
-              svg.appendChild(line(gRight - gakW, y, gRight, y, T_DAEGANG));
               structuralSegs.push([gRight - gakW, y, gRight, y, T_DAEGANG]);
             });
           }
@@ -6098,7 +6137,6 @@
             const jdR = jdRightX;
             dgSetFor(defBeats()).forEach(function (i) {
               const y = gridTop + i * cell;
-              svg.appendChild(line(jdR - jdW, y, jdR, y, T_DAEGANG));
               structuralSegs.push([jdR - jdW, y, jdR, y, T_DAEGANG]);
             });
           }
@@ -6107,10 +6145,20 @@
 
       // 정간 커스텀 테두리 — 마스크 전부를 먼저, 선 전부를 나중에(두 단계). 순서를 섞으면
       // 이웃 칸의 흰 마스크가 앞서 그린 선의 모서리를 지워 선이 끊겨 보인다.
-      cellBorderSegs.forEach(function (s) { drawBorderMask(svg, s); });
+      const horizontalBorders = new Map();
+      cellBorderSegs.forEach(function (s) {
+        drawBorderMask(svg, s);
+        if (s.y1 !== s.y2 || s.style === "none") return;
+        if (!horizontalBorders.has(s.y1)) horizontalBorders.set(s.y1, []);
+        horizontalBorders.get(s.y1).push(s);
+      });
+      horizontalBorders.forEach(row => row.sort((a, b) => a.x1 - b.x1));
       // 통줄·대강선 되살리기 — '테두리 없음' 마스크가 지운 자리라도 뼈대 선은 남아야 한다.
       // 커스텀 선(stroke)보다 먼저 그려서, 같은 자리에 일부러 친 굵은 선은 이 위에 얹힌다.
-      structuralSegs.forEach(function (s) { svg.appendChild(line(s[0], s[1], s[2], s[3], s[4])); });
+      structuralSegs.forEach(function ([x1, y1, x2, y2, w]) {
+        if (w === T_DAEGANG) drawDaegangLine(svg, x1, x2, y1, horizontalBorders.get(y1));
+        else svg.appendChild(line(x1, y1, x2, y2, w));
+      });
       cellBorderSegs.forEach(function (s) { drawBorderStroke(svg, s); });
 
       // 제목 칸(세로 표기) — 예시 악보처럼 프레임 위에서 아래까지 한 통짜리 세로 칸으로 그린다.
@@ -6415,7 +6463,8 @@
   function fillDaegangPreset() {
     const beats = Math.max(1, parseInt($("beats").value) || 1);
     const cur = $("daegang").value.trim();
-    if (cur === "" || cur === daegangAuto) {
+    // 저장된 장단 고유의 분절(예: 가곡 10박의 7 3)과 길이별 예외는 그대로 둔다.
+    if (cur === "") {
       const preset = DAEGANG_PRESET[beats] || "";
       $("daegang").value = preset;
       daegangAuto = preset;
@@ -9723,7 +9772,7 @@
 
   // ---------- 저장 / 불러오기 ----------
   const CTRL_IDS = ["paperSize", "paperW", "paperH", "orientation", "beats", "gakBeats", "gakPerRow", "stackCount", "stackAuto", "gakCount",
-    "daegang", "noteMode", "sizeScale", "pageFill", "noteScale", "lyricsScale", "cellSize", "gakGap", "bandGap", "header", "frame", "lyricsLane",
+    "daegang", "daegangLine", "noteMode", "sizeScale", "pageFill", "noteScale", "lyricsScale", "cellSize", "gakGap", "bandGap", "header", "frame", "lyricsLane",
     "title", "titleSize", "titleOffset", "titleOffsetX", "titleSpacing",
     "subtitle", "subSize", "subOffset", "subOffsetX", "subSpacing", "titleFont", "titleLayout", "titleGakWidth",
     "hwangPitch", "tempoBpm", "playJanggu", "playSigimsae", "playFromGak", "tempoBpmGak", "tempoBpmGakMax", "wantJangdan", "wantTempo", "lyricsFont", "palSound", "palInsert", "joPreset", "yulFont", "pageNumPos", "gakNumMode", "gakNumPos",
@@ -9793,6 +9842,7 @@
     });
     // 예전에 저장된 "이미지" 표기 옵션은 제거됐으므로 폰트(한자)로 대체
     if (!$("noteMode").value) $("noteMode").value = "font";
+    if (!["solid", "dashed", "double"].includes($("daegangLine").value)) $("daegangLine").value = "solid";
     if (typeof s.jangdan === "string") $("jangdan").value = s.jangdan;   // 장단은 곡에 하나(공유)
     // 파트 — v2는 parts[]. v1(옛 저장분·파일·박제된 링크)은 루트의 단일 선율·곁줄·서식을
     // 파트 1개로 승계한다(tempoBpm 승계와 같은 관례 — 옛 문서는 그대로 열려야 한다).
@@ -10543,7 +10593,8 @@
         function hLines(x0, x1, n, dg) {
           for (let j = 0; j <= n; j++) {
             const w = (j === 0 || j === n) ? T_THICK : dg.has(j) ? T_DAEGANG : T_THIN;
-            if (w === T_THIN && x1 === W && x0 === 0 && W > P * C) {
+            if (w === T_DAEGANG) drawDaegangLine(host, x0, x1, j * C);
+            else if (w === T_THIN && x1 === W && x0 === 0 && W > P * C) {
               cols.forEach(c => host.appendChild(line(c.x, j * C, c.x + C, j * C, w)));
             } else host.appendChild(line(x0, j * C, x1, j * C, w));
           }
@@ -10985,16 +11036,160 @@
     el.addEventListener("blur", revert);   // [확인] pointerdown은 preventDefault라 blur가 안 남
   }
   // 구조(칸 수)에 영향을 주는 숫자 칸 → 확정 시 멜로디 재구성 후 렌더
-  wireConfirm($("beats"), function () { fillDaegangPreset(); onFormChange(); });
+  wireConfirm($("beats"), function () { dgPanel.resize(); onFormChange(); });
   // 각 개수·길이를 바꾸는 값이라 [확인]/Enter로만 적용한다(wireLive가 아니다 — 치는 도중
   // "1:"만 적힌 상태가 렌더에 들어가면 배치가 매번 뒤집힌다)
   wireConfirm($("gakBeats"), onFormChange);
   // 총 각 수를 직접 확정하면 '페이지 꽉 채우기' 자동 추종을 멈춘다
   wireConfirm($("gakCount"), function () { gakUserSet = true; onFormChange(); });
   ["gakPerRow", "stackCount"].forEach(id => wireConfirm($(id), onFormChange));
-  // 모양만 바꾸는 숫자 칸(대강 분절 포함) → 확정 시 렌더만
-  // 대강 분절은 '숫자의 합이 정간 수와 같아야' 하는 값이라 치는 도중엔 늘 어긋난다 → 확인 유지
-  wireConfirm($("daegang"), render);
+  // 대강 분절은 기존 숫자 문법으로 보관한다. 빠른 설정은 기본 길이만 바꾸고
+  // ‘5: 3 2’처럼 다른 길이에 지정한 분절은 그대로 남긴다.
+  function daegangPattern(n, step, text) {
+    let pattern = DAEGANG_PRESET[n] || "";
+    if (step === "none") pattern = String(n);
+    if (+step > 0) {
+      const groups = [];
+      for (let left = n; left > 0; left -= +step) groups.push(Math.min(+step, left));
+      pattern = groups.join(" ");
+    }
+    const extras = text.split(",").filter(function (part) {
+      const m = part.match(/^\s*(\d+)\s*:/);
+      return m && +m[1] !== n;
+    });
+    return [pattern, ...extras.map(s => s.trim())].filter(Boolean).join(", ");
+  }
+
+  function daegangError(text, n) {
+    const base = [];
+    for (const part of text.split(",")) {
+      const m = part.match(/^\s*(\d+)\s*:\s*(.*)$/);
+      if (!m) { base.push(part); continue; }
+      const split = parseDaegang(m[2], +m[1]);
+      if (!split.groups?.every(Number.isInteger)) return m[1] + "정간 각의 분절 합계를 확인하세요.";
+    }
+    const raw = base.join(" ").trim();
+    if (!raw) return "";
+    const nums = raw.split(/\s+/).map(Number);
+    if (nums.some(v => !Number.isInteger(v) || v < 1)) return "묶음별 정간 수를 1 이상의 정수로 입력하세요.";
+    const sum = nums.reduce((a, b) => a + b, 0);
+    return sum === n ? "" : "합계 " + sum + "칸 · " + n + "칸에 맞게 " + Math.abs(n - sum) +
+      (sum < n ? "칸 더 입력하세요." : "칸 줄여 주세요.");
+  }
+
+  function drawDaegangPreview(svg, n, groups, style) {
+    const cuts = new Set();
+    let index = 0;
+    for (const count of groups || []) { index += count; cuts.add(index); }
+    svg.replaceChildren();
+    for (let j = 1; j < n; j++) {
+      const y = 120 * j / n;
+      const strong = cuts.has(j);
+      const gap = strong && style === "double" ? Math.min(1.5, 30 / n) : 0;
+      for (const at of gap ? [y - gap, y + gap] : [y]) {
+        const l = el("line", { x1: 0, x2: 36, y1: at, y2: at, stroke: "currentColor",
+          "stroke-width": strong ? (gap ? 1 : 2) : 0.7, "stroke-opacity": strong ? 1 : 0.32 });
+        if (strong && style === "dashed") l.setAttribute("stroke-dasharray", "5 3");
+        svg.appendChild(l);
+      }
+    }
+  }
+
+  function setupDaegangTools(id, beatsId) {
+    const wizard = id === "ndDaegang", input = $(id), line = $(id + "Line");
+    const tools = $(id + "Tools"), message = $(id + "Message");
+    tools.appendChild($("daegangTemplate").content.cloneNode(true));
+    const entry = tools.querySelector(".dg-entry");
+    entry.appendChild(input);
+    const apply = document.createElement("button");
+    apply.id = id + "Apply"; apply.type = "button"; apply.className = "dg-apply";
+    apply.textContent = "적용";
+    if (!wizard) entry.appendChild(apply);
+    const beats = () => Math.min(64, Math.max(1, parseInt($(beatsId).value, 10) || 1));
+    let current = "", step = "auto", painted = "";
+    function refresh(editing = false) {
+      const n = beats(), raw = input.value.trim();
+      // 정간에 음을 넣을 때마다 render가 불린다. 설정이 같으면 도구와 미리보기는 그대로 둔다.
+      const key = JSON.stringify([n, input.value, line.value, daegangAuto]);
+      if (!wizard && !editing && painted === key) return !message.textContent;
+      painted = editing ? "" : key;
+      if (!editing) current = input.value;
+      const error = daegangError(raw, n);
+      const text = raw || DAEGANG_PRESET[n] || "";
+      const groups = parseDaegang(daegangTextFor(n, text, n), n).groups;
+      const pattern = groups ? groups.join(" ") : "";
+      const isDefault = pattern === (DAEGANG_PRESET[n] || "") &&
+        (wizard ? step === "auto" : !editing && raw === daegangAuto);
+      if (!raw || isDefault) step = "auto";
+      else if (step === "auto" || step === "custom" || daegangPattern(n, step, "") !== pattern) {
+        step = ["none", "2", "3", "4"].find(k => daegangPattern(n, k, "") === pattern) || "custom";
+      }
+      if (error) step = "custom";
+      apply.disabled = !!error || input.value === current;
+      input.placeholder = DAEGANG_PRESET[n] || "분절 직접 입력";
+      input.setAttribute("aria-invalid", String(!!error));
+      message.textContent = error;
+      tools.querySelector(".dg-summary").textContent = n + "정간" +
+        (error ? "" : groups?.length > 1 ? " · " + groups.length + "대강" : " · 대강선 없음");
+      tools.querySelectorAll("[data-step]").forEach(function (button) {
+        const k = button.dataset.step;
+        button.disabled = +k >= n;
+        button.setAttribute("aria-pressed", String(k === step));
+        if (+k > 0) button.title = k + "정간씩 나누기 (" + daegangPattern(n, k, "") + ")";
+      });
+      tools.querySelectorAll("[data-line]").forEach(function (button) {
+        button.setAttribute("aria-pressed", String(button.dataset.line === line.value));
+      });
+      drawDaegangPreview(tools.querySelector(".dg-preview"), n, groups, line.value);
+      return !error;
+    }
+    function choose(k) {
+      step = k;
+      input.value = daegangPattern(beats(), step, input.value);
+      if (!wizard) daegangAuto = step === "auto" ? input.value : "";
+      refresh();
+    }
+    function resize() {
+      if (!wizard && input.value === daegangAuto) choose("auto");
+      else if (step !== "custom") choose(step);
+      else refresh();
+    }
+    function commit() {
+      if (input.value === current || !refresh(true)) return;
+      if (!input.value.trim()) choose("auto");
+      else { daegangAuto = ""; refresh(); }
+      render();
+    }
+    tools.addEventListener("click", function (e) {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.step) choose(b.dataset.step);
+      else if (b.dataset.line) { line.value = b.dataset.line; refresh(wizard); }
+      else return;
+      if (!wizard) render();
+    });
+    input.addEventListener("input", function () { step = "custom"; refresh(true); });
+    if (!wizard) {
+      apply.addEventListener("mousedown", e => e.preventDefault());
+      apply.addEventListener("click", commit);
+      input.addEventListener("keydown", function (e) {
+        if (e.isComposing) return;
+        if (e.key === "Enter") { e.preventDefault(); commit(); }
+        if (e.key === "Escape") { e.preventDefault(); input.value = current; refresh(); }
+      });
+      input.addEventListener("blur", function () {
+        if (input.value === current) return;
+        if (refresh(true)) commit();
+        else { input.value = current; refresh(); }
+      });
+    }
+    return { refresh, resize, isAuto: () => step === "auto", reset: function () {
+      step = "auto"; line.value = "solid"; input.value = ""; refresh();
+    } };
+  }
+  const dgPanel = setupDaegangTools("daegang", "beats");
+  const dgWizard = setupDaegangTools("ndDaegang", "ndBeats");
+
   // 아래는 전부 눈으로 보며 맞추는 값 — 치는 대로 바로 반영
   // 종이 폭·높이(사용자 지정)도 여기 — 눈으로 보며 비율을 맞추는 값이라 치는 대로 반영한다.
   // 범위(60~600mm) 밖의 '치는 도중 값'은 wireLive가 걸러 내고, paperSize()도 한 번 더 막는다.
