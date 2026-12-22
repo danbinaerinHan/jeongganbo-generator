@@ -32,7 +32,6 @@ import { homedir } from "os";
 import { dirname, join, resolve, sep, extname } from "path";
 import { concertData } from "./concert-data.mjs";
 import { audioLanes, gayageumBook } from "./listen-gayageum.mjs";
-let concerts;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -221,8 +220,8 @@ const server = createServer(async (req, res) => {
   const path = decodeURIComponent(url.pathname);
   try {
     if (req.method === "GET" && path.startsWith("/nia/concert/v1/")) {
-      concerts ??= concertData();
-      const data = concerts[path.slice("/nia/concert/v1/".length)];
+      // 한 번 연 공연도 교정한 악보로 다시 열리게 한다. 미리보기 중 시각·곁줄이 바뀔 수도 있다.
+      const data = concertData()[path.slice("/nia/concert/v1/".length)];
       return data ? sendJSON(res, data) : sendJSON(res, {message:"공연을 찾을 수 없습니다."}, 404);
     }
     if (path === "/nia/songs") {
