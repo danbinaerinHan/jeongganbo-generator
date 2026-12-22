@@ -20,7 +20,7 @@ body.browse:not(.si-page) {
   --hover:color-mix(in srgb,var(--accent) 9%,var(--panel));
   --accent-soft:var(--soft); --accent-tint:var(--hover); --accent-glow:color-mix(in srgb,var(--accent) 18%,transparent);
   --sc-shadow:0 2px 4px rgba(var(--shadow),.025),0 9px 24px rgba(var(--shadow),.045);
-  --sc-wash:grayscale(.42) brightness(1.15);
+  --sc-wash:brightness(1.01) saturate(.88);
   background:var(--bg); color:var(--ink); padding-bottom:env(safe-area-inset-bottom,0);
   -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent; word-break:keep-all;
 }
@@ -28,7 +28,7 @@ body.browse.theme-celadon:not(.si-page) { --line:#c6d5c8; --muted:#505f53; --ink
 body.browse.theme-crystal:not(.si-page) { --line:#c9d4de; --muted:#52616d; --ink:#22303a; --accent:#355f81 }
 body.browse.dark:not(.si-page) {
   --bg:#18221f; --panel:#25312e; --ink:#f8f2df; --muted:#c3c9ba; --accent:#a3d5c6;
-  --line:#485551; --shadow:4,10,9; --sc-wash:grayscale(.42) brightness(1.15) invert(1) hue-rotate(180deg);
+  --line:#485551; --shadow:4,10,9; --sc-wash:invert(1) hue-rotate(180deg) saturate(.7) brightness(1.4);
 }
 body.browse:not(.si-page) [hidden] { display:none!important }
 .browse:not(.si-page) :is(a,button):focus-visible { outline:2px solid var(--accent); outline-offset:3px }
@@ -52,22 +52,26 @@ body.browse:not(.si-page) [hidden] { display:none!important }
 }
 .sc-make:hover { background:color-mix(in srgb,var(--accent) 88%,var(--ink)) }
 
-/* 첫 화면의 산수화 양쪽을 제목에 맞게 작게 보여 준다. 양쪽을 별도로 잘라 가로로 늘어나지 않는다. */
+/* 공유마당은 물가, 문의·제안은 매화와 까치. 그림의 양끝을 따로 맞춰 제목 자리를 비운다. */
 .sc-head,.sc-grid,.sc-status {
   max-width:1200px; padding-inline:var(--sc-gutter); margin-inline:auto;
 }
-.sc-head:not(.bd-ask-head) { position:relative; isolation:isolate; background:var(--bg); padding-top:clamp(24px,3.8vh,46px) }
+.sc-head:not(.bd-ask-head) {
+  position:relative; isolation:isolate; background:var(--bg); padding-top:clamp(24px,3.8vh,46px);
+  --scene:url("../assets/brand/home/ferry.webp");
+}
+.board .sc-head:not(.bd-ask-head) { --scene:url("../assets/brand/home/plum.webp") }
 .sc-head:not(.bd-ask-head)::before,.sc-head:not(.bd-ask-head)::after {
   content:""; display:block; position:absolute; top:0; z-index:-1; pointer-events:none;
-  height:clamp(134px,13vw,168px); width:40%;
-  background:url("../assets/brand/home/valley-small.webp") no-repeat left 57% / max(196%, 315px) auto;
-  opacity:.64; filter:var(--sc-wash);
-  mask-image:linear-gradient(to bottom,transparent,#000 19%,#000 64%,transparent 96%),
-    linear-gradient(to right,transparent,#000 22%,#000 48%,transparent 92%);
+  height:clamp(134px,13vw,156px); width:min(31%,50% - 212px);
+  background:var(--scene) no-repeat left 55% / min(257%, 675px) auto;
+  opacity:.76; filter:var(--sc-wash);
+  mask-image:linear-gradient(to bottom,transparent,#000 11%,#000 83%,transparent),
+    linear-gradient(to right,transparent,#000 15%,#000 87%,transparent);
   mask-composite:intersect;
 }
-.sc-head:not(.bd-ask-head)::before { left:0 }
-.sc-head:not(.bd-ask-head)::after { right:0; background-position:right 57% }
+.sc-head:not(.bd-ask-head)::before { left:var(--sc-gutter) }
+.sc-head:not(.bd-ask-head)::after { right:var(--sc-gutter); background-position-x:right }
 .dark .sc-head:not(.bd-ask-head)::before,.dark .sc-head:not(.bd-ask-head)::after { mix-blend-mode:screen; opacity:.58 }
 .sc-head h1 { margin:0 0 26px; text-align:center; font-size:clamp(2rem,3.1vw,2.625rem); line-height:1.32 }
 .sc-head h1 .brand-title { display:flex; width:fit-content; margin:auto; min-height:1.32em }
@@ -231,7 +235,7 @@ body:has(#scPreview[open]) { overflow:hidden }
   .sc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); padding-block:18px 26px; gap:16px }
   .sc-head h1 { margin-bottom:16px }
   .sc-head:not(.bd-ask-head) { padding-top:18px }
-  .sc-head:not(.bd-ask-head)::before,.sc-head:not(.bd-ask-head)::after { height:110px; width:36%; opacity:.43 }
+  .sc-head:not(.bd-ask-head)::before,.sc-head:not(.bd-ask-head)::after { height:78px; width:29%; background-size:min(257%, 355px) auto }
   .sc-tabs { gap:clamp(8px,4vw,22px); margin-bottom:16px }
   .sc-tab { font-size:clamp(.82rem,3.85vw,1rem); padding-inline:2px; padding-bottom:12px }
   .sc-controls { gap:10px }
@@ -243,7 +247,9 @@ body:has(#scPreview[open]) { overflow:hidden }
 @media(max-width:560px) {
   .sc-topnav { gap:13px }
   .sc-topnav .sc-audio { display:none }
-  .sc-head:not(.bd-ask-head)::before,.sc-head:not(.bd-ask-head)::after { width:33%; height:88px; opacity:.52 }
+  .sc-head:not(.bd-ask-head)::before,.sc-head:not(.bd-ask-head)::after { width:min(30%,49% - 74px); height:74px; background-size:min(257%, 336px) auto }
+  .sc-head:not(.bd-ask-head)::before { left:1% }
+  .sc-head:not(.bd-ask-head)::after { right:1% }
   .sc-search { flex-basis:100% }
   .library .sc-count { margin:0 auto 0 1px }
   .sc-grid { gap:14px 11px; padding-top:14px }
