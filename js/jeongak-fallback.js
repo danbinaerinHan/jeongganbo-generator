@@ -135,11 +135,95 @@
     source.detune.setValueCurveAtTime(curve, on, duration);
   }
 
+  // 활의 마찰은 처음 줄을 물 때나 활을 바꿀 때만 잠시 두드러진다.
+  // 한 활에서 손가락을 옮길 때는 같은 소리의 위상과 떨림을 그대로 이어 간다.
+  function hair(ctx, dest, ins, on, length, variant) {
+    const low = ins === "아쟁", n = Math.ceil(rate * Math.min(length, low ? .098 : .131));
+    if (n < 48) return;
+    const buf = ctx.createBuffer(1, n, rate), y = buf.getChannelData(0);
+    let seed = 741 + variant, fast = 0, slow = 0;
+    for (let i = 0; i < n; i++) {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      const r = seed / 2147483648 - 1, t = i / rate;
+      fast += (low ? .36 : .55) * (r - fast);
+      slow += (low ? .062 : .124) * (r - slow);
+      const shape = Math.min(1, t / .016, (n - i - 1) / 180) * Math.exp(-t / (low ? .037 : .05));
+      y[i] = (fast - slow) * shape * (low ? .104 : .064) * (1 + .18 * Math.sin(291 * t));
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(dest);
+    src.start(on);
+  }
+
+  function bowVoice(ctx, dest, ins, midi, model, on, off, opts) {
+    const { run, start, changeAfter, hardEnd, preview } = opts;
+    const low = ins === "아쟁", duration = off - on;
+    const tones = run.tones, first = tones[0];
+    const fresh = start <= first.t + .00001;
+    const tail = Math.min(hardEnd - off, changeAfter ? (low ? .04 : .016) : preview ? .05 : .082);
+    const time = off + tail - on;
+    const { buffer, base, gain } = tone(ctx, ins, Math.round(midi / 4) * 4, model);
+    const src = ctx.createBufferSource(), env = ctx.createGain();
+    src.buffer = buffer;
+    src.loop = true;
+    src.playbackRate.value = hz(midi) / base;
+    // 음마다 발음을 새로 걸지 않는다. 한 활에 속한 음높이와 세기를 같은 시간축에 그린다.
+    const count = Math.max(12, Math.min(96000, Math.ceil(time * 240) + 1));
+    const cents = new Float32Array(count), level = new Float32Array(count);
+    const attack = Math.min(fresh ? (low ? .064 : .103) : .012, duration * .46);
+    const close = Math.min(changeAfter ? (low ? .092 : .079) : .042, duration * .4);
+    let j = 0, marks, rise, fall, shake;
+    for (let i = 0; i < count; i++) {
+      const t = time * i / (count - 1), pos = start + t;
+      while (j + 1 < tones.length && tones[j + 1].t <= pos) j++;
+      const note = tones[j];
+      if (marks !== note.marks) {
+        marks = note.marks;
+        const signs = marks.join(" ");
+        rise = /추성|미는표/.test(signs);
+        fall = /퇴성|흘림표|풀어내림/.test(signs);
+        shake = /농음|요성/.test(signs);
+      }
+      const dt = pos - note.t, age = pos - first.t;
+      const slide = Math.min(1, Math.max(0, 1 - (note.dur - dt) / Math.min(.43, note.dur * .68)));
+      const vibrato = (shake ? 46 : model.vibrato) * Math.min(1, age / .25)
+        * Math.sin(2 * Math.PI * age * (shake ? 3.6 : 4.5) + .25 * Math.sin(9 * age));
+      let key = note.key, amp = 1;
+      if (j && tones[j - 1].key !== key) {
+        const w = Math.min(low ? .05 : .042, note.dur * .43);
+        const u = Math.min(1, dt / w);
+        key = tones[j - 1].key + (key - tones[j - 1].key) * u * u * (3 - 2 * u);
+        amp -= (low ? .29 : .23) * Math.sin(Math.PI * u);
+      }
+      const bite = Math.exp(-age / .031) * ((low ? -27 : -34) + 16 * Math.sin(206 * age));
+      cents[i] = (key - midi) * 100 + vibrato + bite
+        + ((rise ? 82 : 0) - (fall ? 105 : 0)) * slide * slide * (3 - 2 * slide);
+      // 가락덜이·상현도드리·군악에서 활을 바꿀 때 해금의 골이 아쟁보다 깊고 길었다.
+      if (t < attack) amp *= Math.pow(t / attack, low && fresh ? .65 : 1.12);
+      if (t > duration - close) {
+        const u = (time - t) / (close + tail);
+        amp *= Math.pow(Math.max(0, u), changeAfter ? (low ? .74 : 1.38) : 1);
+      }
+      level[i] = amp * gain;
+    }
+    level[0] = level[count - 1] = 0;
+    src.detune.setValueCurveAtTime(cents, on, time);
+    env.gain.setValueCurveAtTime(level, on, time);
+    src.connect(env);
+    env.connect(dest);
+    if (fresh) hair(ctx, dest, ins, on, duration, Math.round(start * 1000) + midi);
+    src.start(on);
+    src.stop(on + time);
+    return src;
+  }
+
   root.jgbSynthVoice = function (ctx, dest, ins, midi, on, off, options = {}) {
     const { joinIn, joinOut, hardEnd = Infinity, preview, marks = [] } = options;
     const model = struck[ins] || sustained[ins];
     off = Math.min(off, hardEnd);
     if (!model || !(on >= 0 && off > on) || !Number.isFinite(off) || !(midi >= 0 && midi <= 127)) return;
+    if (options.run) return bowVoice(ctx, dest, ins, midi, model, on, off, options);
     // 인접한 네 반음이 한 버퍼를 공유한다. 재생 속도로 원래 음고를 정확히 복원한다.
     const { buffer, base, gain } = tone(ctx, ins, Math.round(midi / 4) * 4, model);
     const speed = hz(midi) / base, ring = !!model.modes;

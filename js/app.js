@@ -6805,7 +6805,7 @@
     // 무엇이 울리나는 realizeMelody가 이미 다 풀어 놓았다. 여기는 그 자리들을 시간(초)에
     // 앉히고, 악기로 연주할 때 한 꾸밈음을 두 번 내지 않도록 각 자리의 정보를 함께 남긴다.
     function addPart(melodyText, opts) {
-      let t = 0, lastEvent = null, group = null;
+      let t = 0, lastEvent = null, group = null, sideSlot = null;
       const decorated = sigimsaeSoundOn();
       const side = opts.sound && decorated && opts.part.lyrics ? parseMelodyOffsets(opts.part.lyrics) : [];
       function signs(s) {
@@ -6816,7 +6816,9 @@
           const rows = line.split(/\s+/);
           // 곁줄에 한 기호만 있으면 첫 분박에 붙인다. 가사 글자는 소리에 관여하지 않는다.
           const text = rows[s.row] || "";
-          if (text && (!lastEvent || lastEvent.gak !== s.gak || lastEvent.cell !== s.cell || lastEvent.group.row !== s.row)) {
+          // 한 분박에 이음과 새 음이 함께 있어도 곁줄의 활표는 한 번만 읽는다.
+          if (text && (!sideSlot || sideSlot.gak !== s.gak || sideSlot.cell !== s.cell || sideSlot.row !== s.row)) {
+            sideSlot = s;
             tokenizeNotes(text).forEach(function (tk) { if (tk.sym) ids.push(tk.sym); });
           }
         }
