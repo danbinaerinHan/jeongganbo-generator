@@ -128,10 +128,18 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
            끝의 [설정](문서·레이아웃)이 이미 쓰고 있어, 같은 기호가 둘이면 무엇의 설정인지
            기호만으로는 안 보인다(2026-08-26 사용자 제보). 게다가 이 팝오버가 하는 일은
            기준음·빠르기 같은 **값을 맞추는 것**이라 손잡이 쪽이 하는 일에 더 가깝다. -->
-      <button type="button" id="playSettingsToggle" class="topbar-cmd" title="재생 설정 (기준음·템포)">
+      <button type="button" id="playSettingsToggle" class="topbar-cmd" title="재생 설정 (악기 소리·사인파, 기준음, 템포)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
       <span class="lbl">재생 설정</span></button>
       <div id="playPop" class="play-pop">
+        <div class="pp-row">
+          <label for="playSound">선율 소리</label>
+          <select id="playSound" aria-describedby="playSoundHint">
+            <option value="instrument" selected>악기 소리</option>
+            <option value="sine">사인파</option>
+          </select>
+        </div>
+        <p id="playSoundHint" class="hint" aria-live="polite">악기를 지정하지 않은 파트는 가야금으로 연주합니다.</p>
         <div class="pp-row"><span>황 음고 (기준음)</span>
           <select id="hwangPitch">
             <option value="63" selected>E♭4</option>
@@ -1245,7 +1253,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
                 <!-- 시김새 보기(.orn-active)에서만 보이는 크기/위치 미세조정 — 직접 입력
                      모드의 #ornEditToggle과 같은 기능(같은 ornEditMode)을 에디터 모드에서도
                      쓸 수 있게 한다. 공유 클래스 .orn-edit-toggle로 두 버튼을 함께 동기화. -->
-                <label class="tool-inline orn-only-tool" title="악기를 선택하면 그 악기에서 자주 쓰는 시김새가 각 그룹 맨 앞으로 올라옵니다 (가사 기호 팔레트에도 적용)">악기
+                <label class="tool-inline orn-only-tool" title="선택한 악기의 소리로 재생하고, 자주 쓰는 시김새를 앞에 표시합니다.">악기
                   <select class="orn-instrument">
                     <option value="all" selected>전체</option>
                     <option value="가야금">가야금</option>
@@ -2364,7 +2372,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
      위 그림 데이터에 이름을 붙이는 표라 그 뒤, app.js보다는 먼저 로드해야 한다 -->
 <script src="js/symbols-registry.js?v=signs1"></script>
 <!-- 둘러보기 문구 — 사람이 직접 고치는 파일. app.js보다 먼저 로드해야 한다 -->
-<script src="js/tour-text.js?v=guide2"></script>
+<script src="js/tour-text.js?v=voices1"></script>
 <!-- 정악 장단 모음 — 사람이 직접 고치는 파일. 장단 창의 [장단] 칸이 이걸 읽어 목록을
      만드므로 app.js보다 먼저 로드해야 한다(기호 사전과 같은 성격). -->
 <script src="js/jangdan-presets.js"></script>
@@ -2395,7 +2403,9 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
       <button type="button" data-line="double" title="이중선"><svg viewBox="0 0 32 8" aria-hidden="true"><path d="M0 2H32M0 6H32" stroke-width="1.5"/></svg>이중선</button>
     </div>
   </template>
-<script src="js/app.js?v=guide2"></script>
+<script src="js/jeongak-fallback.js?v=2"></script>
+<script src="js/jeongak-audio.js?v=3"></script>
+<script src="js/app.js?v=jeongak1"></script>
 <!-- 악보 게시 — app.js가 내놓는 window.jgbDoc을 쓰므로 반드시 뒤에. 설정(cloud-config.js)이
      비어 있으면 cloud.js가 스스로 물러나므로 서버 없이도 앱은 예전 그대로 돈다. -->
 <script src="js/cloud-config.js"></script>

@@ -152,6 +152,8 @@ async function checkSound(browser) {
     await page.keyboard.press("Escape");
   }
   await el("#playSettingsToggle").click();
+  // 이 검사는 발진기 주파수와 장구 타점을 대조한다. 실연 음원 반복은 check-editor-voices에서 검사한다.
+  await el("#playSound").selectOption("sine");
   await el("#tempoBpm").fill("120");
   await el("#playSettingsToggle").click();
   await el("#cursorPlay").click();

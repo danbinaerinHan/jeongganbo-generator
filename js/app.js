@@ -3240,7 +3240,8 @@
     if (palView === "orn") buildPalette();
     buildLyricSymPal();
     if (!opts || !opts.silent) {
-      render();
+      updatePlayingPart(activePart, ornInstrument);
+      render({ keepPlayback: true });
       saveState();
     }
   }
@@ -3879,7 +3880,10 @@
   function westName(midi) { return WEST_NAMES[midi % 12] + (Math.floor(midi / 12) - 1); }
 
   // 미리듣기용 컨텍스트는 재생용과 분리(재생 정지 시 close 되므로)
-  let previewCtx = null;
+  let previewCtx = null, previewSerial = 0;
+  function instrumentSound() {
+    return !!window.jgbInstruments && $("playSound").value === "instrument";
+  }
   function previewNote(midi) {
     if (!$("palSound").checked) return;   // 소리 미리듣기 토글 (표/건반 공통)
     if (window.jgbAudioSession) window.jgbAudioSession.begin(true);   // iOS 무음 모드에서도 들리게(js/ios-audio.js)
@@ -3887,6 +3891,14 @@
       if (!previewCtx) previewCtx = new (window.AudioContext || window.webkitAudioContext)();
       const ctx = previewCtx;
       if (ctx.state === "suspended") ctx.resume();
+      if (instrumentSound()) {
+        const instrument = ornInstrument, id = ++previewSerial;
+        window.jgbInstruments.prepare(ctx, [{ instrument: instrument, midi: midi }]).then(function () {
+          if (id !== previewSerial || !instrumentSound() || instrument !== ornInstrument || !$("palSound").checked) return;
+          window.jgbInstruments.preview(ctx, instrument, midi);
+        });
+        return;
+      }
       const osc = ctx.createOscillator(), g = ctx.createGain();
       osc.type = "sine"; osc.frequency.value = midiToFreq(midi);
       const t0 = ctx.currentTime;
@@ -5016,7 +5028,7 @@
     showTextPanel();
   }
 
-  function render() {
+  function render(options) {
     // 보기(총보/파트보)에 맞는 레이아웃 프로필을 **가장 먼저** 입힌다 — 아래의 모든 컨트롤
     // 읽기(한 줄 각 수·배율·종이…)보다 앞서야 바뀐 보기의 값으로 셈이 시작된다.
     syncViewLayout(scoreViewOn());
@@ -5387,7 +5399,7 @@
     const tourDg = (dg.groups && dg.groups.length > 1)
       ? { from: dg.groups[0], to: dg.groups[0] + dg.groups[1] } : null;
 
-    stopPlayback();
+    if (!options?.keepPlayback) stopPlayback();
     cellGeom = {}; lyGeom = {}; playGeom = {}; jdGeom = {}; pageHi = []; playHi = []; pageSvgs = []; ornInstances = [];
     // 직접 입력 카드는 #sheet 밖(#sheetArea)에 있어 다시 그려도 살아남는다 —
     // 실시간 반영 중(keepCellEditor)이 아니면 구조가 바뀌는 것이므로 닫는다
@@ -6598,7 +6610,7 @@
   }
 
   // 악보를 '자리(slot)' 목록으로 푼다. 자리 하나 = 정간 안에서 고르게 나뉜 한 칸이고,
-  // 거기서 무엇이 울리는지가 다 들어 있다. 재생(초 단위 사인파)과 오선보 내보내기(박 단위
+  // 거기서 무엇이 울리는지가 다 들어 있다. 재생(초 단위)과 오선보 내보내기(박 단위
   // 음표)가 이 함수 하나를 나눠 쓴다 — 같은 셈을 두 벌 적으면 소리와 악보가 어긋난다.
   //   { gak, cell, beat, dur, kind, seq, pre, post }
   //   beat·dur  정간 하나를 1로 센 시작 시각·길이
@@ -6633,8 +6645,7 @@
 
     // row·rows = 그 자리가 정간 안 몇째 행(분박)에서 났나 · 그 정간의 행 수(빈 정간은 0).
     // 소리에는 안 쓰이고 오선보가 곁줄 가사를 그 행의 음에 붙일 때 본다(staff-core placeLyrics).
-    // syms = 그 자리를 이룬 그룹의 기호 id들(주 토큰 + 붙은 시김새, 적힌 차례). 소리에는 안
-    // 쓰이고 오선보가 **음표로 안 바뀌는 시김새**를 음표 위 기호로 실을 때 본다(staff-core ornMarks).
+    // syms = 그 자리의 기호 id들. 오선보 기호와 악기별 시김새 음원 선택에 함께 쓴다.
     function push(kind, dur, g, j, r, row, rows, syms) {
       // 각(=한 장단)을 넘는 지속은 끊고 쉼으로 적는다(2026-08-14 사용자 확정) — 빈 정간·
       // 이음(-)은 제 각 안에서만 앞 음을 잇는다. 재생과 오선보가 이 함수 하나를 나눠 보므로
@@ -6643,7 +6654,7 @@
       if (kind === "note") lastNoteGak = g;
       else if (kind === "hold" && lastNoteGak !== g) kind = "rest";
       slots.push({ gak: g, cell: j, beat: beat, dur: dur, kind: kind,
-                   seq: (r && r.seq) || [], share: (r && r.share) || [],
+                   ref: r && r.ref, seq: (r && r.seq) || [], share: (r && r.share) || [],
                    pre: (r && r.pre) || [], post: (r && r.post) || [],
                    row: row || 0, rows: rows || 0, syms: syms || [] });
       beat += dur;
@@ -6683,7 +6694,7 @@
       });
       const seq = degs.map(function (d) { return sc.pitch(ref, d); });
       prevMidi = seq[seq.length - 1];
-      return { seq: seq, share: seqShare(seq.length, wts), pre: pre, post: post };
+      return { ref: ref, seq: seq, share: seqShare(seq.length, wts), pre: pre, post: post };
     }
 
     for (let g = 0; g < gaks.length; g++) {
@@ -6726,7 +6737,7 @@
     return slots;
   }
 
-  // ---------- 재생 (사인파 sonification) ----------
+  // ---------- 재생 (파트별 악기 소리 / 사인파) ----------
   // 규칙: 정간 1칸 = 1박. 칸 안 공백 행(분박)은 박을 등분. 빈 정간·이음(-)·소리 없는 시김새는
   // 앞 음을 지속(새 음을 시작하지 않고 직전 이벤트 길이를 늘림). 쉼표만 실제 무음.
   // 지속은 **제 각 안에서만**이다 — 각(=한 장단)이 바뀌면 끊겨 쉼이 된다(realizeMelody의
@@ -6792,9 +6803,25 @@
     // 함께 출발). opts.sound=false면 소리 없이 시간만 재고(음소거된 활성 파트의 하이라이트),
     // opts.marks=false면 하이라이트 표식 없이(비활성 파트), opts.janggu는 장단 타점 담당 표시.
     // 무엇이 울리나는 realizeMelody가 이미 다 풀어 놓았다. 여기는 그 자리들을 시간(초)에
-    // 앉히고 사인파로 바꾸는 일만 한다.
+    // 앉히고, 악기로 연주할 때 한 꾸밈음을 두 번 내지 않도록 각 자리의 정보를 함께 남긴다.
     function addPart(melodyText, opts) {
-      let t = 0, lastEvent = null;
+      let t = 0, lastEvent = null, group = null;
+      const decorated = sigimsaeSoundOn();
+      const side = opts.sound && decorated && opts.part.lyrics ? parseMelodyOffsets(opts.part.lyrics) : [];
+      function signs(s) {
+        if (!decorated || !opts.sound) return [];
+        const ids = s.syms.slice();
+        const line = side[s.gak]?.[s.cell]?.text;
+        if (line) {
+          const rows = line.split(/\s+/);
+          // 곁줄에 한 기호만 있으면 첫 분박에 붙인다. 가사 글자는 소리에 관여하지 않는다.
+          const text = rows[s.row] || "";
+          if (text && (!lastEvent || lastEvent.gak !== s.gak || lastEvent.cell !== s.cell || lastEvent.group.row !== s.row)) {
+            tokenizeNotes(text).forEach(function (tk) { if (tk.sym) ids.push(tk.sym); });
+          }
+        }
+        return ids.map(function (id) { return SYM_REG.byId[id]?.ko || id; });
+      }
       function mark(g, c) { if (opts.marks) opts.marks.push({ t: t, gak: g, cell: c }); }
       function extend(dur, g, c) {
         mark(g, c);
@@ -6802,29 +6829,38 @@
         t += dur;
       }
       function rest(dur, g, c) { mark(g, c); lastEvent = null; t += dur; }
-      function note(freq, dur, g, c) {
+      function note(midi, dur, g, c) {
         mark(g, c);
         if (opts.sound) {
-          const ev = { t: t, dur: dur, freq: freq, gak: g, cell: c };
+          const ev = { t: t, dur: dur, midi: midi, freq: midiToFreq(midi), gak: g, cell: c,
+                       part: opts.index, instrument: opts.part.instrument || "all", group: group };
           events.push(ev); lastEvent = ev;
         }
         t += dur;
       }
       let curGak = -1, curCell = -1;
-      realizeMelody(hwangMidi, melodyText, { plain: !sigimsaeSoundOn() }).forEach(function (s) {
+      realizeMelody(hwangMidi, melodyText, { plain: !decorated }).forEach(function (s) {
         // 정간 하나가 늘 1박이므로, 그 정간의 첫 자리가 시작되는 시각이 곧 장단 타점의 시작
         if (opts.janggu && (s.gak !== curGak || s.cell !== curCell)) {
           jangguCell(t, s.cell); curGak = s.gak; curCell = s.cell;
         }
         const dur = s.dur * secPerBeat;
         if (s.kind === "rest") { rest(dur, s.gak, s.cell); return; }
-        if (s.kind === "hold") { extend(dur, s.gak, s.cell); return; }
+        if (s.kind === "hold") {
+          if (lastEvent) {
+            const more = signs(s).filter(function (v) { return v !== "이음"; });
+            if (more.length) lastEvent.group.later.push({ t: t, marks: more });
+            if (s.breath) lastEvent.group.breath = true;
+          }
+          extend(dur, s.gak, s.cell); return;
+        }
+        group = { key: s.ref, row: s.row, marks: signs(s), later: [], breath: !!s.breath };
         const gn = s.pre.length + s.post.length;
         const gl = graceLen(dur, gn);
         const body = dur - gl * gn;   // seq가 나눠 갖는 몫 — 길이 비는 realizeMelody의 share
-        s.pre.forEach(function (m) { note(midiToFreq(m), gl, s.gak, s.cell); });
-        s.seq.forEach(function (m, i) { note(midiToFreq(m), body * s.share[i], s.gak, s.cell); });
-        s.post.forEach(function (m) { note(midiToFreq(m), gl, s.gak, s.cell); });
+        s.pre.forEach(function (m) { note(m, gl, s.gak, s.cell); });
+        s.seq.forEach(function (m, i) { note(m, body * s.share[i], s.gak, s.cell); });
+        s.post.forEach(function (m) { note(m, gl, s.gak, s.cell); });
       });
       totalT = Math.max(totalT, t);
     }
@@ -6851,7 +6887,7 @@
       // 표식은 **보이는 악기 전부**에 — 음소거된 악기도 화면엔 있으므로 어디를 지나는지 보인다.
       let lane = null;
       if (inView) { lane = []; markLanes[scoreOn ? i : 0] = lane; }
-      const opts = { sound: inView && p.muted !== true, marks: lane, janggu: i === host };
+      const opts = { part: p, index: i, sound: inView && p.muted !== true, marks: lane, janggu: i === host };
       if (!opts.sound && !opts.marks && !opts.janggu) return;   // 소리도 표식도 장단도 없으면 헛돎
       if (opts.sound) voices++;
       addPart(texts[i], opts);
@@ -7106,6 +7142,28 @@
     return end > from + 1e-6 ? { from, end, length: end - from } : null;
   }
 
+  function updatePlayingPart(index, instrument) {
+    const request = playState || playPending;
+    if (!request) return;
+    request.built.events.forEach(function (e) { if (e.part === index) e.instrument = instrument; });
+    if (instrumentSound()) refreshPlaybackSound();
+  }
+  let soundChange = 0;
+  function refreshPlaybackSound() {
+    const serial = ++soundChange;
+    const ps = playState, pending = playPending;
+    if (!ps && !pending) return;
+    const built = (ps || pending).built;
+    const ctx = ps ? audioCtx : pending.ctx;
+    const ready = instrumentSound() ? window.jgbInstruments.prepare(ctx, built.events) : Promise.resolve();
+    ready.then(function () {
+      if (serial !== soundChange || !playState || playState.built !== built) return;
+      // 음색만 바꾸는 동안에는 기존 재생 시계를 그대로 두고 두 소리를 짧게 겹친다.
+      const now = playbackPosition();
+      if (now < playState.total) scheduleFrom(now, true);
+    });
+  }
+
   function playMelody(position) {
     if (playing || playPending) return;
     const built = buildAudioEvents();
@@ -7117,16 +7175,23 @@
     built.t0 = playStartTime(built, position || listenSession?.start);
     // iOS에서는 사용자가 누른 시점에 오디오 세션을 연다.
     if (window.jgbAudioSession) window.jgbAudioSession.begin();
-    if (!built.janggu.length) { startPlayback(built, null, null); return; }
-    const request = { built: built, ctx: null };
+    const useSamples = hasMelody && instrumentSound();
+    if (!built.janggu.length && !useSamples) { startPlayback(built, null, null); return; }
+    // 사용자 동작 안에서 먼저 열어야 iOS에서 비동기 로딩 뒤에도 재생된다.
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume().catch(function () {});
+    const request = { built: built, ctx: ctx };
     playPending = request;
+    // 준비 중에도 방금 선택한 자리로 시계를 맞춘다. 직전 재생의 끝 시각을 남기지 않는다.
+    $("playSeekRange").max = String(built.total);
+    $("playSeekRange").value = String(built.t0);
     updatePlayButtons();
-    if (listenSession) $("listenHint").textContent = "장구 소리를 불러오고 있습니다.";
-    loadJangguAudio().then(function (data) {
-      if (playPending !== request || !data) return null;
-      request.ctx = new (window.AudioContext || window.webkitAudioContext)();
-      return jangguBuffers(request.ctx);
-    }).catch(function () { return null; }).then(function (bufs) {
+    if (listenSession) $("listenHint").textContent = "재생할 소리를 준비하고 있습니다.";
+    const drums = built.janggu.length ? loadJangguAudio().then(function (data) {
+      return playPending === request && data ? jangguBuffers(ctx) : null;
+    }).catch(function () { return null; }) : null;
+    const voices = useSamples ? window.jgbInstruments.prepare(ctx, built.events) : null;
+    Promise.all([drums, voices]).then(function ([bufs]) {
       if (playPending !== request) return;
       if (!hasMelody && !built.janggu.some(h => bufs && bufs[h.name])) {
         stopPlayback();
@@ -7172,7 +7237,7 @@
   // startAt에 울리고, 표식·오선보 짚기는 원래 시간축 그대로 맞는다.
   // 다시 부르면(자리 옮기기) 앞서 앉힌 소리 묶음(session)을 짧게 줄여 떼고 새 묶음을 붙인다 —
   // 이미 예약된 발진기를 하나하나 멈추지 않아도 되고, 뚝 끊기는 딸깍 소리도 안 난다.
-  function scheduleFrom(t0) {
+  function scheduleFrom(t0, changeSound) {
     const ps = playState, ctx = audioCtx, built = ps.built, bufs = ps.bufs;
     const loop = listenLoopTimes(built);
     if (listenSession?.loop && !loop) {
@@ -7181,8 +7246,10 @@
       $("listenHint").textContent = "선택한 구간의 정간 수와 선율 길이를 확인하세요.";
       return false;
     }
+    const switching = changeSound && ps.session;
     if (ps.session) {
-      const old = ps.session, now = ctx.currentTime;
+      const old = ps.session, now = ctx.currentTime + (switching ? .022 : 0);
+      old.gain.cancelScheduledValues(now);
       old.gain.setValueAtTime(old.gain.value, now);
       old.gain.linearRampToValueAtTime(0, now + 0.03);
       setTimeout(function () { try { old.disconnect(); } catch (e) { /* 이미 닫힌 컨텍스트 */ } }, 120);
@@ -7196,22 +7263,45 @@
     ps.loop = loop;
     if (loop && (t0 < loop.from || t0 >= loop.end)) t0 = loop.from;
     const from = loop ? loop.from : t0, end = loop ? loop.end : Infinity;
-    const notes = built.events.filter(e => e.freq != null && e.t < end - 1e-6 && e.t + e.dur > from + 1e-6);
+    const useInstruments = instrumentSound();
+    const melody = useInstruments ? window.jgbInstruments.arrange(built.events) : built.events;
+    const notes = melody.filter(e => e.freq != null && e.t < end - 1e-6 && e.t + e.dur > from + 1e-6);
     const jg = bufs ? built.janggu.filter(h => h.t >= from - 1e-6 && h.t < end - 1e-6) : [];
     const maxLead = jg.reduce(function (m, h) { return Math.max(m, jangguLead(h.name)); }, 0);
-    const startAt = ctx.currentTime + 0.15 + maxLead;
+    let startAt = ctx.currentTime + .15 + maxLead;
+    if (switching) {
+      // 새 예약을 위해 확보한 22 ms도 악보 시간에 포함한다. 반복 끝이면 다음 회차에서 잇는다.
+      startAt = Math.max(ctx.currentTime + .022, ps.startAt + ps.t0);
+      t0 = startAt - ps.startAt;
+      if (loop && t0 >= loop.end) t0 = loop.from + (t0 - loop.end) % loop.length;
+      session.gain.setValueAtTime(0, startAt);
+      session.gain.linearRampToValueAtTime(1, startAt + .024);
+    }
     const origin = startAt - t0;
 
     const master = ctx.createGain();
-    // **소리 나는 파트 수로 나눈다.** 1/√N이 아니라 1/N인 것은 헤테로포니라 봉우리가 파트
-    // 수에 정비례하기 때문이다(위 '출력 버스' 머리말 참고 — 실측으로 정확히 0.25×N이었다).
-    master.gain.value = MELODY_PEAK / Math.max(1, built.voices || 1);
+    // 사인파는 같은 음을 여럿이 내면 위상이 겹치므로 소리 나는 파트 수로 나눈다.
+    const voices = Math.max(1, built.voices || 1);
+    // 같은 악기를 여럿 쓰면 같은 녹음이 겹친다. 동종 파트는 선형, 서로 다른 음색은 제곱합으로 맞춘다.
+    if (useInstruments) {
+      const byInstrument = new Map();
+      for (const note of notes) {
+        if (!byInstrument.has(note.ins)) byInstrument.set(note.ins, new Set());
+        byInstrument.get(note.ins).add(note.part);
+      }
+      const power = Array.from(byInstrument.values()).reduce((sum, ids) => sum + ids.size ** 2, 0);
+      master.gain.value = 1.04 / Math.sqrt(Math.max(1, power));
+    } else master.gain.value = MELODY_PEAK / voices;
     master.connect(session);
 
     // 첫 회차만 중간에서 시작할 수 있다. 이후에는 매번 같은 구간을 같은 출력 버스에 잇는다.
     function schedulePass(begin, origin) {
       notes.forEach(function (e) {
         if (e.t + e.dur <= begin + 1e-6) return;   // 시작 자리보다 앞서 끝나는 소리
+        if (useInstruments) {
+          window.jgbInstruments.schedule(ctx, master, e, origin, begin, Math.min(end, built.total));
+          return;
+        }
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = "sine";
@@ -7242,7 +7332,10 @@
         src.connect(g); g.connect(session);
         // 겹타는 음원을 박보다 먼저 시작해 본 타가 박에 떨어지게 한다(JANGGU_LEAD)
         const at = origin + h.t - jangguLead(h.name);
-        src.start(at);
+        // 음색 전환 직전 시작된 기덕은 지나간 앞꾸밈을 되풀이하지 않는다.
+        const offset = Math.max(0, ctx.currentTime - at);
+        if (offset >= b.duration) return;
+        src.start(at + offset, offset);
         if (at + b.duration > origin + end) {
           // 다음 첫 박을 덮지 않게 구간 끝에서 긴 잔향만 짧게 줄인다.
           g.gain.setValueAtTime(JANGGU_GAIN, Math.max(at, origin + end - 0.012));
@@ -7726,7 +7819,7 @@
       abbr.addEventListener("change", function () { p.abbr = abbr.value.trim(); render(); });
       const inst = document.createElement("select");
       inst.className = "part-inst";
-      inst.title = "악기 — 시김새 팔레트의 우선순위가 이 악기를 따릅니다. 이름을 비워 두면 오선보에는 이 악기 이름이 적힙니다";
+      inst.title = "파트의 재생 음색과 시김새 팔레트를 정합니다. 이름을 비우면 오선보에 이 악기 이름이 적힙니다.";
       [["all", "악기 선택"]].concat(Object.keys(INSTRUMENT_PRIORITY).map(function (k) { return [k, k]; }))
         .forEach(function (pair) {
           const o = document.createElement("option");
@@ -7736,7 +7829,7 @@
       inst.addEventListener("change", function () {
         p.instrument = inst.value;
         if (i === activePart) setOrnInstrument(inst.value);   // saveState 포함
-        else saveState();
+        else { updatePlayingPart(i, inst.value); saveState(); }
         // 악기는 정간보를 안 바꾸지만 **오선보에는 이름으로 적힌다** — 여기서 안 부르면
         // 위에서 악기를 골라도 아래 오선보가 옛 이름인 채로 남는다.
         scheduleStaff();
@@ -12101,7 +12194,22 @@
     saveState();
     if (palView === "yul" && yulMode === "piano") buildPalette();
   });
-  // 장구 소리 켜기/끄기 — 재생 중에 바꾸면 다음 재생부터 반영된다(이미 예약된 소리는 그대로)
+  // 개인의 청취 설정은 문서에 넣지 않는다. 다른 악보를 열어도 같은 선택을 유지한다.
+  const soundChoice = $("playSound");
+  function describeSound() {
+    $("playSoundHint").textContent = instrumentSound()
+      ? "악기를 지정하지 않은 파트는 가야금으로 연주합니다."
+      : "모든 파트의 선율을 사인파로 재생합니다.";
+  }
+  try { if (localStorage.getItem("jgb_play_sound_v1") === "sine") soundChoice.value = "sine"; } catch (e) {}
+  describeSound();
+  soundChoice.addEventListener("change", function () {
+    try { localStorage.setItem("jgb_play_sound_v1", soundChoice.value); } catch (e) {}
+    describeSound();
+    previewSerial++;
+    refreshPlaybackSound();
+  });
+  // 장구와 시김새 설정은 다음 재생부터 반영한다.
   $("playJanggu").addEventListener("change", saveState);
   $("playSigimsae").addEventListener("change", saveState);
   // 시작 각 — 범위 밖 값은 떠날 때 1 이상으로 당긴다(곡보다 큰 번호는 재생할 때 처음부터로 친다)
