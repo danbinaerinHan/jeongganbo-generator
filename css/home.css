@@ -99,9 +99,10 @@ body.home [hidden] { display:none!important }
   font-size:.825rem; letter-spacing:-.01em;
 }
 .hm-foot a { display:inline-flex; align-items:center; min-height:32px }
-.home:target .hm-home-credit { display:none }
-.hm-home-credit { flex-basis:100%; text-align:center; text-wrap:balance; word-break:keep-all }
-.hm-foot .hm-home-credit a { display:inline; text-decoration:underline; text-underline-offset:3px }
+.hm-art-credit { flex-basis:100%; text-align:center; text-wrap:balance; word-break:keep-all }
+.hm-foot .hm-art-credit a { display:inline; text-decoration:underline; text-underline-offset:3px }
+.home:target .hm-art-credit { flex-basis:auto }
+.home:target .hm-home-credit,.home:not(:target) .hm-edit-credit { display:none }
 @media(hover:hover) {
   .hm-door:hover,.hm-bar:hover {
     transform:translateY(-3px); border-color:color-mix(in srgb,var(--accent) 52%,var(--line));
@@ -142,7 +143,7 @@ body.home [hidden] { display:none!important }
 @media(min-width:761px) and (max-aspect-ratio:4/5) and (min-height:970px) {
   body.home { --content:min(680px,83%); --mark:135px }
   .hm-doors { gap:19px }
-  .hm-door,.hm-bar { padding:29px 40px; row-gap:10px }
+  .hm-door,.hm-bar { padding:clamp(22px,2.3svh,29px) 40px; row-gap:10px }
   .hm-door .hm-name { font-size:1.8rem }
   .hm-door .hm-desc,.hm-bar .hm-desc { font-size:1.0625rem }
   .hm-bar .hm-name { font-size:1.47rem }
@@ -159,9 +160,11 @@ body.home [hidden] { display:none!important }
   .hm-brand { padding-block:calc(18px + env(safe-area-inset-top)) 32px }
   .hm-foot { padding-block:5px max(8px,env(safe-area-inset-bottom)) }
 }
-@media(max-width:549px) and (max-height:640px) {
+@media(max-width:549px) and (max-height:670px) {
   body.home { --mark:70px }
   .hm-door,.hm-bar { padding-block:10px; row-gap:3px }
+}
+@media(max-width:549px) and (max-height:640px) {
   .hm-door .hm-desc { line-height:1.45 }
   .hm-door .hm-name { font-size:1.18rem }
   .hm-brand { padding-block:calc(14px + env(safe-area-inset-top)) 24px }
@@ -212,8 +215,21 @@ body.home [hidden] { display:none!important }
 .hm-language button[data-language-switch]:hover { color:var(--accent) }
 .hm-language [lang="ko"].hm-current { padding-right:10px; border-right:1px solid var(--line) }
 .hm-language [lang="en"].hm-current { padding-left:10px; margin-left:5px; border-left:1px solid var(--line) }
-.hm-latin,html[lang="en"] .hm-language [lang="ko"].hm-current,html[lang="ko"] .hm-language [lang="en"].hm-current { display:none }
+.hm-latin,.hm-tagline,html[lang="en"] .hm-language [lang="ko"].hm-current,html[lang="ko"] .hm-language [lang="en"].hm-current { display:none }
+.hm-identity { display:contents }
+html[lang="en"] .hm-identity { display:block; max-width:calc(100% - 28px); text-align:center }
+html[lang="en"] .hm-word { width:fit-content; margin-inline:auto }
 html[lang="en"] .hm-latin { display:block; font:500 17px/1.15 Georgia,serif; letter-spacing:.13em; color:var(--accent); margin-top:10px; text-indent:.13em }
+html[lang="en"] .hm-tagline {
+  display:block; position:relative; margin:clamp(12px,2svh,22px) 0 0; color:var(--muted);
+  font:500 clamp(1rem,1.4vw,1.1875rem)/1.45 Georgia,serif; text-wrap:balance;
+}
+/* 산수화와 겹치는 양 끝까지 글자 뒤만 살짝 비운다. */
+.hm-tagline::before {
+  content:""; position:absolute; z-index:-1; inset:-.7em -1.6em; opacity:.88;
+  background:linear-gradient(to right,transparent,var(--paper) 12% 88%,transparent);
+  mask-image:linear-gradient(transparent,#000 38% 62%,transparent);
+}
 html[lang="en"] .hm-brand { padding-block:calc(36px + env(safe-area-inset-top)) 34px }
 html[lang="en"] .hm-word svg { height:clamp(26px,3.7svh,34px) }
 html[lang="en"] .hm-desc { letter-spacing:0; word-break:normal; text-wrap:balance }
@@ -222,6 +238,9 @@ html[lang="en"] .hm-bar .hm-desc { font-size:15px }
 @media(min-width:761px) and (max-width:990px) {
   html[lang="en"] .hm-door .hm-name { font-size:1.38rem }
   html[lang="en"] .hm-desc:not(#hmCounts) br { display:none }
+}
+@media(max-width:760px), (max-aspect-ratio:4/5) and (min-height:970px) {
+  html[lang="en"] .hm-tagline { margin-top:10px; font-size:clamp(.875rem,4vw,1.0625rem) }
 }
 @media(max-width:760px){
   .hm-language { top:calc(4px + env(safe-area-inset-top)); right:max(14px,env(safe-area-inset-right)); font-size:12px }
@@ -232,7 +251,12 @@ html[lang="en"] .hm-bar .hm-desc { font-size:15px }
   html[lang="en"] .hm-bar .hm-name { font-size:1.15rem }
   html[lang="en"] .hm-desc { font-size:14px; text-wrap:pretty; line-height:1.45 }
   html[lang="en"] .hm-foot { font-size:11.5px; gap:3px 10px }
-  html[lang="en"] .hm-home-credit { line-height:1.55 }
+  html[lang="en"] .hm-art-credit { line-height:1.55 }
+}
+@media(max-width:760px) and (max-height:830px) {
+  html[lang="en"] .hm-tagline { margin-top:7px; font-size:.875rem }
+  html[lang="en"] :is(.hm-door,.hm-bar) { padding-block:13px; row-gap:4px }
+  html[lang="en"] .hm-doors { gap:10px }
 }
 @media(max-width:760px) and (max-height:729px) {
   html[lang="en"] .hm-brand { padding-block:calc(14px + env(safe-area-inset-top)) 20px }
@@ -240,7 +264,7 @@ html[lang="en"] .hm-bar .hm-desc { font-size:15px }
   html[lang="en"] .hm-doors .hm-desc { font-size:13px }
   html[lang="en"] .hm-foot { padding-block:4px max(7px,env(safe-area-inset-bottom)) }
   html[lang="en"] .hm-main::after { flex-basis:0 }
-  html[lang="en"] body.home { --mark:84px }
+  html[lang="en"] body.home { --mark:max(54px,10svh) }
   html[lang="en"] .hm-word svg { height:20px }
   html[lang="en"] .hm-latin { margin-top:5px }
 }
@@ -248,23 +272,30 @@ html[lang="en"] .hm-bar .hm-desc { font-size:15px }
   html[lang="en"] .hm-door .hm-name { font-size:19px }
   html[lang="en"] .hm-doors .hm-desc { font-size:13px }
   html[lang="en"] .hm-foot { font-size:11px; gap:2px 7px }
+  html[lang="en"] .home:target .hm-foot { padding-inline:5px; column-gap:5px }
 }
 @media(max-width:369px) and (max-height:609px) {
   html[lang="en"] .hm-brand { padding-block:calc(9px + env(safe-area-inset-top)) 12px }
   html[lang="en"] .hm-word svg { height:18px }
   html[lang="en"] .hm-doors { gap:7px }
   html[lang="en"] .hm-door .hm-desc { font-size:12.5px }
+  html[lang="en"] .hm-door { padding-block:7px }
+}
+@media(min-width:761px) and (max-height:680px) {
+  html[lang="en"] .hm-brand { padding-block:calc(16px + env(safe-area-inset-top)) 16px }
 }
 @media(min-width:550px) and (max-height:500px), (min-width:550px) and (max-width:760px) and (max-height:680px) {
   html[lang="en"] .hm-brand { padding-block:calc(6px + env(safe-area-inset-top)) 9px }
+  html[lang="en"] .hm-word { display:inline-block; vertical-align:middle }
   html[lang="en"] .hm-word svg { height:18px }
-  html[lang="en"] .hm-latin { margin:0; font-size:14px }
+  html[lang="en"] .hm-latin { display:inline-block; vertical-align:middle; margin:0 0 0 8px; font-size:14px }
+  html[lang="en"] .hm-tagline { margin-top:5px; font-size:.875rem }
   html[lang="en"] .hm-doors .hm-name { font-size:17px }
   html[lang="en"] .hm-doors .hm-desc { font-size:12px }
   html[lang="en"] .hm-doors .hm-desc:not(#hmCounts) br { display:none }
 }
 @media(min-width:550px) and (max-height:360px) {
-  html[lang="en"] body.home { --mark:64px }
+  html[lang="en"] body.home { --mark:50px }
   html[lang="en"] .home:target .hm-foot { padding-block:0 max(3px,env(safe-area-inset-bottom)) }
   html[lang="en"] .home .hm-edit .choice .details { padding-block:7px }
 }

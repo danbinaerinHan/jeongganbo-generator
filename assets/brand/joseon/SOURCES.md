@@ -1,6 +1,6 @@
 # 우물사이 배경 그림
 
-국립중앙박물관 소장품 중 ‘한국 - 조선’으로 분류된 작품의 공개 이미지를 [공공누리 제1유형](https://www.kogl.or.kr/info/licenseType1.do)에 따라 사용합니다. 각 화면 하단에 작품명과 소장품 링크, 이용 조건을 표시하고 작가가 알려진 경우 그 이름도 함께 적습니다.
+국립중앙박물관과 국립고궁박물관의 소장품 공개 이미지를 [공공누리 제1유형](https://www.kogl.or.kr/info/licenseType1.do)에 따라 사용합니다. 각 화면 하단에 작품명과 소장품 링크, 이용 조건을 표시하고 작가가 알려진 경우 그 이름도 함께 적습니다.
 
 박물관이 제공하는 사진을 화면에 맞게 축소하거나 일부를 발췌해 WebP 형식으로 저장했습니다. 웹 화면에서 CSS로 색조와 명암을 조절하고 가장자리를 흐리게 표시합니다. 원본은 아래 소장품 페이지에서 내려받을 수 있습니다.
 
@@ -9,6 +9,12 @@
 [강세황 《송도기행첩》](https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=4335&schM=view&searchId=search) · 국립중앙박물관 동원2191
 
 songdo.webp · songdo-small.webp · [소장품 이미지 11](https://www.museum.go.kr/relic_image/PS01001001/don000/2019/0925152822772/don002191-000-80008.jpg)
+
+## 정간보 편집
+
+[〈일월오봉도병풍〉](https://www.gogung.go.kr/gogung/pgm/psgudMng/view.do?menuNo=800065&psgudSn=363311) · 국립고궁박물관 소장 창덕6417 · 19세기~20세기 초 · 비단에 채색, 6폭 · [공공누리 제1유형](https://www.kogl.or.kr/info/licenseType1.do)
+
+five-peaks.webp · [소장품 이미지 1](https://www.gogung.go.kr/cmmn/file/imageSrc.do?atchFileId=412LJE&fileSn=30685)을 가로 1,000픽셀로 축소했습니다. `index.html`의 SVG에서 해와 달, 다섯 봉우리와 소나무의 윤곽을 따라 원화의 일부를 표시하고 CSS로 가장자리를 흐리게 했습니다.
 
 ## 합주 감상
 

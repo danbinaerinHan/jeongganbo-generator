@@ -48,11 +48,20 @@ async function run() {
 
     await page.goto(origin+"/index.html");
     assert.equal(await lang(), "ko");
+    const tagline = page.locator(".hm-tagline");
+    assert.ok(await tagline.isHidden());
     await change();
     assert.equal(await lang(), "en");
+    assert.ok(await tagline.isVisible());
+    assert.equal(await tagline.innerText(), "Write and listen to traditional Korean music");
+    await change();
+    assert.ok(await tagline.isHidden());
+    await change();
+    assert.ok(await tagline.isVisible());
     await fits();
     await page.click("#hmWrite");
     await page.waitForSelector("#melodyAction");
+    assert.ok(await tagline.isHidden());
     await change();
     assert.equal(new URL(page.url()).hash, "#edit");
     await change();

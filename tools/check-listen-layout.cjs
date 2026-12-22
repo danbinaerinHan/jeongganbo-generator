@@ -34,6 +34,17 @@ async function check(p) {
     await p.setViewportSize({width,height});
     await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))));
   }
+  async function titlePainting(selector) {
+    await p.locator(selector).evaluate(strip=>{
+      if(strip.querySelectorAll('image').length!==1) throw Error('Expected a single painting');
+      const art=strip.querySelector('svg').getBoundingClientRect();
+      const bar=document.querySelector('#topBar').getBoundingClientRect();
+      const title=strip.nextElementSibling.querySelector('.brand-title').getBoundingClientRect();
+      if(!art.height && strip.clientHeight<20) return;
+      if(!art.width || art.top<bar.bottom-1 || art.bottom>title.top || Math.abs(art.left+art.right-innerWidth)>2 || art.left<0 || art.right>innerWidth)
+        throw Error('Painting is missing or outside the title area: '+strip.className);
+    });
+  }
   async function geometry(...selectors) {
     const issues = await p.evaluate(selectors=>{
       const rect = el=>el.getBoundingClientRect();
@@ -99,6 +110,10 @@ async function check(p) {
   await p.tap('#hmWrite');
   await p.waitForSelector('#hmEditTitle');
   assert.ok(!await p.isVisible('#hmListen'));
+  assert.ok(await p.isVisible('.hm-edit-credit') && !await p.isVisible('.hm-home-credit'));
+  assert.equal(await p.getAttribute('.editor-scene image','href'),'assets/brand/joseon/five-peaks.webp');
+  assert.match(await p.getAttribute('.hm-edit-credit','href'),/gogung\.go\.kr\/.*psgudSn=363311/);
+  assert.ok(await p.isVisible('.hm-art-credit a[href="https://www.kogl.or.kr/info/licenseType1.do"]'));
   const homeMark = async () => p.locator('.choose .brand-home').evaluate(a=>{
     const logo=a.querySelector('img'), word=a.querySelector('.brand-word svg');
     const {x,y,width,height}=a.getBoundingClientRect();
@@ -111,11 +126,13 @@ async function check(p) {
   for(const size of sizes){
     await resize(size);
     editMarks.push(await homeMark());
+    await titlePainting('.editor-strip');
     await geometry('.hm-edit .choice','.hm-edit .brand-title svg','.hm-edit .hm-stamp > svg','.hm-edit .action','.hm-edit .brand-home');
   }
   await resize(phone);
   await p.tap('.hm-edit .brand-home');
   await p.waitForSelector('#hmWrite');
+  assert.ok(await p.isVisible('.hm-home-credit') && !await p.isVisible('.hm-edit-credit'));
   await p.tap('#hmListen');
   await p.waitForSelector('.choice');
   assert.deepEqual(await menu('.choice'),['concert.html','listen-audio.html?mix=stems']);
@@ -123,16 +140,7 @@ async function check(p) {
     await resize(size);
     assert.deepEqual(await homeMark(),editMarks[i]);
     await geometry('.brand-home','.choice.concert','.choice.stems','.choice .action','.choose main .brand-title svg');
-    await p.locator('.ensemble-strip').evaluate(strip=>{
-      const images=strip.querySelectorAll('image');
-      if(images.length!==1) throw Error('Expected a single ensemble scene');
-      const art=strip.querySelector('svg').getBoundingClientRect();
-      const bar=document.querySelector('#topBar').getBoundingClientRect();
-      const title=document.querySelector('h1 .brand-title').getBoundingClientRect();
-      if(!art.height && strip.clientHeight<20) return;
-      if(!art.width || art.top<bar.bottom-1 || art.bottom>title.top || art.left<0 || art.right>innerWidth)
-        throw Error('Ensemble scene is missing or outside the title area');
-    });
+    await titlePainting('.ensemble-strip');
     await p.locator('.choice .preview img').evaluateAll(async previews=>{
       await Promise.all(previews.map(img=>img.decode()));
       for (const img of previews) {
