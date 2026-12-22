@@ -28,16 +28,20 @@ body.home [hidden] { display:none!important }
 .hm-scenery {
   position:absolute; z-index:-1; pointer-events:none; width:100%; bottom:max(-6vw,-24%); background-color:var(--paper);
   height:min(33.3334vw,122%); overflow:hidden;
-  mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 60%,transparent 84%);
+  mask-image:linear-gradient(to bottom,transparent,#000 27%,#000 60%,transparent 84%);
 }
-.hm-scenery img { width:100%; height:100%; object-fit:cover; display:block; opacity:.74; filter:url(#hmWash) }
+.hm-scenery img {
+  width:100%; height:100%; object-fit:cover; object-position:center 48%; display:block;
+  opacity:.91; filter:url(#hmWash) saturate(1.03) contrast(1.105);
+}
 .hm-scenery::after {
   content:""; position:absolute; inset:0;
-  background:linear-gradient(to right,transparent 22%,var(--paper) 40% 60%,transparent 78%);
+  background:linear-gradient(to right,transparent 10%,var(--paper) 42% 58%,transparent 90%);
 }
-.home.theme-celadon .hm-scenery img { filter:url(#hmWash) hue-rotate(-28deg) saturate(.9); mix-blend-mode:multiply }
-.home.theme-crystal .hm-scenery img { filter:url(#hmWash) hue-rotate(19deg) saturate(.87); mix-blend-mode:multiply }
-.home.dark .hm-scenery img { opacity:.55; filter:url(#hmWash) invert(1) hue-rotate(180deg) saturate(.5); mix-blend-mode:screen }
+@media(max-width:600px) {
+  .hm-scenery::after { background:linear-gradient(to right,transparent 10%,var(--paper) 34% 66%,transparent 90%) }
+}
+.home.dark .hm-scenery img { opacity:.55; filter:url(#hmWash) contrast(1.105) invert(1) hue-rotate(180deg) saturate(.5); mix-blend-mode:screen }
 .home.dark .hm-scenery { mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 60%,transparent 98%) }
 .home .hm-brand :is(.hm-logo,.hm-magpie) { display:block; height:var(--mark); width:calc(var(--mark)*13/14) }
 .home.dark .hm-logo { filter:invert(1) }
@@ -92,7 +96,7 @@ body.home [hidden] { display:none!important }
   content:""; position:absolute; top:0; z-index:-1; pointer-events:none;
   width:min(48% - var(--logo-space),45svh,490px); aspect-ratio:1.22; max-height:100%; bottom:0; margin-block:auto;
   background:no-repeat center / cover;
-  opacity:.78; filter:grayscale(1) brightness(1.6) contrast(2.65);
+  opacity:.78; filter:grayscale(.95) brightness(1.6) contrast(2.65);
   mask-image:radial-gradient(ellipse closest-side,#000 46%,transparent 100%);
 }
 .home:target .hm-brand::before { right:calc(50% + var(--logo-space)); background-image:url("../assets/brand/joseon/bamboo-l.webp") }
@@ -119,9 +123,9 @@ body.home [hidden] { display:none!important }
   font-size:.825rem; letter-spacing:-.01em;
 }
 .hm-foot a { display:inline-flex; align-items:center; min-height:32px }
-.home:not(:target) .hm-edit-credit { display:none }
-.hm-edit-credit { flex-basis:100%; text-align:center; text-wrap:balance; word-break:keep-all }
-.hm-foot .hm-edit-credit a { display:inline; text-decoration:underline; text-underline-offset:3px }
+.home:not(:target) .hm-edit-credit,.home:target .hm-home-credit { display:none }
+.hm-home-credit,.hm-edit-credit { flex-basis:100%; text-align:center; text-wrap:balance; word-break:keep-all }
+.hm-foot :is(.hm-home-credit,.hm-edit-credit) a { display:inline; text-decoration:underline; text-underline-offset:3px }
 @media(hover:hover) {
   .hm-door:hover,.hm-bar:hover {
     transform:translateY(-3px); border-color:color-mix(in srgb,var(--accent) 52%,var(--line));
@@ -145,7 +149,7 @@ body.home [hidden] { display:none!important }
   .hm-brand { padding-block:calc(24px + env(safe-area-inset-top)) 40px }
   .hm-word { margin-top:9px }
   .hm-word svg { height:clamp(22px,6.5vw,28px) }
-  .hm-scenery { height:min(40vw,123%); bottom:-5vw; mask-image:linear-gradient(to bottom,transparent,#000 21%,#000 61%,transparent 88%) }
+  .hm-scenery { height:min(40vw,123%); bottom:-5vw }
   .hm-doors,.hm-edit .hm-doors { grid-template-columns:minmax(0,1fr); gap:13px }
   .hm-door,.hm-bar {
     display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center;
