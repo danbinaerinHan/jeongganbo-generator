@@ -1,6 +1,10 @@
 // 국악원 OMR 데이터셋(.txt) → 우물사이 문서(.jgb.json)
 //
-//   node tools/import-ngc-omr.mjs <데이터셋 폴더> [출력 폴더] [--verify]
+//   node tools/import-ngc-omr.mjs <데이터셋 폴더> [출력 폴더] [--verify] [--raw]
+//
+//   _교정/정간교정.json이 있으면 원본 변환 뒤에 적용한다. --raw는 원본 변환만 한다.
+//   교정본을 다시 만들 때 기존 출력이 있으면 활·곁줄 등 별도 작업을 보존한다.
+//   --raw의 기본 출력은 _원변환이다. 작업본과 분리해 비교할 수 있다.
 //
 // 데이터셋은 Kim, Han, Jeong & Valero-Mas, "On the Automatic Recognition of Jeongganbo
 // Music Notation" (ACM JOCCH 18(3), 2025)의 OMR로 국립국악원 간행 정악보를 읽어낸 것이고,
@@ -28,6 +32,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from "fs";
 import { join, basename, dirname } from "path";
 import { fileURLToPath } from "url";
+import { applyNgcCorrections } from "./lib/ngc-corrections.mjs";
 
 const ROOT_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -440,26 +445,28 @@ function docOf(p) {
 const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const flags = new Set(process.argv.slice(2).filter((a) => a.startsWith("--")));
 if (!args.length) {
-  console.error("쓰임: node tools/import-ngc-omr.mjs <데이터셋 폴더> [출력 폴더] [--verify]");
+  console.error("쓰임: node tools/import-ngc-omr.mjs <데이터셋 폴더> [출력 폴더] [--verify] [--raw]");
   process.exit(1);
 }
-const SRC = args[0], OUT = args[1] || join(SRC, "_우물사이");
+const SRC = args[0], OUT = args[1] || join(SRC, flags.has("--raw") ? "_원변환" : "_우물사이");
 if (!existsSync(OUT)) mkdirSync(OUT, { recursive: true });
 
 let made = 0, skipped = 0;
-const verify = [];
+const verify = [], pending = [];
+const sheetPath = join(SRC, "_교정", "정간교정.json");
+const sheet = !flags.has("--raw") && existsSync(sheetPath) ? JSON.parse(readFileSync(sheetPath, "utf8")) : null;
 for (const f of readdirSync(SRC).filter((f) => f.endsWith(".txt")).sort()) {
   const p = convertPiece(join(SRC, f));
   const tag = `${p.title} (${p.parts.length}악기 ${p.gakCount}각 ${p.beats}정간)`;
   if (p.mixed) console.log(`  ↔ 각 길이 섞임  ${p.title} — 기본 ${p.beats}정간, 예외 ${p.gakBeats}`);
-  writeFileSync(join(OUT, p.title + ".jgb.json"), JSON.stringify(docOf(p)), "utf8");
+  const doc = docOf(p);
+  if (sheet) doc.controls.title = p.title.replace(/^영산회상 /, "현악영산회상 ");
+  pending.push(doc);
   for (const [why, n] of p.warns) console.log(`  ⚠ ${p.title}: ${why} ${n}곳`);
   if (flags.has("--verify")) p.parts.forEach((x, i) => verify.push({ melody: x.melody, want: p.wants.slice(i * (p.gakCount), (i + 1) * p.gakCount) }));
   console.log(`  만듦    ${tag}`);
   made++;
 }
-console.log(`\n${made}곡 변환${skipped ? `, ${skipped}곡 건너뜀` : ""} → ${OUT}`);
-
 // ── 검증(--verify) ────────────────────────────────────────────────────────
 // 변환한 글을 app.js의 realizeMelody에 그대로 먹여, 정간 안 시각이 원 자료가 뜻한 자리와
 // 맞는지 본다. 검사 쪽에 같은 셈을 다시 적지 않는다 — 그러면 app.js를 고쳐도 옛 답을
@@ -493,6 +500,30 @@ if (flags.has("--verify")) {
       });
     });
   }
-  console.log(`검증: 정간 칸 나눔 일치 ${ok.toLocaleString()} / 불일치 ${bad.toLocaleString()} ` +
+  console.log(`원자료 검증: 정간 칸 나눔 일치 ${ok.toLocaleString()} / 불일치 ${bad.toLocaleString()} ` +
               `(${(100 * ok / Math.max(1, ok + bad)).toFixed(2)}%)`);
+  if (bad) throw new Error("원자료의 칸 나눔을 확인하세요.");
 }
+
+const target = doc => join(OUT, doc.controls.title + ".jgb.json");
+if (sheet) {
+  const n = applyNgcCorrections(pending, sheet);
+  const { loadLinter } = await import("./lib/lint-doc.mjs");
+  const { countBad } = await loadLinter();
+  // 새 변환본과 기존 작업본 양쪽에 같은 교정을 적용한다. 별도로 고친 선율이
+  // 있으면 파일을 하나도 쓰기 전에 멈춰 원문이 사라지지 않게 한다.
+  const current = pending.map(doc => existsSync(target(doc)) ? JSON.parse(readFileSync(target(doc), "utf8")) : doc);
+  applyNgcCorrections(current, sheet);
+  for (const [i, doc] of current.entries()) {
+    const fresh = pending[i];
+    if (doc.controls.title !== fresh.controls.title || doc.parts.length !== fresh.parts.length ||
+        fresh.parts.some(part => doc.parts.find(p => p.instrument === part.instrument)?.melody !== part.melody)) {
+      throw new Error("기존 선율이 다릅니다. 다른 출력 폴더에서 비교하세요. " + fresh.controls.title);
+    }
+    if (countBad(doc)) throw new Error("교정 후 선율 표기 오류 " + fresh.controls.title);
+    pending[i] = doc;
+  }
+  console.log(`정간 교정 ${n.toLocaleString()}곳 적용, 선율 검사 통과`);
+}
+for (const doc of pending) writeFileSync(target(doc), JSON.stringify(doc), "utf8");
+console.log(`\n${made}곡 변환${skipped ? `, ${skipped}곡 건너뜀` : ""} → ${OUT}`);

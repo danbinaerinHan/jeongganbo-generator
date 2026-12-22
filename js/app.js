@@ -2779,7 +2779,7 @@
           i = j + 1; continue;
         }
       }
-      // 기호 약어: -=이음(연음), 쉼/쉼표=쉼표, <=숨표(그 정간 오른쪽-아래 모서리에 고정 표시)
+      // 기호 약어: -=이음(연음), 쉼/쉼표=쉼표, <=숨표(끝에 쓰면 정간 오른쪽 아래)
       const t2 = a[i] + (a[i + 1] || "");
       if (SYM_MARK[t2]) { out.push({ sym: SYM_MARK[t2] }); i += 2; continue; }
       if (SYM_MARK[a[i]]) { out.push({ sym: SYM_MARK[a[i]] }); i += 1; continue; }
@@ -4068,9 +4068,9 @@
         return tk.sym != null ? Object.assign({}, tk, { k: ++symSeq }) : tk;
       });
     });
-    // 숨표(<)는 음표처럼 자리를 차지하지 않고 이 정간 오른쪽-아래 모서리에 한 번만 고정 표시된다.
-    // 어느 행에 섞여 있든 상관없이 감지만 하고, 배치 계산에서는 제외한다.
-    const hasBreath = rawRowToks.some(function (toks) { return toks.some(function (tk) { return tk.breath; }); });
+    // 숨표는 분박을 늘리지 않는다. 임 중< - 처럼 중간에 쓴 숨표는 그 행에 남긴다.
+    const breathRow = rawRowToks.findIndex(function (toks) { return toks.some(function (tk) { return tk.breath; }); });
+    let breathY = yTop + cell;
     // 빠르기(tempo) 시김새도 칸 안 자리를 차지하지 않고 정간 오른쪽(가사 바깥)에 세로로 표시된다.
     // 숨표와 같은 방식으로 감지만 하고 배치 계산(분박·칸 수)에서는 제외한다.
     // 토큰을 통째로 담는다 — 개별 조정값(tk.adj)과 순번(tk.k)이 있어야 끌어서 옮길 수 있다.
@@ -4119,6 +4119,7 @@
       } else {
         cyc = yTop + rowH * (ri + 0.5);        // 행 세로 중심 (ri=0 위)
       }
+      if (ri === breathRow && ri < nRows - 1) breathY = cyc;
       const toks = rowToks[ri];
       const tieOnly = rowWeights[ri] !== 1;   // 이 행이 이음(-) 단독 행인지
 
@@ -4129,12 +4130,21 @@
       const colW = cell / n;
       // 가로로 정확히 두 글자가 나란히 올 때도(분박 세로 두 줄과 같은 이유로) 간격을
       // 20% 좁힌다 — 정간 가로 중심을 기준으로 두 중심을 그만큼만 벌린다.
-      const twoColHalfGap = (n === 2) ? (colW / 2) * PAIR_GAP_SCALE : null;
+      // 두 글자 사이에 시김새가 있으면 가운데 여백을 확보한다. 좌우가 모두
+      // 차 있거나 사용자가 직접 조정한 행은 정해 둔 기준점을 유지한다.
+      const insideRight = n === 2 && groups[0].att.some(t => t.sym !== "len-double");
+      const insideLeft = n === 2 && groups[1].att.some(t => t.sym === "len-double");
+      const spread = insideRight !== insideLeft && !toks.some(t => t.adj);
+      const twoColHalfGap = (n === 2) ? (colW / 2) * (spread ? 1 : PAIR_GAP_SCALE) : null;
       for (let gi = 0; gi < groups.length; gi++) {
         const g = groups[gi];
+        // 세 칸을 나눈 행에서 오른쪽 표가 율명을 가리지 않게 한 칸 안에서만 조정한다.
+        const tight = n === 3 && !g.main.sym && g.att.length === 1 &&
+          !g.att[0].adj && g.att[0].sym !== "len-double";
+        const glyphSize = tight ? Math.min(gs, colW * 0.62) : spread ? Math.min(gs, cell * 0.30) : gs;
         const cx = twoColHalfGap != null
           ? (x + cell / 2 + (gi === 0 ? -twoColHalfGap : twoColHalfGap))
-          : x + colW * (gi + 0.5);
+          : x + colW * (gi + (tight ? 0.33 : 0.5));
         if (g.main.sym != null) {
           // 음길이가 있는(독립 칸을 차지하는) 시김새는 조금 작게 그림 — 시김새(ORN_CAT에 있는 것)는
           // 율명 크기 배율을 안 타도록 gsBase(배율 적용 전) 기준으로 그린다. ORN_CAT에 없는 기호
@@ -4144,7 +4154,7 @@
             * (SYM_EXTRA_SCALE[g.main.sym] || 1);
           drawAdjSym(svg, g.main, cx, cyc, mainBox, cell, gakIdx, cellIdx, pageIdx, g.main.k);
         }
-        else drawGlyph(svg, g.main, cx, cyc, tieOnly ? gs * TIE_ROW_GLYPH : gs);
+        else drawGlyph(svg, g.main, cx, cyc, tieOnly ? gs * TIE_ROW_GLYPH : glyphSize);
         // 붙임 시김새: 주 글자 오른쪽에 작게 (여러 개면 세로로 쌓음) —
         // 덧길이표만 예외로 왼쪽에 붙는다(정간보 관행). 순번(tk.k)은 화면에 그리는 자리(좌/우)와
         // 무관하게 원문(글자) 등장 순서라 시김새 미세조정(클릭 선택)이 안 어긋난다.
@@ -4153,12 +4163,15 @@
           const loneNote = nRows === 1 && groups.length === 1 && g.main.sym == null;
           const groupRight = x + colW * (gi + 1);
           const groupLeft = x + colW * gi;
-          const saBase = Math.min(gsBase * 0.55, colW * 0.34);
+          const saBase = Math.min(gsBase * 0.55, colW * (tight ? 0.25 : 0.34));
           const items = g.att.map(function (tk) {
             // 확대는 붙임표(wo류)에만 적용 — 퇴성·추성처럼 붙어오는 것들은 원래 크기 유지
             const scale = (ORN_CAT[tk.sym] === "wo" && !ATT_SCALE_KEEP.has(tk.sym)) ? ATT_EXTRA_SCALE : 1;
-            const box = saBase * scale * (ATT_SYM_SCALE[tk.sym] || 1);
-            return { tk: tk, box: box, k: tk.k, left: tk.sym === "len-double",
+            const baseBox = saBase * scale * (ATT_SYM_SCALE[tk.sym] || 1);
+            const left = tk.sym === "len-double";
+            const inside = spread && (left ? gi === 1 : gi === 0);
+            const box = inside ? Math.min(baseBox, cell * 0.18) : baseBox;
+            return { tk: tk, box: box, k: tk.k, left: left, inside: inside,
               corner: loneNote && ATT_CORNER.has(tk.sym) };
           });
           // 정간에 음이 하나뿐이면 미는표·흘림표는 음 옆이 아니라 정간 오른쪽 아래 모서리로 간다
@@ -4180,8 +4193,10 @@
             if (!list.length) return;
             const sa = Math.max.apply(null, list.map(function (it) { return it.box; }));
             // 커진 크기만큼 글자 쪽 여백을 살짝 더 줌(글자와의 간격 조정)
-            const ax = onLeft
-              ? Math.max(cx - gs * 0.47 - sa * 0.5, groupLeft + sa * 0.55)
+            // 왼쪽 덧길이표는 세로획 하나라 빈 여백을 제외하고 선에서 띄운다.
+            const leftInset = spread && gi === 0 ? 0.30 : 0.55;
+            const ax = list[0].inside ? x + cell / 2 : onLeft
+              ? Math.max(cx - gs * 0.47 - sa * 0.5, groupLeft + sa * leftInset)
               : Math.min(cx + gs * 0.47 + sa * 0.5, groupRight - sa * 0.55);
             const total = list.length;
             const ays = fitAttStack(list, list.map(function (it, ai) {
@@ -4195,11 +4210,12 @@
       }
     }
 
-    // 숨표(<) — 정간을 다 채운 뒤 숨 쉬는 자리. 항상 그 정간의 오른쪽-아래 모서리에 고정.
-    if (hasBreath) {
-      const bs = cell * 0.32;
-      const bx = x + cell + bs * 0.15, by = yTop + cell;
-      const bt = el("text", { x: bx, y: by + bs * 0.32, "text-anchor": "middle",
+    // 마지막 행의 숨표는 기존처럼 모서리에, 중간 숨표는 해당 행 오른쪽에 그린다.
+    if (breathRow >= 0) {
+      const atEnd = breathRow === nRows - 1;
+      const bs = cell * (atEnd ? 0.32 : 0.24);
+      const bx = atEnd ? x + cell + bs * 0.15 : x + cell * 0.92;
+      const bt = el("text", { x: bx, y: breathY + bs * 0.32, "text-anchor": "middle",
         "font-size": bs, "font-family": NOTE_FONT, "font-weight": 700, fill: "#111" });
       bt.textContent = "<";
       svg.appendChild(bt);
@@ -6438,20 +6454,18 @@
         const rows = text.split(/\s+/).filter(Boolean);
         if (!rows.length) { push("hold", 1, g, j); continue; }
         const rowDur = 1 / rows.length;
-        // 숨표(<)는 그 정간을 다 채운 뒤 숨 쉬는 자리라 **그 정간의 마지막 자리**에 표시만 단다
-        // (아래 루프 끝). 소리·길이는 안 바뀐다 — 재생은 이 표시를 안 보고, 오선보만 그 정간의
-        // 마지막 음표에 breath-mark로 싣는다(staffScoreOf ②).
-        let cellBreath = false;
+        // 숨표는 해당 분박의 끝에 한 번 표시한다. 재생 시간에는 영향을 주지 않는다.
+        let markedBreath = false;
         for (let r = 0; r < rows.length; r++) {
           // 숨표(<)·빠르기(tempo) 기호는 소리에 영향 없음 — 배치·소리 계산에서 제외
           const raw = tokenizeNotes(rows[r]);
-          if (raw.some(function (tk) { return tk.breath; })) cellBreath = true;
+          const breath = !markedBreath && raw.some(function (tk) { return tk.breath; });
           const toks = raw.filter(function (tk) {
             return !tk.breath && !(tk.sym && ORN_CAT[tk.sym] === "tempo");
           });
           const groups = groupRowTokens(toks);
-          if (!groups.length) { push("hold", rowDur, g, j, null, r, rows.length); continue; }
-          const slotDur = rowDur / groups.length;
+          if (!groups.length) push("hold", rowDur, g, j, null, r, rows.length);
+          const slotDur = rowDur / (groups.length || 1);
           for (let gi = 0; gi < groups.length; gi++) {
             const grp = groups[gi];
             // 쉼표는 앞 음을 끊지만 기준음은 지우지 않는다 — 쉼표 뒤의 '노'도 쉼표 앞
@@ -6462,9 +6476,11 @@
               .filter(Boolean);
             push(res ? "note" : "hold", slotDur, g, j, res, r, rows.length, syms);   // 이음(-)·소리 없는 기호 → 지속
           }
+          if (breath) {
+            slots[slots.length - 1].breath = true;
+            markedBreath = true;
+          }
         }
-        // 숨표가 없는 정간의 자리는 예전과 한 글자도 같게(속성 자체를 안 단다)
-        if (cellBreath) slots[slots.length - 1].breath = true;
       }
     }
     return slots;
@@ -7507,7 +7523,7 @@
     //      가르지 않는다** — 음 길이·마디 합계는 기호가 없을 때와 똑같아야 한다.
     //    · 쉼표 자리(이을 앞 음이 없거나 각이 바뀌어 끊긴 자리)의 기호는 버린다 — 떨거나 꺾을
     //      소리가 없다.
-    //    숨표(slot.breath — 그 정간의 마지막 자리에 달린 표시)는 **그 자리를 다 거친 뒤 울리고
+    //    숨표(slot.breath — 해당 분박 마지막 자리에 달린 표시)는 **그 자리를 다 거친 뒤 울리고
     //    있는 음표**에 단다: 마지막 자리가 새 음이면 그 마지막 음(독립 시김새가 가른 음이면 끝 음),
     //    이음·빈 자리면 그것이 잇는 앞 음. 그 음이 다음 정간으로 더 이어져도 표시는 그 음을 따라가
     //    ③·writeAs가 가른 **붙임줄의 마지막 조각**에 선다. 쉼표로 끝나는 정간의 숨표는 버린다
