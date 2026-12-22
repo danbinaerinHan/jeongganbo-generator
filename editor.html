@@ -134,12 +134,16 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
       <div id="playPop" class="play-pop">
         <div class="pp-row">
           <label for="playSound">선율 소리</label>
-          <select id="playSound" aria-describedby="playSoundHint">
+          <select id="playSound" aria-describedby="playSoundHint webSoundStatus">
             <option value="instrument" selected>악기 소리</option>
             <option value="sine">사인파</option>
           </select>
         </div>
         <p id="playSoundHint" class="hint" aria-live="polite">악기를 지정하지 않은 파트는 가야금으로 연주합니다.</p>
+        <p id="webSound" class="hint" hidden>
+          <a href="docs/jeongak-credits.html" target="_blank" rel="noopener" style="color:var(--accent)">국립국악원 실연 음원 · 출처</a>
+          <span id="webSoundStatus" role="status" style="display:block"></span>
+        </p>
         <div class="pp-row"><span>황 음고 (기준음)</span>
           <select id="hwangPitch">
             <option value="63" selected>E♭4</option>
@@ -2404,7 +2408,8 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
     </div>
   </template>
 <script src="js/jeongak-fallback.js?v=bow1"></script>
-<script src="js/jeongak-audio.js?v=bow1"></script>
+<script src="js/jeongak-web.js?v=20261222a"></script>
+<script src="js/jeongak-audio.js?v=20261222a"></script>
 <script src="js/app.js?v=bow1-en1"></script>
 <!-- 악보 게시 — app.js가 내놓는 window.jgbDoc을 쓰므로 반드시 뒤에. 설정(cloud-config.js)이
      비어 있으면 cloud.js가 스스로 물러나므로 서버 없이도 앱은 예전 그대로 돈다. -->

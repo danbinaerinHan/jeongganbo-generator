@@ -1,5 +1,5 @@
 // 실행: node tools/check-bow-playback.cjs (Chrome과 playwright-core 필요)
-// 실연 음원이 없는 웹 편집기에서 실제 문서 → 재생 이벤트 → 악기별 연주를 검사한다.
+// 웹 음원 요청을 차단한 상태에서 실제 문서 → 재생 이벤트 → 악기별 연주를 검사한다.
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { chromium } = (() => {
@@ -17,7 +17,7 @@ async function check(page) {
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("request", req => {
-    if (req.url().includes("/jeongak-audio/")) errors.push("실연 음원 요청 " + req.url());
+    if (req.url().includes("/jeongak-audio/")) errors.push("비공개 음원 요청 " + req.url());
   });
   await page.route(/^https?:/, route => {
     const u = new URL(route.request().url());

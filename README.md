@@ -34,6 +34,8 @@ python3 -m http.server 8000
 
 코드는 [MIT 라이선스](LICENSE)입니다.
 
+편집기의 실연 음원(`assets/jeongak-web/`)은 국립국악원의 [국악기 디지털 음원](https://www.gugak.go.kr/digitaleum/front/main.do)을 가공했습니다. [공공누리 제1유형(출처표시)](https://www.kogl.or.kr/info/license.do?lCode=1)이 적용됩니다. [악기별 원본과 사용 내역](docs/jeongak-credits.html)에서 출처를 확인할 수 있습니다.
+
 그림 자산은 다음을 참고하세요.
 
 - 시김새·기호 SVG(`assets/symbol_svgs/` 등)는 국립국악원 정악보 시리즈에

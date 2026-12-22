@@ -1,7 +1,8 @@
 // 실행: node tools/check-editor-voices.cjs
 // Chrome과 playwright-core가 필요하다. 별도 설치 경로는 PLAYWRIGHT_CORE로 받는다.
 // 새 프로필에서 임시 악보를 열고, 실제 Web Audio 출력 버스에서 음량을 잰다.
-// 공개판은 항상 검사한다. 비공개 음원 열 벌이 있으면 로컬 실연판도 이어서 검사한다.
+// 웹 실연 → 웹 음원 차단 → 로컬 전용 음원(설치 시) 순으로 검사한다.
+// JGB_WEB_ORIGIN=https://umulsai.com 으로 배포한 웹 편집기의 실연 경로만 검사할 수 있다.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -69,24 +70,30 @@ function monitor() {
   window.voiceProbe = { log, level };
 }
 
-async function check(browser, recorded) {
-  const editor = recorded ? pathToFileURL(path.join(root, "editor.html")).href : publicOrigin + "/editor.html";
-  console.log(recorded ? "로컬 파일 · 실연 음원" : "공개 사이트 · 합성음");
-  const page = await browser.newPage({ offline: true, viewport: { width: 2160, height: 1200 } });
-  page.setDefaultTimeout(8500);
+async function check(browser, recorded, web = false) {
+  const live = web && process.env.JGB_WEB_ORIGIN;
+  const site = live ? new URL(live).origin : publicOrigin;
+  const fetched = [];
+  const editor = recorded ? pathToFileURL(path.join(root, "editor.html")).href : site + "/editor.html";
+  console.log(web ? "웹 · 실연 음원 " + site : recorded ? "로컬 파일 · 실연 음원" : "웹 음원 차단 · 합성 대체음");
+  const page = await browser.newPage({ offline: !live, viewport: { width: 2160, height: 1200 } });
+  page.setDefaultTimeout(live ? 26000 : 8500);
   const errors = [], files = new Set();
   page.on("pageerror", e => errors.push(e.message));
   page.on("request", req => {
     if (req.url().includes("/jeongak-audio/")) files.add(req.url());
+    if (req.url().includes("/jeongak-web/")) fetched.push(new URL(req.url()).pathname.split("/").pop());
   });
   page.on("requestfailed", req => {
     if (req.url().includes("/jeongak-audio/") && !req.url().includes("/__qa-missing__/")) errors.push("음원 로드 실패 " + req.url());
   });
-  // HTTPS 환경을 로컬 파일만으로 재현한다. 원음이 디스크에 있어도 요청 자체가 없어야 한다.
+  // 계정·통계 요청 없이 새 브라우저의 임시 문서로만 검사한다.
   await page.route(/^https?:/, r => {
     const { origin, pathname } = new URL(r.request().url());
-    if (recorded || origin !== publicOrigin || !/^\/(editor\.html|js\/[\w.-]+\.js|css\/[\w.-]+\.css)$/.test(pathname)) return r.abort();
-    return r.fulfill({ path: path.join(root, pathname) });
+    const code = /^\/(editor\.html|js\/[\w.-]+\.js|css\/[\w.-]+\.css)$/.test(pathname);
+    const audio = web && /^\/assets\/jeongak-web\/[\w.-]+$/.test(pathname);
+    if (recorded || origin !== site || r.request().method() !== "GET" || !(code || audio)) return r.abort();
+    return live ? r.continue() : r.fulfill({ path: path.join(root, pathname) });
   });
   await page.addInitScript(monitor);
   const locator = s => page.locator(s);
@@ -169,6 +176,8 @@ async function check(browser, recorded) {
     await checkEvents([[0, voices[0]]]);
     assert.equal(files.size, 0, "편집만 할 때는 악기 음원을 받지 않는다");
 
+    assert.equal(fetched.length, 0, "편집만 할 때는 공개 음원도 받지 않는다");
+
     // 합성 대체음도 버퍼를 쓰므로, 음원 파일이 있어도 합성 경로로 빠지는 경우를 구별한다.
     const watchSynth = () => page.evaluate(() => {
       const synth = window.jgbSynthVoice;
@@ -188,11 +197,16 @@ async function check(browser, recorded) {
       await palette();
       const rms = await audible(name + " 미리듣기", "buffer");
       const samples = (await entries()).filter(e => e.kind === "buffer" && e.rms > 1e-5);
-      if (recorded) {
+      if (web) {
+        assert.equal(files.size, 0);
+        assert.equal(fetched.length, i + 2, "목록 한 번, 미리 들은 악기당 한 번");
+        assert.ok(fetched.at(-1).startsWith(assets[i] + "-") && !fetched.at(-1).includes("-art-"));
+        assert.equal(await locator("#webSoundStatus").textContent(), "실연 음원 준비됨");
+      } else if (recorded) {
         assert.ok(files.size > before, name + " 음원 파일이 로드되지 않음");
         assert.ok([...files].some(url => new URL(url).pathname.endsWith("/" + assets[i] + ".js")), name + " 음원 경로");
       } else {
-        assert.equal(files.size, 0, name + " 공개판에서 실연 음원 요청");
+        assert.equal(files.size, 0, name + " 공개판에서 비공개 음원 요청");
         assert.equal(await page.evaluate(() => voiceProbe.synth.at(-1)), name, name + " 합성 미리듣기");
       }
       signatures.set(name, samples.map(s => s.signature).join(","));
@@ -315,7 +329,7 @@ async function check(browser, recorded) {
       later: [{ t: .5, marks: ["농음표"] }], next: ["니레"], bow: ["세로표"], plain: true });
     console.log("✓ 떠이어표·니레, 이음 칸의 농음, 해금 곁줄과 민음 설정");
 
-    if (recorded) {
+    if (recorded || web) {
       assert.deepEqual(await page.evaluate(() => voiceProbe.synth), [], "실연 음원을 불러온 뒤 합성 대체음이 울림");
     } else {
       const ornament = await page.evaluate(async () => {
@@ -335,7 +349,7 @@ async function check(browser, recorded) {
       });
       assert.ok(ornament.same && ornament.audible && ornament.synth.length > 3 && ornament.synth.every(ins => ins === "대금"),
         "공개판 떠이어표·니레의 각 분박을 대금으로 합성");
-      assert.ok(await page.evaluate(() => !window.JGB_VOICES || !Object.keys(JGB_VOICES).length), "공개판에 실연 음원이 포함됨");
+      assert.ok(await page.evaluate(() => !window.JGB_VOICES || !Object.keys(JGB_VOICES).length), "공개판에 비공개 음원이 포함됨");
     }
     await adopt(["편종", "all"]);
     await checkEvents([[0, "편종"]]);
@@ -349,10 +363,16 @@ async function check(browser, recorded) {
     await audible("미지정 악기", "buffer");
     assert.equal((await entries()).filter(e => e.kind === "buffer" && e.rms > 1e-5).map(e => e.signature).join(","),
       signatures.get("가야금"), "악기 미지정 시 가야금 표본");
+    if (web) {
+      assert.equal(fetched.length, 11, "파트보·총보·탐색에서 음원을 재사용한다");
+      assert.equal(await locator("#webSound").getAttribute("hidden"), null);
+    }
     await mode("sine");
+    if (web) assert.ok(await locator("#webSound").evaluate(el => el.hidden));
     await palette();
     await audible("사인파 미리듣기", "sine");
     assert.ok((await entries()).every(e => e.kind === "osc" && e.type === "sine"));
+    fetched.length = 0;
     await page.reload({ waitUntil: "load" });
     assert.equal(await sound.inputValue(), "sine");
     await adopt(["가야금"]);
@@ -362,6 +382,7 @@ async function check(browser, recorded) {
     await audible("다시 열기 후 사인파", "sine");
     assert.ok((await entries()).every(e => e.kind === "osc" && e.type === "sine"));
     await stop();
+    assert.equal(fetched.length, 0, "사인파는 음원을 받지 않는다");
     await mode("instrument");
     // 다시 연 페이지에서는 악기 파일을 아직 로드하지 않았다. 준비 중 정지한
     // 요청이 비동기 디코딩이 끝나면서 뒤늦게 재생되는지도 검사한다.
@@ -379,7 +400,8 @@ async function check(browser, recorded) {
     if (!recorded) {
       assert.deepEqual([...files], [], "공개판에서 비공개 음원을 요청함");
       assert.deepEqual(errors, []);
-      console.log("✓ 공개판 열 악기 합성, 시김새 분박 재생, 실연 음원 요청 0건");
+      console.log(web ? "✓ 웹 열 악기 실연, 음원 재사용, 비공개 음원 요청 0건"
+        : "✓ 웹 음원 누락 시 열 악기 합성, 시김새 분박 재생, 비공개 음원 요청 0건");
       return;
     }
 
@@ -411,6 +433,8 @@ async function check(browser, recorded) {
 (async () => {
   const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--mute-audio", "--disable-background-networking"] });
   try {
+    await check(browser, false, true);
+    if (process.env.JGB_WEB_ORIGIN) return;
     await check(browser, false);
     if (fs.existsSync(path.join(root, "assets/jeongak-audio/location.js")) &&
         assets.every(name => fs.existsSync(path.join(require("node:os").homedir(), "data/nia-gugak/jeongak-audio", name + ".js")))) {

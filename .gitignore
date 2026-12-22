@@ -72,7 +72,7 @@ server/admin.local.json
 # 합주 감상 서버는 별도의 비공개 소스 저장소에서 관리한다.
 /.local-sites/
 
-# 로컬 정악 선율용 실연 표본. 웹 편집기는 녹음 없이 악기별로 합성한다.
+# 로컬 전용 실연 표본. 공개 음원은 별도 폴더 /assets/jeongak-web/ 에 둔다.
 /assets/jeongak-audio/
 *.sf2
 *.sfz

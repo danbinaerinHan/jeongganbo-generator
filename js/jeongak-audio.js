@@ -1,4 +1,4 @@
-// 로컬 문서에만 실연 표본을 연결한다. 웹에서는 표본을 요청하지 않고 악기별로 합성한다.
+// 웹은 공개 실연 음원, 파일로 연 문서는 별도 설치한 로컬 음원을 쓴다. 누락된 악기만 합성한다.
 (function (root) {
   "use strict";
   const files = new Map(Object.entries({
@@ -13,11 +13,13 @@
   const strokes = new WeakMap();
   const nameOf = ins => files.has(ins) ? ins : "가야금";
   const localSamples = root.location.protocol === "file:";
-  const bank = ins => localSamples ? root.JGB_VOICES?.[ins] : undefined;
   const rate = (zone, key) => 2 ** ((key - zone.root - zone.cents / 100) / 12);
   const sounding = (ins, midi) => ins === "아쟁" ? midi - 12 : midi;
 
-  // 정적 사이트 폴더 안에는 파형이 없다. 파일로 연 경우에만 로컬 경로를 읽는다.
+  const web = !localSamples && root.jgbWebVoices?.(files, nameOf, rate);
+  const bank = ins => localSamples ? root.JGB_VOICES?.[ins] : web?.bank(ins);
+
+  // 파일로 연 경우에만 비공개 로컬 경로를 읽는다.
   function readScript(url) {
     return new Promise(resolve => {
       const script = document.createElement("script");
@@ -49,6 +51,7 @@
 
   // AudioBuffer에는 컨텍스트 의존성이 없다. 정지한 뒤에도 같은 샘플을 다시 풀지 않는다.
   function buffer(ctx, voice, zone) {
+    if (zone.audio) return zone.audio;
     if (!decoded.has(zone)) {
       const data = atob(zone.pcm);
       const buf = ctx.createBuffer(1, data.length / 2, voice.rate);
@@ -63,8 +66,49 @@
     return decoded.get(zone);
   }
 
+  // 시김새가 박에 맞지 않을 때만 원래 음높이로 길이를 조절한다. 끝에서부터
+  // 파형이 비슷한 32 ms 조각을 겹쳐, 흘리거나 밀어 올리는 마지막 소리를 보존한다.
+  const fitted = new WeakMap();
+  function fitGesture(ctx, original, seconds) {
+    const sr = original.sampleRate, size = Math.round(seconds * sr);
+    if (!fitted.has(original)) fitted.set(original, new Map());
+    const cache = fitted.get(original);
+    if (cache.has(size)) return cache.get(size);
+    const buf = ctx.createBuffer(1, size, sr);
+    const x = original.getChannelData(0), y = buf.getChannelData(0);
+    const hop = Math.round(sr * .032), wing = Math.round(sr * .005);
+    // 양쪽 가장자리의 어택과 꼬리는 원래 녹음을 유지한다.
+    y.set(x.subarray(x.length - 2 * hop), size - 2 * hop);
+    for (let dst = size - 2 * hop; dst > 0;) {
+      const step = dst <= 2 * hop ? dst : hop;
+      const center = step === dst ? dst : Math.round(dst * (x.length - 2 * hop) / (size - 2 * hop));
+      let best = center, score = -Infinity;
+      const margin = step === dst ? 0 : Math.min(wing, center - step, x.length - center - hop);
+      for (let src = center - margin; src <= center + margin; src += 2) {
+        let dot = 0, power = 1e-10;
+        for (let j = 0; j < hop; j += 8) {
+          const a = x[src + j], b = y[dst + j];
+          dot += a * b;
+          power += a * a + b * b;
+        }
+        const r = 2 * dot / power;
+        if (r > score) { score = r; best = src; }
+      }
+      y.set(x.subarray(best - step, best), dst - step);
+      for (let j = 0; j < hop; j++) {
+        const u = j / (hop - 1);
+        const gain = Math.sqrt(1 - 2 * u * (1 - u) * (1 - Math.max(0, score)));
+        y[dst + j] = (x[best + j] * (1 - u) + y[dst + j] * u) / gain;
+      }
+      dst -= step;
+    }
+    if (cache.size >= 4) cache.delete(cache.keys().next().value);
+    cache.set(size, buf);
+    return buf;
+  }
+
   async function prepare(ctx, events) {
-    if (!localSamples) return;
+    if (!localSamples) return web?.prepare(events);
     const names = new Set(events.map(e => nameOf(e.instrument)));
     await Promise.all(Array.from(names, load));
     if (ctx.state === "closed") return;
@@ -134,12 +178,39 @@
         run.end = end;
         strokes.set(note, run);
       }
+      if (web && zone) {
+        if (zone.art === "기본음") note.zone = web.select(note, prev);
+        else if (sustained.has(ins) && !zone.loop) {
+          // 끝에서 밀거나 흘리는 동작이 잘리지 않게 음높이를 유지하며 박에 맞춘다.
+          const speed = rate(zone, key);
+          const target = (note.dur + .055) * speed;
+          if (Math.abs(zone.tail - target) > .025) note.fitSeconds = target;
+        }
+      }
       if (join) {
         prev.joinOut = true;
-        const width = continuation ? .052 : note.stroke === "change" ? .014 : bowed.has(ins) ? .034 : .031;
+        const width = continuation ? .052 : note.stroke === "change" ? (web && zone ? .038 : .014) : bowed.has(ins) ? .034 : .031;
         note.inWidth = prev.outWidth = Math.min(width, prev.dur * .31, note.dur * .31);
+        if (web && prev.zone && sustained.has(ins) && !prev.zone.loop) {
+          // 길이를 맞춘 시김새 끝이 다음 음의 시작보다 빨리 사라지지 않게 한다.
+          const room = (prev.fitSeconds || prev.zone.tail) / rate(prev.zone, prev.key) - prev.dur - prev.inWidth;
+          note.inAdvance = prev.outAdvance = Math.min(.06, prev.dur * .25, Math.max(0, note.inWidth - room));
+        }
       }
       notes.push(note);
+    }
+    function recorded(e, key, t, end, zone, marks, breath) {
+      // 녹음 안에 들어 있는 움직임을 다시 음높이 곡선으로 더하지 않는다.
+      const remaining = marks.filter(m => web.art(m) !== zone.art);
+      const length = zone.tail / rate(zone, key), ins = nameOf(e.instrument);
+      if (sustained.has(ins) && !zone.loop && end - t > 1.25 * length) {
+        // 긴 박은 앞을 지속음으로 채우고 끝에 실제 시김새를 붙인다.
+        const at = end - length + .055;
+        add(e, key, t, at, basic(ins, key, 95, false), marks.filter(isBow), false, false);
+        add(e, key, at, end, zone, remaining.filter(m => !isBow(m)), breath, true);
+      } else {
+        add(e, key, t, end, zone, remaining, breath, false);
+      }
     }
     for (let i = 0; i < events.length;) {
       const e = events[i], g = e.group, ins = nameOf(e.instrument);
@@ -147,14 +218,22 @@
       while (j < events.length && events[j].group === g) j++;
       const last = events[j - 1], groupEnd = last.t + last.dur;
       const key = sounding(ins, g.key), bow = bowed.has(ins);
-      const changes = bow ? g.later.filter(v => v.marks.some(isBow) && v.t > last.t && v.t < groupEnd) : [];
+      // 이음 칸의 주법은 그 칸에 도착할 때 들어간다. 활의 방향만 바뀐 경우도 따로 긋는다.
+      const changes = g.later.filter(v => v.t > last.t && v.t < groupEnd &&
+        ((bow && v.marks.some(isBow)) || (web && bank(ins) && sustained.has(ins) &&
+          v.marks.some(m => /농음|요성|미는표|흘림표|추성|퇴성|풀어내림/.test(m)))));
       const end = changes.length ? changes[0].t : groupEnd;
-      const zone = ornament(ins, key, g.marks, end - e.t);
       const later = g.later.filter(v => v.t < end).flatMap(v => v.marks);
+      // 여러 음으로 풀린 니레·슬기둥 등의 분박은 녹음 하나로 대체하지 않는다.
+      const zone = web
+        ? (j === i + 1 && web.ornament(ins, key, g.marks, end - e.t))
+        : ornament(ins, key, g.marks, end - e.t);
       const first = bow ? g.marks.filter(isBow) : [];
       const other = bow ? g.marks.filter(m => !isBow(m)) : g.marks;
       const breath = !changes.length && g.breath;
-      if (zone) {
+      if (web && zone) {
+        recorded(e, key, e.t, end, zone, g.marks.concat(later), breath);
+      } else if (zone) {
         let stop = end;
         if (sustained.has(ins) && !zone.loop) {
           // 짧은 니나 등의 음원이 먼저 끝나는 자리는 끝나기 전에 같은 높이의 지속음에 넘긴다.
@@ -180,7 +259,10 @@
         const from = changes[n].t, until = changes[n + 1]?.t ?? groupEnd;
         const held = notes[notes.length - 1].key;
         const marks = g.later.filter(v => v.t >= from && v.t < until).flatMap(v => v.marks);
-        add(last, held, from, until, basic(ins, held, 95, false), marks, until === groupEnd && g.breath, false);
+        const gesture = web && web.ornament(ins, held, marks, until - from);
+        const finalBreath = until === groupEnd && g.breath;
+        if (gesture) recorded(last, held, from, until, gesture, marks, finalBreath);
+        else add(last, held, from, until, basic(ins, held, 95, false), marks, finalBreath, false);
       }
       i = j;
     }
@@ -224,14 +306,19 @@
     const sustain = sustained.has(e.ins), elapsed = start - e.t;
     const width = sustain && e.joinIn && start > begin + .00001 ? e.inWidth : 0;
     const overlap = sustain && e.joinOut ? e.outWidth : 0;
-    const buf = buffer(ctx, voice, z);
+    const original = buffer(ctx, voice, z);
+    const buf = e.fitSeconds ? fitGesture(ctx, original, e.fitSeconds) : original;
     const head = z.head / speed;
     // 다음 음을 조금 미리 걸어 어택의 공기 소리에 앞 음의 꼬리가 겹치게 한다.
-    const lead = sustain ? Math.min(.125, head + width + (z.loop ? .016 : 0)) : Math.min(.075, head);
+    const lead = web && sustain && !z.loop ? width + (width ? e.inAdvance || 0 : 0)
+      : sustain ? Math.min(.125, head + width + (z.loop ? .016 : 0)) : Math.min(.075, head);
     const at = Math.max(ctx.currentTime, origin + begin, on - lead);
     let offset = (elapsed + Math.max(0, lead - (on - at))) * speed;
     // 손가락으로 음만 옮기는 경우에는 녹음 앞머리의 활이 줄을 무는 부분을 지나서 시작한다.
-    if (z.loop && e.stroke === "finger") offset += .125 * speed;
+    if (web && z.loop && !z.body && e.joinIn && e.stroke !== "change") {
+      offset += .125 * speed;
+    } else if (!web && z.loop && e.stroke === "finger") offset += .125 * speed;
+    if (web && z.loop && e.stroke === "change") offset += .033 * speed;
     if (z.loop) {
       const loopA = z.loop[0] / voice.rate, loopB = z.loop[1] / voice.rate;
       if (offset >= loopB) offset = loopA + (offset - loopA) % (loopB - loopA);
@@ -239,7 +326,7 @@
       // 짚은 자리에서 이미 감쇠가 끝난 현을 새로 뜯지 않는다.
       return;
     }
-    const room = sustain ? overlap : Math.min(preview ? .28 : .42, e.dur * .58);
+    const room = sustain ? overlap - (e.outAdvance || 0) : Math.min(preview ? .28 : .42, e.dur * .58);
     const until = Math.min(limit, off + room, z.loop ? Infinity : at + (buf.duration - offset) / speed);
     if (until - at < .001) return;
     const src = ctx.createBufferSource(), gain = ctx.createGain();
@@ -252,18 +339,30 @@
     }
     // 뜯은 줄의 감쇠가 합주에서 긴 관악기 소리에 묻히지 않도록 균형을 맞춘다.
     const balance = e.ins === "대금" ? .75 : e.ins === "가야금" || e.ins === "거문고" ? 1.22 : 1;
-    const level = z.gain * balance * (e.marks.includes("자출") ? .79 : 1);
-    const open = Math.max(at, on - width);
-    const rebow = e.stroke === "change" && !elapsed;
-    const attack = rebow ? (e.ins === "해금" ? .086 : .053) : Math.max(sustain ? .013 : .002, 2 * width);
+    const dynamic = !web ? 1 : e.marks.some(m => /특강표|싸랭|슬기둥|뜰/.test(m)) ? 1.12
+      : e.dur < .15 ? .73 : e.dur < .26 ? .87 : e.joinIn && !e.stroke ? .96 : 1;
+    const level = dynamic * z.gain * balance * (e.marks.includes("자출") ? .79 : 1);
+    const open = web && sustain && !z.loop ? at : Math.max(at, on - width);
+    const attack = Math.max(sustain ? (z.body ? .032 : .013) : .002, 2 * width);
     const attackEnd = Math.min(open + attack, at + (until - at) * .45);
-    const closing = e.nextStroke === "change" ? Math.min(e.ins === "해금" ? .07 : .04, e.dur * .3) : overlap;
-    const releaseAt = sustain ? off - (closing || Math.min(.058, e.dur * .28)) : off;
+    const releaseAt = sustain ? off - (e.outAdvance || 0) - (overlap || Math.min(.058, e.dur * .28)) : off;
     const envelope = gain.gain;
+    envelope.value = 0;
+    const release = Math.max(attackEnd, Math.min(releaseAt, until - Math.min(.012, (until - at) * .3)));
     envelope.setValueAtTime(0, at);
-    envelope.setValueAtTime(0, Math.min(open, attackEnd));
+    // 맞닿은 두 활 소리는 등전력으로 겹친다. 활을 바꿔도 음을 먼저 닫지 않는다.
+    const fadeIn = Math.min(open, attackEnd);
+    envelope.setValueAtTime(0, fadeIn);
+    if ((e.stroke || web) && width) {
+      for (let i = 1; i < 8; i++) envelope.linearRampToValueAtTime(
+        level * Math.sin(i * Math.PI / 16), fadeIn + (attackEnd - fadeIn) * i / 8);
+    }
     envelope.linearRampToValueAtTime(level, attackEnd);
-    envelope.setValueAtTime(level, Math.max(attackEnd, Math.min(releaseAt, until - Math.min(.012, (until - at) * .3))));
+    envelope.setValueAtTime(level, release);
+    if ((e.stroke || web) && overlap) {
+      for (let i = 1; i < 8; i++) envelope.linearRampToValueAtTime(
+        level * Math.cos(i * Math.PI / 16), release + (until - release) * i / 8);
+    }
     envelope.linearRampToValueAtTime(0, until);
     bend(src, e.marks, on, Math.min(off, until));
     src.connect(gain);
