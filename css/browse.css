@@ -51,28 +51,39 @@ body.browse:not(.si-page) [hidden] { display:none!important }
 }
 .sc-make:hover { background:color-mix(in srgb,var(--accent) 88%,var(--ink)) }
 
-/* 공유마당은 물가, 문의·제안은 매화와 까치. 그림의 양끝을 따로 맞춰 제목 자리를 비운다. */
+/* 김홍도 〈춤추는 아이〉와 조희룡 〈묵매도〉의 좌우 세부를 제목 양옆에 놓는다. */
 .sc-head,.sc-grid,.sc-status {
   max-width:1200px; padding-inline:var(--sc-gutter); margin-inline:auto;
 }
 .sc-head:not(.bd-ask-head) {
   position:relative; isolation:isolate; background:var(--bg); padding-top:clamp(24px,3.8vh,46px);
-  --scene:url("../assets/brand/home/ferry-sumuk.webp");
   --scene-inset:max(var(--sc-gutter),20% - 154px);
 }
-.board .sc-head:not(.bd-ask-head) { --scene:url("../assets/brand/home/plum-sumuk.webp") }
-.sc-head:not(.bd-ask-head)::before,.sc-head:not(.bd-ask-head)::after {
+.library header.sc-head { --art-tone:grayscale(.94) brightness(1.065) contrast(1.67) }
+.board header.sc-head { --art-tone:grayscale(.94) brightness(1.035) contrast(1.53) }
+:is(.library,.board) header.sc-head::before,:is(.library,.board) header.sc-head::after {
   content:""; display:block; position:absolute; top:0; z-index:-1; pointer-events:none;
-  height:clamp(134px,13vw,156px); aspect-ratio:1.28; max-width:calc(50% - 212px);
-  background:var(--scene) no-repeat left center / 251% auto;
-  opacity:.81; filter:brightness(1.015);
-  mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 84%,transparent),
-    linear-gradient(to right,transparent,#000 15%,#000 87%,transparent);
-  mask-composite:intersect;
+  height:clamp(134px,13vw,156px); aspect-ratio:1.52; max-width:calc(50% - 212px);
+  background:no-repeat center / cover;
+  opacity:.89; filter:var(--art-tone);
+  mask-image:radial-gradient(ellipse closest-side,#000 50%,transparent);
 }
-.sc-head:not(.bd-ask-head)::before { left:var(--scene-inset) }
-.sc-head:not(.bd-ask-head)::after { right:var(--scene-inset); background-position-x:right }
-.dark .sc-head:not(.bd-ask-head)::before,.dark .sc-head:not(.bd-ask-head)::after { mix-blend-mode:screen; filter:brightness(1.015) invert(1); opacity:.68 }
+header.sc-head::before { left:var(--scene-inset) }
+header.sc-head::after { right:var(--scene-inset) }
+.board header.sc-head::before { background-image:url("../assets/brand/joseon/plum-l.webp") }
+.board header.sc-head::after { background-image:url("../assets/brand/joseon/plum-r.webp") }
+.library header.sc-head::before {
+  left:calc(var(--scene-inset) + min(3.6vw,48px)); aspect-ratio:.89;
+  background-image:url("../assets/brand/joseon/dancer.webp");
+  mask-image:radial-gradient(ellipse 54% 56%,#000 68%,transparent 96%);
+}
+.library header.sc-head::after {
+  aspect-ratio:1.64; background-image:url("../assets/brand/joseon/musicians.webp"); background-size:contain;
+  mask-image:radial-gradient(ellipse 56% 55%,#000 61%,transparent 95%);
+}
+.browse.dark header.sc-head::before,.browse.dark header.sc-head::after {
+  mix-blend-mode:screen; filter:var(--art-tone) invert(1); opacity:.7;
+}
 .sc-head h1 { margin:0 0 26px; text-align:center; font-size:clamp(2rem,3.1vw,2.625rem); line-height:1.32 }
 .sc-head h1 .brand-title { display:flex; width:fit-content; margin:auto; min-height:1.32em }
 .sc-head h1:has(+.sc-lead) { margin-bottom:10px }
@@ -235,7 +246,7 @@ body:has(#scPreview[open]) { overflow:hidden }
   .sc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); padding-block:18px 26px; gap:16px }
   .sc-head h1 { margin-bottom:16px }
   .sc-head:not(.bd-ask-head) { padding-top:18px; --scene-inset:max(1%,20% - 67px) }
-  .sc-head:not(.bd-ask-head)::before,.sc-head:not(.bd-ask-head)::after { height:78px; max-width:calc(49% - 74px) }
+  .browse header.sc-head::before,.browse header.sc-head::after { height:78px; max-width:calc(50% - var(--scene-inset) - 79px) }
   .sc-tabs { gap:clamp(8px,4vw,22px); margin-bottom:16px }
   .sc-tab { font-size:clamp(.82rem,3.85vw,1rem); padding-inline:2px; padding-bottom:12px }
   .sc-controls { gap:10px }

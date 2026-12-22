@@ -86,18 +86,19 @@ body.home [hidden] { display:none!important }
 .home:target .hm-main>.hm-doors { display:none }
 .home:target .hm-edit { display:block }
 .home:target .hm-brand { padding-bottom:25px; background:var(--paper); --logo-space:clamp(100px,14%,260px) }
-/* 화면 높이에 맞춰 책과 붓을 줄이되, 가운데 로고와 글자의 여백은 유지한다. */
+/* 이정 〈대나무〉 중 두 폭. 비단 바탕은 밝히고 먹의 농담을 남긴다. */
 .home:target .hm-scenery { display:none }
 .home:target .hm-brand::before,.home:target .hm-brand::after {
   content:""; position:absolute; top:0; z-index:-1; pointer-events:none;
-  height:100%; aspect-ratio:1.14; max-width:min(48% - var(--logo-space),520px);
-  background:url("../assets/brand/home/ink-sumuk.webp") no-repeat left 57% / 251% auto;
-  opacity:.8; filter:brightness(1.015);
+  width:min(48% - var(--logo-space),45svh,490px); aspect-ratio:1.22; max-height:100%; bottom:0; margin-block:auto;
+  background:no-repeat center / cover;
+  opacity:.78; filter:grayscale(1) brightness(1.6) contrast(2.65);
+  mask-image:radial-gradient(ellipse closest-side,#000 46%,transparent 100%);
 }
-.home:target .hm-brand::before { right:calc(50% + var(--logo-space)) }
-.home:target .hm-brand::after { left:calc(50% + var(--logo-space)); background-position-x:right }
+.home:target .hm-brand::before { right:calc(50% + var(--logo-space)); background-image:url("../assets/brand/joseon/bamboo-l.webp") }
+.home:target .hm-brand::after { left:calc(50% + var(--logo-space)); background-image:url("../assets/brand/joseon/bamboo-r.webp") }
 .home.dark:target .hm-brand::before,.home.dark:target .hm-brand::after {
-  mix-blend-mode:screen; opacity:.66; filter:brightness(1.015) invert(1);
+  mix-blend-mode:screen; opacity:.66; filter:grayscale(1) brightness(1.6) contrast(2.65) invert(1);
 }
 .hm-edit h2 { display:flex; align-items:center; justify-content:center; font-size:1.55rem; min-height:1.35em; margin:0 0 24px; outline:0 }
 .hm-edit .hm-doors { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)) }
@@ -118,6 +119,9 @@ body.home [hidden] { display:none!important }
   font-size:.825rem; letter-spacing:-.01em;
 }
 .hm-foot a { display:inline-flex; align-items:center; min-height:32px }
+.home:not(:target) .hm-edit-credit { display:none }
+.hm-edit-credit { flex-basis:100%; text-align:center; text-wrap:balance; word-break:keep-all }
+.hm-foot .hm-edit-credit a { display:inline; text-decoration:underline; text-underline-offset:3px }
 @media(hover:hover) {
   .hm-door:hover,.hm-bar:hover {
     transform:translateY(-3px); border-color:color-mix(in srgb,var(--accent) 52%,var(--line));
