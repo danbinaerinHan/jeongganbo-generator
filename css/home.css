@@ -91,13 +91,13 @@ body.home [hidden] { display:none!important }
 .home:target .hm-brand::before,.home:target .hm-brand::after {
   content:""; position:absolute; top:0; z-index:-1; pointer-events:none;
   height:100%; aspect-ratio:1.14; max-width:min(48% - var(--logo-space),520px);
-  background:url("../assets/brand/home/ink.webp") no-repeat left 57% / 275% auto;
-  opacity:.72; filter:brightness(1.02) saturate(.78);
+  background:url("../assets/brand/home/ink-sumuk.webp") no-repeat left 57% / 251% auto;
+  opacity:.8; filter:brightness(1.015);
 }
 .home:target .hm-brand::before { right:calc(50% + var(--logo-space)) }
 .home:target .hm-brand::after { left:calc(50% + var(--logo-space)); background-position-x:right }
 .home.dark:target .hm-brand::before,.home.dark:target .hm-brand::after {
-  mix-blend-mode:screen; opacity:.58; filter:invert(1) hue-rotate(180deg) saturate(.6) brightness(1.2);
+  mix-blend-mode:screen; opacity:.66; filter:brightness(1.015) invert(1);
 }
 .hm-edit h2 { display:flex; align-items:center; justify-content:center; font-size:1.55rem; min-height:1.35em; margin:0 0 24px; outline:0 }
 .hm-edit .hm-doors { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)) }
