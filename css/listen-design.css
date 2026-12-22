@@ -35,7 +35,9 @@ svg.ic { display:inline-block; flex:none; width:18px; height:18px; vertical-alig
 .ls-links { display:flex; gap:12px; flex:none; justify-content:space-between; border-top:1px solid var(--line); padding-block:4px }
 .ls-links a:last-child { color:var(--accent) }
 .floating-list #lsGroups { flex:1 }
-@media(max-width:960px) { .ls-choose { display:none } }
+/* 감상 시작 전에는 방식 선택으로 바로 돌아간다. 재생 중 좁은 화면에서는 곡 목록에 같은 링크가 있다. */
+@media(max-width:960px) { body:not(.intro) .ls-choose { display:none } }
+@media(max-width:319px) { .ls-choose { display:none } }
 .ls-head-txt { display:flex; flex-wrap:wrap; gap:3px 12px; align-items:baseline; margin-right:auto }
 .ls-suite { font:600 13px/1.4 -apple-system,sans-serif; color:var(--bronze); margin:0; letter-spacing:0 }
 .ls-head h2 { font:700 25px/1.26 var(--myeong); letter-spacing:-.045em; overflow-wrap:anywhere }
@@ -64,7 +66,8 @@ svg.ic { display:inline-block; flex:none; width:18px; height:18px; vertical-alig
   body.listen:not(.intro) #brandBox .brand-txt { display:none }
   #topBar #lsListToggle { padding-inline:8px }
   .ls-view button { padding:5px 10px; font-size:12px }
-  .ls-credit { font-size:12px }
+  .ls-credit,.ls-choose { font-size:12px }
+  .ls-choose { margin-inline-end:6px }
   body:not(.intro) .ls-grow { display:none }
   .ls-head { padding:8px 12px 8px 17px; gap:6px }
   .ls-head-txt { display:block }

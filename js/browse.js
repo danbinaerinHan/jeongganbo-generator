@@ -115,7 +115,7 @@
 
     const meta = document.createElement("div");
     meta.className = "sc-meta";
-    meta.textContent = (s.author ? s.author : "이름 없음") + " · " + agoText(s.created_at);
+    meta.textContent = (s.author ? s.author : "이름 없음") + " · " + agoText(s.created_at).replace(/ /g, "\u00a0");
     body.appendChild(meta);
 
     const tags = document.createElement("div");

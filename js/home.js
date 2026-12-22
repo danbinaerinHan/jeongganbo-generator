@@ -7,8 +7,9 @@
   const HEADERS = { "apikey": KEY, "Content-Type": "application/json" };
   if (/^eyJ/.test(KEY)) HEADERS["Authorization"] = "Bearer " + KEY;
   const SERVER = !!(CFG.url && KEY) && location.protocol !== "file:";
-  // ★ browse.js의 NGC_AUTHOR와 글자까지 같아야 한다 — 어긋나면 국악원 몫이 빈다
+  // 공유마당과 동일하게 이용자 공유 악보에서 국악원 정악보와 교과서 표준악보를 모두 뺀다.
   const NGC_AUTHOR = "국립국악원 (OMR)";
+  const EDU_AUTHOR = "국립국악원 (교과서 표준악보집)";
 
   function $(id) { return document.getElementById(id); }
   function track(name, props) { try { if (window.jgbTrack) window.jgbTrack(name, props); } catch (e) {} }
@@ -60,7 +61,7 @@
   if (SERVER && CFG.browse !== false) {
     const base = { p_sort: "recent", p_q: "", p_limit: 1, p_offset: 0 };
     Promise.all([
-      rpc("list_scores", Object.assign({ p_author: null, p_author_not: NGC_AUTHOR }, base)),
+      rpc("list_scores", Object.assign({ p_author: null, p_author_not: NGC_AUTHOR + "\n" + EDU_AUTHOR }, base)),
       rpc("list_scores", Object.assign({ p_author: NGC_AUTHOR, p_author_not: null }, base)),
     ]).then(function (rs) {
       const shared = Number(rs[0].total), ngc = Number(rs[1].total);

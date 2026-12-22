@@ -277,7 +277,11 @@ aside {
   .compact .quick button { height:38px; min-height:38px }
 }
 
-.video.initializing :is(#topBar,main) { display:none }
+/* 공연 자료를 기다리거나 다시 불러올 때도 왼쪽 위에서 첫 화면으로 돌아갈 수 있다. */
+.video.initializing :is(#program,#topBar nav,main) { display:none }
+body.video.initializing #topBar { align-self:stretch; justify-content:flex-start }
+.video.initializing #brandBox .brand-txt { display:block }
+.video.initializing .brand-home { min-height:40px }
 #concertLoad { margin:auto; padding:24px; text-align:center; color:var(--muted); font-size:1rem }
 #concertFallback { display:flex; justify-content:center; flex-wrap:wrap; align-items:center; gap:18px; margin-top:14px; color:var(--accent) }
 #concertRetry { padding-inline:16px; background:var(--accent); color:var(--panel) }

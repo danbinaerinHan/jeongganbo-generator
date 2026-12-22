@@ -183,11 +183,7 @@ body.perc .brand-txt span { letter-spacing: .773em; margin-right: -.773em; }
    ============================================================================
    ① 기능바는 **제 폭**을 본다(컨테이너 쿼리) — 설정 패널이 열리고 닫히는 데 따라 같은 창에서도
       받는 폭이 다르다(편집기 기능바 .rb-break와 같은 까닭).
-      · 넓을 때: 한 줄.
-      · 좁을 때: 윗줄 = 선택한 정간 · 장단 · 크기 / 아랫줄 = 구음 단추 한 줄 통째로 — 구음 단추가
-        묶음째 떨어져야 이름표와 단추가 갈라지지 않는다. 구분선은 줄 끝에 홀로 남으니 숨긴다.
-   ② 상단바는 900px 아래에서 간격·버튼 폭을 줄여 한 줄을 지킨다(600px 아래는 styles.css의
-      휴대전화 두 줄 짜임이 그대로 걸린다 — 같은 id를 쓰므로).
+   ② 상단바의 도구가 한 줄에 다 들어가지 않으면 문서 명령과 재생·보기 명령을 두 줄로 나눈다.
    ③ 설정 패널은 900px 아래에서 악보 옆자리를 먹지 않고 **위에 떠서** 열린다(편집기 1280px 규칙과
       같은 수법). 옆자리를 먹으면 악보가 36%까지 쪼그라들었다. 600px 아래는 화면 폭 전체. */
 #pcRibbon { container-type: inline-size; }
@@ -207,7 +203,6 @@ body.perc .brand-txt span { letter-spacing: .773em; margin-right: -.773em; }
   #pcRibbon .ribbon-btn { min-width: 50px; padding-left: 3px; padding-right: 3px; }
 }
 @container (max-width: 600px) {
-  #pcRibbon { gap: 0; padding-left: 4px; padding-right: 4px; }
   #pcRibbon > .ribbon-sep { margin: 3px 2px; }
   .pc-gu { gap: 3px; }
   .pc-gu button { min-width: 30px; height: 30px; padding: 0 5px; font-size: 13px; }
@@ -215,7 +210,7 @@ body.perc .brand-txt span { letter-spacing: .773em; margin-right: -.773em; }
   #pcRibbon .ribbon-btn { min-width: 44px; }
   #pcRibbon .ribbon-btn span { font-size: 10px; }
 }
-@media (max-width: 900px) and (min-width: 601px) {
+@media (max-width: 960px) and (min-width: 601px) {
   body.perc #topBar { gap: 8px; padding: 6px 10px; }
   body.perc #brandBox { margin-right: 4px; }
   body.perc .topbar-cmd { min-width: 40px; padding: 4px 4px 3px; }
@@ -229,17 +224,39 @@ body.perc .brand-txt span { letter-spacing: .773em; margin-right: -.773em; }
   #pcRibbon { margin: 6px 6px 0; }
   body.perc #sheetArea { padding: 10px 8px; }
 }
-@media (max-width: 600px) {
-  /* 상단바 두 줄을 폭과 무관하게 못 박는다: 윗줄 = 문패 + 새 악보·PNG·인쇄·설정(오른쪽 끝) /
-     아랫줄 = 재생·배율(가운데). 편집기의 휴대전화 짜임은 폭이 버튼을 밀어내는 데 맡겨, 이 페이지에선
-     600px 근처에서 재생이 윗줄 끝에 붙고 배율만 아랫줄에 홀로 섰다. 줄바꿈 자리는 빈 ::after 하나. */
-  body.perc #playBar { margin-left: 0; order: 4; }
-  body.perc #zoomBar { order: 4; }
-  body.perc #ntBox { order: 4; }
+@media (max-width: 790px) {
+  /* 문패·새 악보·인쇄·설정 아래에서 재생부터 오선보까지 한 줄로 함께 움직인다. */
+  body.perc #topBar { justify-content: center; row-gap: 4px; }
+  body.perc #playBar { margin-left: 0; }
+  body.perc :is(#playBar, #zoomBar, #ntBox, #staffBox) { order: 4; }
   body.perc #outBox { margin-left: auto; }
   body.perc #topBar::after { content: ""; order: 3; flex: 0 0 100%; height: 0; }
+}
+@media (max-width: 600px) {
   body.perc #sidebar { width: calc(100% - var(--rail-w, 65px)); box-shadow: none; }
   .pc-gu button { min-width: 36px; height: 32px; padding: 0 7px; font-size: 14px; }
+  /* 배지의 왼쪽을 기준으로 열면 안내창이 화면 오른쪽을 넘어간다. */
+  #betaPop { position: fixed; top: 42px; inset-inline: 0; margin-inline: auto;
+             max-height: calc(100dvh - 50px); overflow: auto; }
+}
+/* 고정 폭(58px)의 장단·크기 단추가 구음 단추를 가리지 않도록 한다.
+   320px에서도 구음 둘을 고를 수 있고 나머지는 옆으로 넘긴다. */
+@media (max-width: 400px) {
+  #pcRibbon { gap: 0; padding-inline: 3px; }
+  #pcRibbon > .ribbon-group, #pcGu { padding-inline: 0; }
+  #pcRibbon .ribbon-btn { width: auto; padding-inline: 1px; }
+  #pcGuCap { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 360px) {
+  body.perc #brandBox img { height: 22px; }
+  body.perc #brandBox .brand-home { gap: 4px; }
+  body.perc #brandBox h1 svg { height: 15px; }
+  body.perc #brandBox .brand-txt span { font-size: 9px; }
+}
+@media (max-width: 345px) {
+  body.perc #topBar { column-gap: 2px; padding-inline: 3px; }
+  body.perc #zoomBar { gap: 0; }
+  body.perc #zoomBar > .zval { padding-inline: 2px; }
 }
 
 /* ============================================================================

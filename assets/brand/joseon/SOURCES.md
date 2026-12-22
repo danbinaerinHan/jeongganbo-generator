@@ -22,13 +22,13 @@ giyeong.webp · [소장품 이미지 1](https://www.museum.go.kr/relic_image/PS0
 
 [〈무신년의 궁중 잔치〉](https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=8693&schM=view&searchId=search) · 국립중앙박물관 덕수1663
 
-musin-l.webp · musin-r.webp · [소장품 이미지 1](https://www.museum.go.kr/relic_image/PS01001001/duk001/2016/1123173124470/duk001663-000-0001.jpg)의 왼쪽과 오른쪽 악대
+musin-l.webp · [소장품 이미지 1](https://www.museum.go.kr/relic_image/PS01001001/duk001/2016/1123173124470/duk001663-000-0001.jpg)의 왼쪽 악대와 악기 윤곽을 따라 발췌했습니다. 이전 양쪽 구성에서는 musin-r.webp도 함께 사용했습니다.
 
 ## 문의·제안
 
 [조희룡 〈묵매도〉](https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=8678&schM=view&searchId=search) · 국립중앙박물관 동원2642
 
-plum-l.webp · plum-r.webp · [소장품 이미지 3](https://www.museum.go.kr/relic_image/PS01001001/don000/2022/0221172145586/don002642-000-80000.jpg)
+plum-r.webp · [소장품 이미지 3](https://www.museum.go.kr/relic_image/PS01001001/don000/2022/0221172145586/don002642-000-80000.jpg)의 매화 가지를 사용했습니다. 이전 양쪽 구성에서는 plum-l.webp도 함께 사용했습니다.
 
 ## 이전 정간보 편집 삽화
 

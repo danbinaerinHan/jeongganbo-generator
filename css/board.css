@@ -117,18 +117,17 @@
 .bd-help-card:hover b { color: var(--accent); }
 .bd-help-card span { font-size: 14px; line-height: 1.7; color: var(--muted); word-break: keep-all; }
 
-/* 좁은 화면: 차례는 위로 올라가 가로 글자 줄(넘치면 그 줄만 옆으로 민다) */
+/* 좁은 화면에서는 분류를 질문 위에 여러 줄로 놓는다. */
 @media (max-width: 860px) {
   .bd-faq { padding-block: 0 8px; }
   .bd-faq-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .bd-faq-toc {
-    position: static; flex-direction: row; gap: 18px; overflow-x: auto;
-    padding-bottom: 4px; scrollbar-width: none;
+    position: static; flex-flow: row wrap; justify-content: center;
+    gap: 0 clamp(10px, 4vw, 24px); padding-bottom: 4px;
   }
-  .bd-faq-toc::-webkit-scrollbar { display: none; }
   .bd-toc-cap { display: none; }
-  .bd-faq-toc a { display: block; flex: 0 0 auto; padding: 9px 0; border: 0; white-space: nowrap; font-size: 14px; }
-  .bd-faq-toc a::before { margin-right: 6px; }
+  .bd-faq-toc a { display: block; flex: 0 0 auto; padding: 9px 0; border: 0; white-space: nowrap; font-size: clamp(.8125rem, 3.7vw, .9375rem); }
+  .bd-faq-toc a::before { display: none; }
   .bd-faq-toc a.on { box-shadow: inset 0 -2px 0 var(--accent); }
   .bd-faq-toc .n { display: none; }
   #bdFaqSearch { font-size: 16px; }
@@ -263,10 +262,6 @@
 .bd-staffreply { font-size: 12px; color: var(--accent); display: inline-flex; gap: 5px; align-items: center; }
 
 @media (max-width: 640px) {
-  .bd-faq-toc {
-    padding-inline-end: 24px;
-    mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
-  }
   /* 글쓰기 버튼이 정렬과 겹치지 않도록 두 줄로 나눈다. */
   .bd-ask-head .sc-controls {
     display: grid; grid-template-columns: minmax(0, 1fr) auto;

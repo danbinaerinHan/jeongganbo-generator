@@ -7,20 +7,11 @@
 <meta name="description" content="국립국악원 공연 영상과 정간보를 함께 제공합니다. 악기별 악보, 구간 반복, 재생 속도 조절을 지원합니다.">
 <link rel="stylesheet" href="css/styles.css?v=stage1">
 <link rel="stylesheet" href="css/listen.css?v=lanes1">
-<link rel="stylesheet" href="css/concert.css?v=follow1">
+<link rel="stylesheet" href="css/concert.css?v=stagehome1">
 <link rel="stylesheet" href="css/concert-score.css?v=follow1">
 <link rel="stylesheet" href="css/concert-list.css?v=program2">
 </head>
 <body class="video initializing">
-<section id="concertLoad" role="status">
-  <p id="concertStatus">공연 목록 불러오는 중…</p>
-  <div id="concertFallback" hidden>
-    <button type="button" id="concertRetry">다시 시도</button>
-    <a href="concert.html">곡 목록</a>
-    <a href="listen.html">감상 방식 선택</a>
-    <a id="concertDirect" target="_blank" rel="noopener">유튜브에서 보기</a>
-  </div>
-</section>
 <header id="topBar">
 <div id="brandBox"><a class="brand-home" href="index.html" aria-label="우물사이 첫 화면"><img id="brandLogo" hidden alt=""><div class="brand-txt"><h1 class="brand-word"></h1><span>합주 감상 · 공연 영상</span></div></a></div>
 <button type="button" class="program" id="program" aria-label="곡 목록 열기" aria-describedby="workName pieceName" aria-haspopup="dialog" aria-controls="programDialog">
@@ -33,6 +24,16 @@
 <div class="ls-view" role="group" aria-label="감상과 연습"><button id="listenMode" aria-pressed="true" class="on">감상</button><button id="practiceMode" aria-pressed="false">연습</button></div>
 </nav>
 </header>
+<script src="js/doc-brand.js?v=mark2"></script>
+<section id="concertLoad" role="status">
+  <p id="concertStatus">공연 목록 불러오는 중…</p>
+  <div id="concertFallback" hidden>
+    <button type="button" id="concertRetry">다시 시도</button>
+    <a href="concert.html">곡 목록</a>
+    <a href="listen.html">감상 방식 선택</a>
+    <a id="concertDirect" target="_blank" rel="noopener">유튜브에서 보기</a>
+  </div>
+</section>
 <div id="programHome" role="main" hidden>
   <section id="programPicker" aria-labelledby="programTitle">
     <div class="program-toolbar">
@@ -142,7 +143,6 @@
  </div>
  <div id="toolsContent"></div>
 </dialog>
-<script src="js/doc-brand.js"></script>
 <script src="js/listen-service.js?v=lanes1"></script>
 <script src="js/listen-sync.js"></script>
 <script src="js/listen-yanggeum.js"></script>

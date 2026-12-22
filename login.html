@@ -16,17 +16,15 @@
      아니라 해시인 것과 같은 사정이다. -->
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/brand-title.css?v=1">
-<link rel="stylesheet" href="css/browse.css?v=garden1">
+<link rel="stylesheet" href="css/browse.css?v=ink3">
 <link rel="stylesheet" href="css/login.css?v=garden1">
 </head>
 <body class="browse">
 
-<!-- 문패 그림·워드마크는 js/doc-brand.js가 editor.html에서 가져와 꽂는다(로고를 두 번
-     박지 않으려는 것). policy.html과 같은 마크업이다. -->
 <div class="sc-top">
   <a class="sc-brandlink" href="index.html" aria-label="우물사이 첫 화면" title="우물사이 — 첫 화면으로">
-    <div id="brandBox" title="우물사이 Umulsai — 정간보 편집기">
-      <img id="brandLogo" src="" alt="우물사이 로고" hidden>
+    <div id="brandBox">
+      <img id="brandLogo" alt="" width="274" height="128" hidden>
       <div class="brand-txt">
         <div class="brand-word"></div>
       </div>
@@ -38,6 +36,7 @@
     <a class="sc-make" href="editor.html">편집기로</a>
   </nav>
 </div>
+<script src="js/doc-brand.js?v=mark2"></script>
 
 <main class="lg-wrap">
 
@@ -128,7 +127,6 @@
 </footer>
 
 <script src="js/analytics.js"></script>
-<script src="js/doc-brand.js"></script>
 <!-- cloud-config.js가 **먼저** — user-session.js가 그 값을 읽어 설지 물러설지 정한다 -->
 <script src="js/cloud-config.js"></script>
 <script src="js/user-session.js?v=copy1"></script>
