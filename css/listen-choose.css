@@ -25,27 +25,34 @@ body.listen.choose.dark,body.home.dark:target {
 .choose nav a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:4px }
 .choose a:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
 .choose main {
-  width:min(100%,1010px); margin:auto; padding:5svh 32px clamp(20px,5svh,56px);
+  width:min(100%,1010px); margin:auto; --lead:5svh; padding:var(--lead) 32px clamp(20px,5svh,56px);
 }
 .choose h1 {
   position:relative; margin:0 0 clamp(30px,6.5svh,72px); text-align:center;
   font-size:clamp(2rem,3.1vw,2.625rem); line-height:1.32;
-  --scene-width:min(28%,23svh,50% - 2.5em);
-  --scene-tone:url(#ensembleWash) saturate(.74) contrast(1.15);
 }
-/* 같은 장면의 왼쪽과 오른쪽을 한 번만 내려받아 제목 양옆에 나눠 표시한다. */
-.listen.choose h1::before,.listen.choose h1::after {
-  content:""; position:absolute; pointer-events:none; top:50%; transform:translateY(-50%);
-  width:var(--scene-width); aspect-ratio:528/350;
-  background:url("../assets/brand/joseon/giyeong.webp") no-repeat left center / 200% 100%;
-  mask-image:radial-gradient(ellipse 52% 51%,#000 51%,transparent 97%);
-  filter:var(--scene-tone); opacity:.9; mix-blend-mode:multiply;
+/* 위아래 여백을 균등하게 나눠 편집 화면과 제목·카드 위치를 맞춘다.
+   〈기영회도〉의 악사들은 상단바와 제목 사이에 남는 높이에 맞춘다. */
+.listen.choose main {
+  display:flex; flex-direction:column; flex:1 0 auto; margin-block:0; padding-block-start:0;
 }
-.listen.choose h1::before { left:max(0px,22% - var(--scene-width)/2) }
-.listen.choose h1::after { right:max(0px,22% - var(--scene-width)/2); background-position:right center }
-.choose.dark h1::before,.choose.dark h1::after {
-  filter:var(--scene-tone) invert(1) hue-rotate(180deg) saturate(.66); mix-blend-mode:screen; opacity:.7;
+.ensemble-strip { position:relative; flex:1 0 var(--lead); container-type:size }
+.listen.choose main::after { content:""; flex:1 0 0px }
+.ensemble-scene {
+  position:absolute; bottom:6px; left:50%; transform:translateX(-50%); pointer-events:none;
+  height:min(70px,100% - 12px); width:auto; max-width:100%;
+  filter:url(#ensembleWash) saturate(.9) contrast(1.06);
+  mask-image:linear-gradient(90deg,transparent,#000 9% 92%,transparent),linear-gradient(#000 79%,transparent);
+  mask-composite:intersect;
 }
+.dark .ensemble-scene { filter:url(#ensembleWash) saturate(.82) contrast(.86) brightness(1.04) }
+@container (height < 42px) {
+  .ensemble-scene { bottom:1px; height:calc(100% - 3px) }
+}
+@container (height < 19px) {
+  .ensemble-scene { display:none }
+}
+
 .listen-credit {
   padding-inline:12px; font-size:.8125rem; text-align:center;
   color:var(--muted); line-height:32px; text-wrap:balance;
@@ -89,9 +96,9 @@ body.dark .preview img { color-scheme:dark }
 }
 @media(max-height:760px) and (min-width:701px) {
   .choose #topBar { padding-block:8px; min-height:54px }
-  .choose main { padding-block:4.5svh 15px }
+  .choose main { --lead:4.5svh; padding-block:var(--lead) 15px }
   .preview { height:128px; padding:12px 12px 0 }
-  .choose h1 { margin-bottom:5.5svh; --scene-width:min(28%,21svh) }
+  .choose h1 { margin-bottom:5.5svh }
   .details { padding:18px clamp(20px,2.5vw,32px) 20px }
   .details p { margin-block:4px 16px; font-size:1rem }
   .details .when { margin-top:10px }
@@ -102,10 +109,8 @@ body.dark .preview img { color-scheme:dark }
   .choose nav { gap:14px }
   .choose nav a { font-size:.875rem }
   .choose nav a:first-child { display:none }
-  .choose main { width:min(100%,510px); padding:22px 16px 16px }
-  .choose h1 { font-size:2rem; margin-bottom:24px; --scene-width:min(50% - 2.4em,126px) }
-  .listen.choose h1::before { left:0 }
-  .listen.choose h1::after { right:0 }
+  .choose main { width:min(100%,510px); --lead:22px; padding:var(--lead) 16px 16px }
+  .choose h1 { font-size:2rem; margin-bottom:24px }
   .listen-credit { font-size:.75rem }
   .choices { grid-template-columns:minmax(0,1fr) }
   .choice { display:grid; position:relative; border-radius:16px }
@@ -117,16 +122,15 @@ body.dark .preview img { color-scheme:dark }
   .action { min-height:45px; padding:10px 15px }
 }
 @media(max-width:365px){
-  .choose main { padding:12px }
+  .choose main { --lead:12px; padding:var(--lead) 12px 12px }
   .choose #topBar { padding-inline:12px }
   .choose nav { gap:10px }
   .details { padding-inline:15px }
   .preview { right:10px; width:91px }
 }
 @media(max-width:700px) and (max-height:650px) {
-  .choose main { padding-block:8px 5px }
+  .choose main { --lead:8px; padding-block:var(--lead) 5px }
   .choose h1 { font-size:1.75rem; margin-bottom:15px }
-  .listen.choose h1::before,.listen.choose h1::after { max-width:13svh }
   .choices { gap:12px }
   .details { padding-block:12px }
   .details .when { margin-top:10px }
@@ -134,9 +138,8 @@ body.dark .preview img { color-scheme:dark }
   .preview { top:5px; height:46px }
 }
 @media(max-width:549px) and (max-height:550px) {
-  .choose main { padding-block:3px 5px }
+  .choose main { --lead:3px; padding-block:var(--lead) 5px }
   .choose h1 { font-size:1.5rem; margin-bottom:8px }
-  .listen.choose h1::before,.listen.choose h1::after { max-width:54px }
   .details { padding-block:10px }
   .details p { font-size:.9375rem; margin-block:2px 9px }
   .details .when { margin-top:7px }
@@ -144,10 +147,8 @@ body.dark .preview img { color-scheme:dark }
 }
 @media(min-width:550px) and (max-height:560px) {
   .choose #topBar { padding:3px 18px; min-height:48px }
-  .choose main { width:min(100%,940px); padding:12px 16px 8px }
-  .choose h1 { font-size:1.6rem; margin-bottom:14px; --scene-width:80px }
-  .listen.choose h1::before { left:auto; right:calc(50% + 3.3em) }
-  .listen.choose h1::after { right:auto; left:calc(50% + 3.3em) }
+  .choose main { width:min(100%,940px); --lead:12px; padding:var(--lead) 16px 8px }
+  .choose h1 { font-size:1.6rem; margin-bottom:14px }
   .choices { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
   .choice { display:flex; position:relative; border-radius:14px }
   .preview { position:absolute; top:6px; right:12px; width:94px; height:40px; padding:0; background:none }
@@ -158,8 +159,8 @@ body.dark .preview img { color-scheme:dark }
   .action { min-height:44px; padding:8px 12px; font-size:.9375rem }
 }
 @media(min-width:550px) and (max-height:355px) {
-  .choose main { padding-block:5px }
-  .choose h1 { font-size:1.35rem; margin-bottom:8px; --scene-width:54px }
+  .choose main { --lead:5px; padding-block:var(--lead) 5px }
+  .choose h1 { font-size:1.35rem; margin-bottom:8px }
   .details { padding:12px }
   .details p { font-size:.875rem; margin:2px 0 8px }
   .details .when { margin-top:7px }

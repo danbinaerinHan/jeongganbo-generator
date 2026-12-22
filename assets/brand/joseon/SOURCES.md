@@ -16,6 +16,8 @@ songdo.webp · songdo-small.webp · [소장품 이미지 11](https://www.museum.
 
 giyeong.webp · [소장품 이미지 1](https://www.museum.go.kr/relic_image/PS01001001/ssu000/2019/0925122020674/ssu014888-000-80000.jpg) 중 난간 쪽 [악사들이 연주하는 장면](https://www.museum.go.kr/MUSEUM/contents/M0501000000.do?relicRecommendId=2351292&schM=view)
 
+합주 감상에서는 원화 속 악사 아홉 명과 난간의 윤곽을 따라 한 장면으로 표시합니다. `listen.html`의 SVG에서 보이는 부분을 지정하고 비단 바탕의 색과 명암을 조절합니다.
+
 ## 공유마당
 
 [〈무신년의 궁중 잔치〉](https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=8693&schM=view&searchId=search) · 국립중앙박물관 덕수1663

@@ -123,6 +123,16 @@ async function check(p) {
     await resize(size);
     assert.deepEqual(await homeMark(),editMarks[i]);
     await geometry('.brand-home','.choice.concert','.choice.stems','.choice .action','.choose main .brand-title svg');
+    await p.locator('.ensemble-strip').evaluate(strip=>{
+      const images=strip.querySelectorAll('image');
+      if(images.length!==1) throw Error('Expected a single ensemble scene');
+      const art=strip.querySelector('svg').getBoundingClientRect();
+      const bar=document.querySelector('#topBar').getBoundingClientRect();
+      const title=document.querySelector('h1 .brand-title').getBoundingClientRect();
+      if(!art.height && strip.clientHeight<20) return;
+      if(!art.width || art.top<bar.bottom-1 || art.bottom>title.top || art.left<0 || art.right>innerWidth)
+        throw Error('Ensemble scene is missing or outside the title area');
+    });
     await p.locator('.choice .preview img').evaluateAll(async previews=>{
       await Promise.all(previews.map(img=>img.decode()));
       for (const img of previews) {
