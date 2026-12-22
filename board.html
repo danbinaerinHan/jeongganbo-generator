@@ -2,30 +2,31 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>문의·제안 · 우물사이</title>
 <meta name="description" content="우물사이 이용 안내, 자주 묻는 질문, 오류 신고 및 기능 개선 제안.">
 <!-- 공유마당과 같은 껍데기를 쓴다(색 변수는 styles.css, 판짜임 되돌리기·머리말·탭·검색은
      browse.css). board.css는 글 목록·글 보기·글쓰기 틀만 그린다. -->
 <link rel="stylesheet" href="css/styles.css">
-<link rel="stylesheet" href="css/browse.css?v=copy1">
-<link rel="stylesheet" href="css/board.css">
+<link rel="stylesheet" href="css/brand-title.css?v=1">
+<link rel="stylesheet" href="css/browse.css?v=garden1">
+<link rel="stylesheet" href="css/board.css?v=garden1">
 </head>
 <body class="browse board">
 
 <!-- 맨 윗줄 — 문패는 js/doc-brand.js가 editor.html에서 가져와 꽂는다(로고를 두 번 박지 않으려고) -->
 <div class="sc-top">
-  <a class="sc-brandlink" href="index.html" title="우물사이 — 첫 화면으로">
+  <a class="sc-brandlink" href="index.html" aria-label="우물사이 첫 화면" title="우물사이 — 첫 화면으로">
     <div id="brandBox" title="우물사이 Umulsai — 정간보 편집기">
       <img id="brandLogo" src="" alt="우물사이 로고" hidden>
       <div class="brand-txt">
         <div class="brand-word"></div>
-        <span>정간보 편집기</span>
       </div>
     </div>
   </a>
-  <nav class="bd-nav">
-    <a href="browse.html">공유마당</a>
+  <nav class="sc-topnav" aria-label="우물사이">
+    <a class="sc-navlink sc-audio" href="listen.html">합주 감상</a>
+    <a class="sc-navlink" href="browse.html">공유마당</a>
     <!-- 이름은 js/board.js가 상황에 따라 바꾼다(공유마당의 #scBack과 같은 규칙) -->
     <a class="sc-make" id="scBack" href="editor.html">악보 작성</a>
   </nav>
@@ -34,7 +35,7 @@
 <!-- ① 목록 — 탭 둘: 자주 묻는 질문(운영자가 미리 적어 둔 답) | 게시판 ------>
 <section id="bdList">
   <header class="sc-head">
-    <h1>문의·제안</h1>
+    <h1><span class="brand-title"><span>문의·제안</span><svg aria-hidden="true" width="4.3190em" height="0.7470em" viewBox="0 0 4319 747"><path fill="currentColor" d="M0 430V335H835V430ZM78 276V19H757V276ZM181 181H654V114H181ZM483 509C483 529 478 544 466 556C453 569 437 575 418 575C397 575 382 569 370 556C357 544 352 529 352 509C352 491 357 475 370 462C382 450 397 443 418 443C437 443 453 450 466 462C478 475 483 491 483 509ZM49 747V514H152V652H786V747ZM1761 747H1658V19H1761ZM985 679V582H1596V679ZM1053 247C1053 224 1058 200 1069 176C1078 154 1093 134 1111 116C1129 99 1151 85 1176 74C1200 64 1228 58 1257 58C1286 58 1313 64 1338 74C1362 85 1384 99 1402 116C1420 134 1434 154 1445 176C1455 200 1460 224 1460 247C1460 276 1455 303 1445 326C1434 349 1420 369 1402 385C1384 402 1362 415 1338 423C1313 433 1286 436 1257 436C1228 436 1200 433 1176 423C1151 415 1129 402 1111 385C1093 369 1078 349 1069 326C1058 303 1053 276 1053 247ZM1153 247C1153 261 1156 273 1162 285C1166 297 1174 307 1184 316C1193 326 1203 333 1217 337C1229 343 1242 345 1257 345C1270 345 1284 343 1297 337C1309 333 1321 326 1330 316C1339 307 1347 297 1353 285C1358 273 1360 261 1360 247C1360 234 1358 221 1353 209C1347 198 1339 188 1330 178C1321 170 1309 163 1297 157C1284 152 1270 149 1257 149C1242 149 1229 152 1217 157C1203 163 1193 170 1184 178C1174 188 1166 198 1162 209C1156 221 1153 234 1153 247ZM2198 388C2198 409 2191 427 2178 440C2165 454 2147 461 2125 461C2102 461 2084 454 2072 440C2058 427 2052 409 2052 388C2052 367 2058 349 2072 336C2084 322 2102 315 2125 315C2147 315 2165 322 2178 336C2191 349 2198 367 2198 388ZM2836 194H2665L2856 582L2773 640L2642 349L2511 640L2429 582L2618 194H2448V97H2836ZM3248 747H3146V19H3248ZM3059 747H2956V19H3059ZM2943 349C2943 368 2936 385 2924 398C2912 411 2895 417 2875 417C2854 417 2837 411 2825 398C2813 385 2807 368 2807 349C2807 330 2813 314 2825 301C2837 288 2854 281 2875 281C2895 281 2912 288 2924 301C2936 314 2943 330 2943 349ZM4141 485H4038V0H4141ZM4319 236C4319 255 4313 271 4300 285C4286 299 4270 305 4250 305C4228 305 4212 299 4199 285C4186 271 4180 255 4180 236C4180 216 4186 200 4199 186C4212 173 4228 166 4250 166C4270 166 4286 173 4300 186C4313 200 4319 216 4319 236ZM3462 747V514H3565V652H4199V747ZM3543 238C3543 253 3546 267 3552 278C3558 292 3566 303 3576 311C3586 321 3598 328 3612 333C3626 338 3640 341 3656 341C3671 341 3686 338 3701 333C3714 328 3726 321 3736 311C3746 303 3754 292 3760 278C3766 267 3768 253 3768 238C3768 224 3766 210 3760 197C3754 184 3746 174 3736 164C3726 155 3714 147 3701 142C3686 137 3671 134 3656 134C3640 134 3626 137 3612 142C3598 147 3586 155 3576 164C3566 174 3558 184 3552 197C3546 210 3543 224 3543 238ZM3443 238C3443 207 3448 180 3460 155C3471 131 3486 110 3506 92C3525 76 3547 62 3573 52C3599 44 3627 39 3656 39C3685 39 3712 44 3738 52C3764 62 3787 76 3806 92C3826 110 3841 131 3853 155C3863 180 3869 207 3869 238C3869 269 3863 296 3853 320C3841 345 3826 366 3806 382C3787 400 3764 413 3738 422C3712 432 3685 436 3656 436C3627 436 3599 432 3573 422C3547 413 3525 400 3506 382C3486 366 3471 345 3460 320C3448 296 3443 269 3443 238Z"/></svg></span></h1>
     <p class="sc-lead">자주 묻는 질문에서 기능별 사용법을 확인할 수 있습니다. 이용 문의, 오류 신고, 개선 제안은 게시판에서 접수합니다.</p>
 
     <!-- 탭은 해시로도 고른다(""=자주 묻는 질문 · #ask=게시판) — 글에서 목록으로 돌아올 때
@@ -453,11 +454,11 @@
   <div id="bdAsk" hidden>
     <div class="sc-head bd-ask-head">
       <div class="sc-controls">
-        <input type="search" id="bdSearch" class="sc-search" placeholder="제목·내용 검색" autocomplete="off">
-        <div class="sc-sorts">
-          <button type="button" class="sc-sort on" data-sort="recent">최신순</button>
-          <button type="button" class="sc-sort" data-sort="votes">공감순</button>
-          <button type="button" class="sc-sort" data-sort="active">최근 활동</button>
+        <input type="search" id="bdSearch" class="sc-search" aria-label="제목·내용 검색" placeholder="제목·내용 검색" autocomplete="off">
+        <div class="sc-sorts" role="group" aria-label="정렬">
+          <button type="button" class="sc-sort on" aria-pressed="true" data-sort="recent">최신순</button>
+          <button type="button" class="sc-sort" aria-pressed="false" data-sort="votes">공감순</button>
+          <button type="button" class="sc-sort" aria-pressed="false" data-sort="active">최근 활동</button>
         </div>
         <span id="bdCount" class="sc-count"></span>
         <!-- 이 화면에서 강조색으로 채운 것은 이것 하나다 -->
@@ -560,6 +561,6 @@
 <script src="js/cloud-config.js"></script>
 <script src="js/admin-session.js?v=copy1"></script>
 <script src="js/doc-brand.js"></script>
-<script src="js/board.js?v=copy1"></script>
+<script src="js/board.js?v=garden1"></script>
 </body>
 </html>

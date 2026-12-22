@@ -94,6 +94,9 @@
     ["btnBoard", "helpBoardLink"].forEach(function (id) { const e = $(id); if (e) e.style.display = ""; });
   })();
 
+  // 기존 게시물의 표지 교체도 새 게시와 같은 그림을 쓴다. 로컬에서도 게시 없이 호출할 수 있다.
+  window.jgbMakeThumb = makeThumb;
+
   // ---------- 서버가 없을 때 ----------
   // 버튼을 숨겨 '눌렀는데 아무 일도 안 일어나는' 상태를 안 만든다. 주소로 들어온
   // 경우엔 왜 안 열리는지 한 번은 말해 줘야 하므로 알림만 남긴다.
@@ -200,45 +203,49 @@
   }
 
   // ---------- 미리보기 그림 ----------
-  // 공유마당 목록의 카드에 쓸 그림. 서버는 악보를 그릴 줄 모르지만 **브라우저는 이미 그려
-  // 놓았으므로**, 첫 장 SVG를 작은 캔버스에 옮겨 담기만 하면 된다 — 서버 렌더러가 통째로
-  // 필요 없어지는 자리다(PNG 내보내기가 쓰는 길과 같다).
-  // 실패해도 게시는 그대로 간다 — 그림 하나 때문에 악보를 못 올리면 안 된다.
-  const THUMB_W = 300;
-  function makeThumb() {
-    return new Promise(function (res) {
-      // 페이지가 그림 원본을 따로 줄 수 있다(타악보는 화면 표시가 없는 깨끗한 첫 쪽을 새로 그려 준다)
-      const svg = (window.jgbDoc && window.jgbDoc.thumbSvg && window.jgbDoc.thumbSvg()) ||
-                  document.querySelector("#sheet .page svg");
-      if (!svg) { res(null); return; }
-      let node, xml;
-      try {
-        const vb = (svg.getAttribute("viewBox") || "0 0 210 297").split(/\s+/).map(Number);
-        const pw = vb[2] || 210, ph = vb[3] || 297;
-        node = svg.cloneNode(true);
-        // 화면 확인용 표시(편집·재생 하이라이트)는 그림에 남기지 않는다 — PNG 저장과 같은 규칙
-        node.querySelectorAll(".no-print").forEach(function (n) { n.remove(); });
-        // 율명 서체를 사본에 박는다 — <img>로 읽힌 SVG엔 페이지의 글꼴이 안 따라간다
-        if (window.jgbDoc && window.jgbDoc.embedFonts) window.jgbDoc.embedFonts(node);
-        xml = new XMLSerializer().serializeToString(node);
-        const img = new Image();
-        img.onload = function () {
-          try {
-            const c = document.createElement("canvas");
-            c.width = THUMB_W;
-            c.height = Math.round(THUMB_W * ph / pw);
-            const ctx = c.getContext("2d");
-            ctx.fillStyle = "#fff";              // 악보는 늘 흰 종이(다크모드와 무관)
-            ctx.fillRect(0, 0, c.width, c.height);
-            ctx.drawImage(img, 0, 0, c.width, c.height);
-            const uri = c.toDataURL("image/png");
-            res(uri.length > 190000 ? null : uri);   // 서버 문턱(200KB)을 넘길 바엔 안 보낸다
-          } catch (e) { res(null); }
-        };
-        img.onerror = function () { res(null); };
-        img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(xml)));
-      } catch (e) { res(null); }
-    });
+  // 첫 쪽의 벡터 원본을 카드 표시 폭의 두 배로 그린다. 유난히 긴 종이는 비율을 지켜
+  // 긴 쪽을 제한하고, 서버 허용량에 안 들어가는 경우에만 화질과 크기를 차례로 낮춘다.
+  async function makeThumb() {
+    const maxLength = 190000;
+    try {
+      const doc = window.jgbDoc;
+      const svg = doc?.thumbSvg ? doc.thumbSvg() : document.querySelector("#sheet .page svg");
+      if (!svg || svg.localName !== "svg") return null;
+      const { width, height } = svg.viewBox.baseVal;
+      if (!(width > 0 && height > 0)) return null;
+      const scale = Math.min(600 / width, 1200 / height);
+      const node = svg.cloneNode(true);
+      node.querySelectorAll(".no-print").forEach(n => n.remove());
+      if ($("gakNumMode")?.value === "screen") {
+        node.querySelectorAll(".gak-num").forEach(n => n.remove());
+      }
+      doc?.embedFonts?.(node);
+      node.setAttribute("width", Math.max(1, Math.round(width * scale)));
+      node.setAttribute("height", Math.max(1, Math.round(height * scale)));
+      const xml = new XMLSerializer().serializeToString(node);
+      const img = new Image();
+      await new Promise((ok, fail) => {
+        img.onload = ok;
+        img.onerror = fail;
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+      });
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      for (const factor of [1, .85, .7, .55, .4, .25]) {
+        canvas.width = Math.max(1, Math.round(width * scale * factor));
+        canvas.height = Math.max(1, Math.round(height * scale * factor));
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        // 지원하지 않는 브라우저에서는 toDataURL이 PNG를 돌려준다.
+        for (const quality of [1, .95, .9]) {
+          const uri = canvas.toDataURL("image/webp", quality);
+          if (uri.length <= maxLength && /^data:image\/(webp|png);base64,/.test(uri)) return uri;
+          if (!uri.startsWith("data:image/webp;")) break;
+        }
+      }
+    } catch (e) { /* 미리보기만 실패해도 악보 본문은 게시할 수 있다. */ }
+    return null;
   }
 
   const LICENSE_KO = {

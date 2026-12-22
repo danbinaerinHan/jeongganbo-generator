@@ -75,6 +75,16 @@
   }
 
   // ---------- 카드 ----------
+  // 원래 카드 링크와 별도로 첫 쪽만 확대한다. 악보 본문을 받거나 조회수를 올리지 않는다.
+  const preview = $("scPreview");
+  preview.querySelector(".sc-close").addEventListener("click", () => preview.close());
+  preview.addEventListener("click", e => {
+    if (e.target !== preview) return;
+    const r = preview.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) preview.close();
+  });
+  preview.addEventListener("close", () => $("scPreviewImg").removeAttribute("src"));
+
   function cardEl(s) {
     const a = document.createElement("a");
     a.className = "sc-card";
@@ -135,7 +145,25 @@
     body.appendChild(tags);
 
     a.appendChild(body);
-    return a;
+    const item = document.createElement("article");
+    item.className = "sc-item";
+    item.appendChild(a);
+    if (s.thumb && typeof preview.showModal === "function") {
+      const zoom = document.createElement("button");
+      zoom.type = "button";
+      zoom.className = "sc-zoom";
+      zoom.title = "첫 쪽 크게 보기";
+      zoom.setAttribute("aria-label", h.textContent + " 첫 쪽 크게 보기");
+      zoom.setAttribute("aria-haspopup", "dialog");
+      zoom.addEventListener("click", () => {
+        $("scPreviewTitle").textContent = h.textContent;
+        $("scPreviewImg").src = s.thumb;
+        $("scOpen").href = a.href;
+        preview.showModal();
+      });
+      item.appendChild(zoom);
+    }
+    return item;
   }
 
   // ---------- 합주 감상(감상 화면으로) ----------
@@ -169,7 +197,7 @@
         b.className = "sc-listen";
         b.setAttribute("role", "link");
         b.tabIndex = 0;
-        b.textContent = "▶ 합주 감상";
+        b.textContent = "합주 감상";
         b.title = "합주 음원과 정간보 열기";
         const go = function (e) { e.preventDefault(); e.stopPropagation(); location.href = "listen-audio.html#" + num; };
         b.addEventListener("click", go);
@@ -206,7 +234,12 @@
       return;
     }
     loading = true;
-    if (reset) { offset = 0; $("scGrid").innerHTML = ""; }
+    if (reset) {
+      offset = 0;
+      $("scGrid").replaceChildren();
+      $("scCount").textContent = "";
+      $("scMore").style.display = "none";
+    }
     $("scMore").disabled = true;
     if (reset) setStatus("불러오는 중…");
 
@@ -250,8 +283,10 @@
   document.querySelectorAll(".sc-tab").forEach(function (b) {
     b.addEventListener("click", function () {
       if (b.classList.contains("on")) return;
-      document.querySelectorAll(".sc-tab").forEach(function (o) { o.classList.remove("on"); });
-      b.classList.add("on");
+      document.querySelectorAll(".sc-tab").forEach(function (o) {
+        o.classList.toggle("on", o === b);
+        o.setAttribute("aria-pressed", String(o === b));
+      });
       tab = b.getAttribute("data-tab");
       // 국악원 탭들에만 안내문이 있다 — 출처(정악보는 CC BY-NC-SA 표기까지)가 거기 있다
       $("scLeadNgc").style.display = tab === "ngc" ? "" : "none";
@@ -264,8 +299,10 @@
   document.querySelectorAll(".sc-sort").forEach(function (b) {
     b.addEventListener("click", function () {
       if (b.classList.contains("on")) return;
-      document.querySelectorAll(".sc-sort").forEach(function (o) { o.classList.remove("on"); });
-      b.classList.add("on");
+      document.querySelectorAll(".sc-sort").forEach(function (o) {
+        o.classList.toggle("on", o === b);
+        o.setAttribute("aria-pressed", String(o === b));
+      });
       sort = b.getAttribute("data-sort");
       track("browse_sort", { v: sort });
       load(true);

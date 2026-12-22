@@ -1,5 +1,5 @@
 // 헤드리스 크롬으로 편집기에 문서를 들여 악보 그림(PNG)을 뜬다 — 원본과 대조하는 데 쓰고,
-// 공유마당 미리보기(js/cloud.js makeThumb과 같은 꼴: 첫 쪽, 폭 300px PNG data URI)도 함께 뜬다.
+// 공유마당 미리보기(편집기의 jgbMakeThumb으로 만든 첫 쪽)도 함께 뜬다.
 //   node tools/edu-standard/render.mjs <앱 사본 폴더> <.jgb.json 폴더> <출력 폴더> [곡 이름 일부…]
 // 앱 사본은 editor.html·css/·js/를 복사하고 js/cloud-config.js를 빈 설정으로 바꾼 것(서버에 안 닿게).
 import { spawn } from "child_process";
@@ -46,19 +46,7 @@ for (const f of files) {
       out.push(cv.toDataURL('image/png'));
     }
     const bad = window.jgbDoc.badCount();
-    // 공유마당 미리보기 — cloud.js makeThumb과 같은 규칙(첫 쪽, 폭 300, 흰 바탕, 190KB 넘으면 없음)
-    let thumb = null;
-    const first = document.querySelector('#sheet .page svg');
-    if (first) {
-      const c = first.cloneNode(true); c.querySelectorAll('.no-print').forEach(n => n.remove());
-      try { window.jgbDoc.embedFonts && window.jgbDoc.embedFonts(c); } catch(e){}
-      const vb = (first.getAttribute('viewBox')||'0 0 210 297').split(/\\s+/).map(Number);
-      const xml = new XMLSerializer().serializeToString(c);
-      const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(xml))); });
-      const cv = document.createElement('canvas'); cv.width = 300; cv.height = Math.round(300 * vb[3] / vb[2]);
-      const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,cv.width,cv.height); x.drawImage(img, 0, 0, cv.width, cv.height);
-      const uri = cv.toDataURL('image/png'); thumb = uri.length > 190000 ? null : uri;
-    }
+    const thumb = await window.jgbMakeThumb();
     return JSON.stringify({ out, bad, thumb });
   })()`);
   const r = JSON.parse(png || '{"out":[]}');

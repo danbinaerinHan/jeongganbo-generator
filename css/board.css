@@ -1,136 +1,99 @@
-/* ============================================================================
-   문의·제안(board.html) — 글 목록 · 글 보기 · 글쓰기
-   ============================================================================
-   머리말·탭·검색·정렬·꼬리말은 browse.css의 것을 그대로 쓴다(공유마당과 한 사이트로
-   보이게). 색은 styles.css 변수만 쓰고 새 색을 만들지 않는다.
-   이 화면에서 강조색으로 **채운** 것은 [글 쓰기]·[올리기] 하나뿐이다.
-   ============================================================================ */
-
-/* hidden 속성이 아래의 display 규칙에 지지 않게 — 안 그러면 '내 글일 때만'·'운영자일 때만'
-   뜨는 칸이 누구에게나 보인다(실제로 그랬다) */
-body.board [hidden] { display: none !important; }
-
-/* 바탕은 흰 종이(사용자 요청) — 편집기 바탕(--bg)은 도구 사이의 회색이라 읽는 페이지엔 무겁다.
-   --panel은 밝은 테마에서 #fff, 다크에선 다크 판 색이라 테마를 그대로 따른다. */
-body.board { background: var(--panel); padding-bottom: 16px; }
-
-/* 위아래를 조인다(사용자 요청) — 공유마당(browse.css)의 여백은 카드 격자에 맞춘 것이라
-   글 목록에는 헐겁다. 여기서만 덮는다. */
-body.board .sc-top { padding: 8px 24px; }
-body.board .sc-head { padding: 18px 24px 0; }
-body.board .sc-head h1 { font-size: 21px; margin: 0 0 4px; }
-body.board .sc-lead { margin: 0 0 12px; }
-body.board .sc-tabs { margin: 0 0 8px; }
-body.board .sc-tab { padding: 6px 12px; }
-body.board .sc-status { padding: 24px; }
-body.board .sc-status.sc-empty { padding: 36px 24px; }
-body.board .sc-morewrap { padding: 4px 24px 8px; }
-body.board .sc-foot { padding: 14px 24px; margin-top: 12px; }
-
-.bd-nav { display: flex; align-items: center; gap: 18px; }
-.bd-nav > a:not(.sc-make) { color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; }
-.bd-nav > a:not(.sc-make):hover { color: var(--ink); }
-/* 윗줄의 [악보 만들기]는 이 페이지에선 '다른 곳으로 가는 길'이라 채우지 않는다 —
-   채운 버튼은 [글 쓰기] 하나여야 무엇을 누를 자리인지 읽힌다. */
-body.board .sc-make { background: transparent; color: var(--ink); border: 1px solid var(--line); }
-body.board .sc-make:hover { background: var(--hover); opacity: 1; }
-
-.sc-tabs a.sc-tab { text-decoration: none; display: inline-block; }
-/* 게시판 탭의 도구줄 — 머리말(.sc-head) 바로 아래라 위 여백을 겹쳐 두지 않는다 */
-.bd-ask-head { padding-top: 4px !important; }
-.bd-ask-head .sc-count { margin-left: auto; }
+/* 문의·제안의 머리말과 탭, 검색창, 정렬, 꼬리말은 browse.css에서 공유한다. */
+/* 긴 글과 제목에 띄어쓰기가 없어도 화면 안에서 읽는다. */
+.bd-faq, .bd-rows, .bd-page { overflow-wrap: anywhere; }
+.bd-ask-head, .bd-rows, .bd-faq { max-width: 1080px; margin-inline: auto; }
 
 /* ---------- 자주 묻는 질문 ---------- */
-/* 편집(editorial) 짜임 — 꾸밈이 아니라 **글자·번호·가는 선**이 구조를 맡는다.
+/* 차례와 본문은 글자·번호·가는 선으로 구분한다.
    2026-10-02에 둥근 카드·그림자·아이콘 타일·번짐·알약 칩·짙은 띠·격자 무늬를 다 걷었다
    ("AI가 만든 느낌" — 2026-08-11 온보딩 때와 같은 지적이다). 되살리지 말 것:
    ① 모서리는 각지게 ② 깊이는 그림자가 아니라 선(먹 선 = 큰 구획, 가는 선 = 항목)
    ③ 색은 강조색 하나, 그것도 '지금'을 짚는 데만(펼친 질문·지금 분류·검색어)
    ④ 숫자(번호·개수)만 --mono — 한글 라벨에 --mono를 걸면 자간이 벌어져 흩어진다. 위계는 크기와 굵기로만. */
-.bd-faq { max-width: 1200px; margin: 0 auto; padding: 8px 24px 8px; }
-.bd-faq-layout { display: grid; grid-template-columns: 200px minmax(0, 760px); gap: 56px; align-items: start; }
+.bd-faq { padding: 4px var(--sc-gutter) 20px; }
+.bd-faq-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: clamp(36px, 6vw, 72px); align-items: start; }
 
 /* 차례 — 번호 + 이름 + 개수, 선 하나 없이 글자만 */
-.bd-faq-toc { position: sticky; top: 84px; display: flex; flex-direction: column; }
+.bd-faq-toc { position: sticky; top: 94px; display: flex; flex-direction: column; }
 .bd-toc-cap {
-  padding: 0 0 8px;
-  font-size: 12px; font-weight: 700; color: var(--muted);
+  padding: 12px 0;
+  font-size: 14px; font-weight: 700; color: var(--muted);
 }
 .bd-faq-toc a {
-  display: grid; grid-template-columns: 26px 1fr auto; align-items: baseline;
-  padding: 6px 0;
-  color: var(--muted); font-size: 13.5px; font-weight: 500; text-decoration: none;
+  display: grid; grid-template-columns: 30px 1fr auto; align-items: baseline;
+  padding: 9px 0; line-height: 1.5;
+  color: var(--muted); font-size: 15px; font-weight: 500; text-decoration: none;
 }
-.bd-faq-toc a::before { content: attr(data-n); font-family: var(--mono); font-size: 11px; }
-.bd-faq-toc a:hover { color: var(--ink); }
-.bd-faq-toc a.on { color: var(--ink); font-weight: 700; }
-.bd-faq-toc a.on::before { color: var(--accent); }
+.bd-faq-toc a::before { content: attr(data-n); font-family: var(--mono); font-size: 12px; }
+.bd-faq-toc a:hover { color: var(--accent); }
+.bd-faq-toc a.on { color: var(--accent); font-weight: 700; }
+.bd-faq-toc a.on .n { color: inherit; }
 .bd-faq-toc a.empty { opacity: .35; }
-.bd-faq-toc .n { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--muted); }
+.bd-faq-toc .n { font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--muted); }
 
-/* 검색 — 상자가 아니라 밑줄 하나. 글자를 키워 이 화면의 시작점으로 */
+/* 검색란은 가는 밑줄로 구분한다. */
 .bd-faq-hero { padding: 0 0 4px; }
 .bd-faq-search { position: relative; }
 .bd-faq-search svg {
-  position: absolute; left: 0; top: 50%; width: 18px; height: 18px; transform: translateY(-50%);
-  fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; pointer-events: none;
+  position: absolute; left: 0; top: 50%; width: 20px; height: 20px; transform: translateY(-50%);
+  fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; pointer-events: none;
 }
-.bd-faq-search input {
-  width: 100%; box-sizing: border-box; padding: 10px 0 12px 30px;
-  border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink);
-  font-size: 20px; font-family: inherit; letter-spacing: -.01em;
+#bdFaqSearch {
+  display: block; width: 100%; padding: 10px 0 12px 32px; line-height: 1.45;
+  border: 0; border-bottom: 1px solid var(--muted); border-radius: 0; background: transparent; color: var(--ink);
+  font-size: 18px; font-family: inherit; letter-spacing: -.01em;
 }
-.bd-faq-search input::placeholder { color: var(--muted); opacity: .7; }
-.bd-faq-search input:focus { outline: none; border-bottom-color: var(--accent); }
-.bd-faq-popular { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 0; margin-top: 12px; font-size: 13px; }
-.bd-pop-cap { margin-right: 14px; font-size: 12px; font-weight: 700; color: var(--muted); }
-.bd-faq-popular a { color: var(--ink); text-decoration: none; }
+.bd-faq-search input::placeholder { color: var(--muted); opacity: .94; }
+#bdFaqSearch:focus { outline: none; border-bottom-color: var(--accent); box-shadow: 0 1px var(--accent); }
+.bd-faq-popular { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 0; margin-top: 14px; font-size: 14px; line-height: 1.7; }
+.bd-pop-cap { margin-right: 16px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.bd-faq-popular a { white-space: nowrap; color: var(--ink); text-decoration: none; }
 .bd-faq-popular a:hover { color: var(--accent); }
 .bd-faq-popular a + a::before { content: "·"; display: inline-block; margin: 0 10px; color: var(--muted); }
 
-.bd-faq-bar { display: flex; align-items: baseline; justify-content: space-between; margin: 36px 0 0; }
-#bdFaqCount { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bd-faq-bar { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 0 0; }
+#bdFaqCount { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bd-faq-all {
   padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit;
-  font-size: 12.5px; font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--ink);
+  font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 4px;
 }
-.bd-faq-all:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bd-faq-all:hover { color: var(--ink); }
 .bd-faq-all[hidden] { display: none; }
 
 /* 분류 — 먹 선 위에 큰 번호와 이름 */
 /* 가로선은 분류마다 먹 선 하나 + 검색 밑줄뿐이다(2026-10-02 셋으로 줄였고, 2026-10-12에 '아직도
    가로줄이 많다'는 지적으로 질문 사이의 옅은 선과 자주 찾는 질문의 밑줄까지 걷었다 — 43줄이었다).
    질문 줄은 번호 열과 여백이 가른다. 선을 더하지 말 것. */
-.bd-faq-group { margin: 14px 0 56px; padding-top: 18px; border-top: 1px solid var(--ink); scroll-margin-top: 84px; }
+.bd-faq-group { margin: 14px 0 42px; padding-top: 22px; border-top: 1px solid var(--ink); scroll-margin-top: 84px; }
 .bd-faq-group h2 {
   display: grid; grid-template-columns: 52px 1fr; align-items: baseline;
-  margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; color: var(--ink);
+  margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -.02em; color: var(--ink);
 }
-.bd-faq-group h2::before { content: attr(data-n); font-family: var(--mono); font-size: 13px; font-weight: 400; color: var(--muted); }
-.bd-faq-desc { margin: 6px 0 10px 52px; font-size: 13px; color: var(--muted); }
+.bd-faq-group h2::before { content: attr(data-n); font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--accent); }
+.bd-faq-desc { margin: 6px 0 12px 52px; font-size: 14px; line-height: 1.6; color: var(--muted); }
 .bd-faq-item { scroll-margin-top: 84px; }
 .bd-faq-item summary {
-  display: grid; grid-template-columns: 52px 1fr 20px; align-items: baseline;
-  cursor: pointer; list-style: none; padding: 9px 0;
-  font-size: 15px; font-weight: 500; line-height: 1.55; word-break: keep-all; color: var(--ink);
+  display: grid; grid-template-columns: 52px minmax(0,1fr) 24px; align-items: baseline;
+  cursor: pointer; list-style: none; padding: 11px 0;
+  font-size: 16px; font-weight: 500; line-height: 1.55; word-break: keep-all; color: var(--ink);
 }
 .bd-faq-item summary::-webkit-details-marker { display: none; }
-.bd-faq-item summary::before { content: attr(data-n); font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.bd-faq-item summary::before { content: attr(data-n); font-family: var(--mono); font-size: 12px; color: var(--muted); }
 /* 펼침 표시 — 가는 더하기가 빼기로 */
 .bd-faq-item summary::after {
-  content: ""; justify-self: end; align-self: center; width: 11px; height: 11px;
+  content: ""; justify-self: end; align-self: center; width: 13px; height: 13px;
   background:
-    linear-gradient(currentColor, currentColor) center / 11px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) center / 1.5px 11px no-repeat;
+    linear-gradient(currentColor, currentColor) center / 13px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 13px no-repeat;
   color: var(--muted); transition: transform .2s;
 }
-.bd-faq-item[open] summary::after { background-size: 11px 1.5px, 0 0; color: var(--accent); }
+.bd-faq-item[open] summary::after { background-size: 13px 1.5px, 0 0; color: var(--accent); }
 .bd-faq-item summary:hover { color: var(--accent); }
-.bd-faq-item[open] summary { font-weight: 700; }
+.bd-faq-item[open] summary { font-weight: 700; color: var(--accent); }
 .bd-faq-item[open] summary::before { color: var(--accent); }
 .bd-faq-item summary mark { background: var(--accent-tint); color: inherit; padding: 0 1px; }
 .bd-faq-item > div {
-  max-width: 62ch; padding: 2px 20px 18px 52px; font-size: 14px; line-height: 1.8; color: var(--ink); word-break: keep-all;
+  max-width: 45rem; padding: 2px 24px 20px 52px; font-size: 15px; line-height: 1.8; color: var(--ink); word-break: keep-all;
 }
 .bd-faq-item > div p { margin: 0 0 10px; }
 .bd-faq-item > div p:last-child { margin-bottom: 0; }
@@ -141,48 +104,49 @@ body.board .sc-make:hover { background: var(--hover); opacity: 1; }
 .bd-faq-none { margin: 24px 0 0 52px; font-size: 14px; color: var(--muted); }
 
 /* 끝 — 갈 곳 셋을 세로 가는 선으로 나눈 한 줄 */
-.bd-faq-help { margin: 72px 0 8px; padding-top: 18px; border-top: 1px solid var(--ink); }
-.bd-faq-help h2 { margin: 0 0 20px; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.bd-faq-help { margin: 54px 0 8px; padding-top: 18px; border-top: 1px solid var(--ink); }
+.bd-faq-help h2 { margin: 0 0 20px; font-size: 23px; font-weight: 700; letter-spacing: -.02em; }
 .bd-help-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .bd-help-card {
   display: flex; flex-direction: column; gap: 8px; padding: 2px 20px 4px;
   border-left: 1px solid var(--line); color: var(--ink); text-decoration: none;
 }
 .bd-help-card:first-child { padding-left: 0; border-left: 0; }
-.bd-help-card b { font-size: 14.5px; }
+.bd-help-card b { font-size: 16px; word-break: keep-all; }
 .bd-help-card b::after { content: " →"; transition: margin .15s; }
 .bd-help-card:hover b { color: var(--accent); }
-.bd-help-card span { font-size: 12.5px; line-height: 1.7; color: var(--muted); word-break: keep-all; }
+.bd-help-card span { font-size: 14px; line-height: 1.7; color: var(--muted); word-break: keep-all; }
 
 /* 좁은 화면: 차례는 위로 올라가 가로 글자 줄(넘치면 그 줄만 옆으로 민다) */
 @media (max-width: 860px) {
-  .bd-faq { padding: 4px 14px 8px; }
-  .bd-faq-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .bd-faq { padding-block: 0 8px; }
+  .bd-faq-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .bd-faq-toc {
     position: static; flex-direction: row; gap: 18px; overflow-x: auto;
     padding-bottom: 4px; scrollbar-width: none;
   }
   .bd-faq-toc::-webkit-scrollbar { display: none; }
   .bd-toc-cap { display: none; }
-  .bd-faq-toc a { display: block; flex: 0 0 auto; padding: 4px 0; border: 0; white-space: nowrap; font-size: 13px; }
+  .bd-faq-toc a { display: block; flex: 0 0 auto; padding: 9px 0; border: 0; white-space: nowrap; font-size: 14px; }
   .bd-faq-toc a::before { margin-right: 6px; }
-  .bd-faq-toc a.on { box-shadow: inset 0 -2px 0 var(--ink); }
+  .bd-faq-toc a.on { box-shadow: inset 0 -2px 0 var(--accent); }
   .bd-faq-toc .n { display: none; }
-  .bd-faq-search input { font-size: 17px; }
+  #bdFaqSearch { font-size: 16px; }
   .bd-faq-group h2, .bd-faq-help h2 { font-size: 19px; }
-  .bd-faq-group h2 { grid-template-columns: 40px 1fr; }
-  .bd-faq-item summary { grid-template-columns: 40px 1fr 20px; }
-  .bd-faq-desc { margin-left: 40px; }
-  .bd-faq-item > div { padding-left: 40px; padding-right: 0; }
+  .bd-faq-group h2 { grid-template-columns: 32px minmax(0, 1fr); }
+  .bd-faq-item summary { grid-template-columns: 32px minmax(0, 1fr) 20px; }
+  .bd-faq-desc, .bd-faq-none { margin-left: 32px; }
+  .bd-faq-item > div { padding-left: 32px; padding-right: 0; }
   .bd-help-cards { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .bd-help-card { padding: 0; border-left: 0; }
 }
 
 .bd-write, .bd-submit {
-  flex: 0 0 auto; text-decoration: none; cursor: pointer; font-family: inherit;
-  padding: 9px 18px; border: 1px solid var(--accent); border-radius: 8px;
-  background: var(--accent); color: #fff;          /* 강조색 위 흰 글자는 테마 무관 고정 */
-  font-size: 13px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  flex: none; text-decoration: none; cursor: pointer; font-family: inherit;
+  padding: 9px 20px; border: 1px solid var(--accent); border-radius: 10px;
+  background: var(--accent); color: var(--bg);
+  font-size: 15px; font-weight: 700;
 }
 .bd-write:hover, .bd-submit:hover { opacity: .9; }
 .bd-submit:disabled { opacity: .5; cursor: default; }
@@ -195,17 +159,17 @@ body.board .sc-make:hover { background: var(--hover); opacity: 1; }
 }
 
 /* ---------- 목록 ---------- */
-.bd-rows { list-style: none; margin: 0 auto; padding: 6px 24px 4px; max-width: 1200px; }
+.bd-rows { list-style: none; margin-block: 0; padding: 20px var(--sc-gutter) 4px; }
 .bd-row {
   display: flex; gap: 12px; align-items: flex-start;
-  padding: 10px 4px; border-bottom: 1px solid var(--line);
+  padding: 19px 2px; border-bottom: 1px solid var(--line);
 }
-.bd-row:first-child { border-top: 1px solid var(--line); }
+.bd-row:first-child { border-top: 1px solid var(--ink); }
 .bd-row-main { flex: 1 1 auto; min-width: 0; text-decoration: none; color: inherit; display: block; }
 .bd-row-main:hover .bd-row-title { color: var(--accent); }
-.bd-row-title { margin: 1px 0 2px; font-size: 14.5px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.bd-row-title { margin: 0 0 5px; font-size: 17px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
 .bd-row-ex {
-  margin: 0 0 3px; font-size: 12.5px; color: var(--muted); line-height: 1.5;
+  margin: 0 0 6px; font-size: 15px; color: var(--muted); line-height: 1.5;
   display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
   white-space: pre-line;
 }
@@ -216,40 +180,40 @@ body.board .sc-make:hover { background: var(--hover); opacity: 1; }
 .bd-vote {
   flex: 0 0 auto; align-self: center;
   display: inline-flex; align-items: center; gap: 4px;
-  padding: 3px 6px; border: 0; border-radius: 6px;
+  padding: 10px 8px; min-height: 40px; border: 0; border-radius: 6px;
   background: transparent; color: var(--danger); cursor: pointer; font-family: inherit;
-  font-size: 12px; font-weight: 700; line-height: 1;
+  font-size: 14px; font-weight: 700; line-height: 1;
 }
 .bd-vote:hover { background: var(--danger-soft); }
 .bd-vote:disabled { cursor: default; }
-.bd-vote-ic { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2;
+.bd-vote-ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2;
               stroke-linecap: round; stroke-linejoin: round; }
 .bd-vote.on .bd-vote-ic { fill: currentColor; }
 .bd-vote-n { font-variant-numeric: tabular-nums; min-width: 1ch; }
 /* 글 보기에선 엄지가 본문 왼쪽 끝에 서야 한다 — 단추 안쪽 여백만큼 끌어당긴다 */
-.bd-actions .bd-vote { margin-left: -6px; }
+.bd-actions .bd-vote { margin-left: -8px; }
 
-.bd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 11.5px; color: var(--muted); }
+.bd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; color: var(--muted); }
 .bd-meta-staff { color: var(--accent); font-weight: 700; }
 /* 닉네임 옆 브라우저 꼬리표(#k7m2) — 이름보다 한 뼘 옅게, 고정폭으로(한 글자씩 읽히게) */
 .bd-tagid { margin-left: 3px; font-family: var(--mono); font-size: .92em; font-weight: 400; color: var(--muted); }
 .bd-notes code { font-family: var(--mono); font-size: .95em; }
 
 /* ---------- 글 보기 · 글쓰기 공통 틀 ---------- */
-.bd-page { max-width: 760px; margin: 0 auto; padding: 14px 24px 4px; }
-.bd-back { display: inline-block; margin-bottom: 8px; font-size: 12.5px; color: var(--muted); text-decoration: none; }
+.bd-page { max-width: 808px; margin: 0 auto; padding: 36px var(--sc-gutter) 24px; }
+.bd-back { display: inline-block; margin-bottom: 18px; font-size: 14px; color: var(--muted); text-decoration: none; }
 .bd-back:hover { color: var(--ink); }
-.bd-page h1 { margin: 2px 0 4px; font-size: 20px; line-height: 1.4; word-break: keep-all; }
+.bd-page h1 { margin: 0 0 12px; font-size: clamp(23px, 3vw, 28px); line-height: 1.4; word-break: keep-all; }
 
 .bd-body {
-  margin: 12px 0; font-size: 14px; line-height: 1.7;
+  margin: 24px 0; font-size: 16px; line-height: 1.8;
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .bd-actions { display: flex; align-items: center; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .bd-own { display: inline-flex; gap: 12px; margin-left: auto; }
 .bd-link {
   border: 0; padding: 0; background: none; cursor: pointer; font-family: inherit;
-  font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 2px;
+  font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 2px;
 }
 .bd-link:hover { color: var(--ink); }
 .bd-danger:hover { color: var(--danger); }
@@ -261,53 +225,74 @@ body.board .sc-make:hover { background: var(--hover); opacity: 1; }
 .bd-staff-cap { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; color: var(--muted); }
 
 /* ---------- 댓글 ---------- */
-.bd-replies h2 { margin: 14px 0 2px; font-size: 14px; }
+.bd-replies h2 { margin: 24px 0 6px; font-size: 17px; }
 #bdReplyList { list-style: none; margin: 0; padding: 0; }
-.bd-reply { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.bd-reply { padding: 14px 0; border-bottom: 1px solid var(--line); }
 .bd-reply-who { color: var(--ink); font-weight: 700; }
-.bd-reply-body { margin: 3px 0 0; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bd-reply-body { margin: 6px 0 0; font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* 운영자 답변은 왼쪽 선 하나로 가른다(바탕을 칠하면 댓글 목록에서 혼자 튄다) */
 .bd-reply-staff { padding-left: 12px; border-left: 2px solid var(--accent); }
 .bd-reply-hidden .bd-reply-body { color: var(--muted); font-style: italic; }
 
 /* ---------- 폼 ---------- */
-.bd-form { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.bd-form { display: flex; flex-direction: column; gap: 18px; margin-top: 22px; }
 .bd-form textarea, .bd-form input[type=text] {
   width: 100%; box-sizing: border-box;
-  padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--panel); color: var(--ink); font-size: 13.5px; font-family: inherit; line-height: 1.55;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel); color: var(--ink); font-size: 16px; font-family: inherit; font-weight: 400; line-height: 1.55;
 }
 .bd-form textarea { resize: vertical; }
+.bd-form :is(input[type=text], textarea):focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.bd-faq-hint { display: grid; gap: 6px; font-size: 14px; margin-top: -6px; }
+.bd-faq-hint span { color: var(--muted); }
+.bd-faq-hint a { color: var(--accent); text-underline-offset: 3px; }
 .bd-form-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.bd-form-row input[type=text] { flex: 1 1 200px; width: auto; }
+.bd-form-row input[type=text] { flex: 1 1 160px; width: auto; min-width: 0; }
 .bd-form-end { justify-content: flex-end; }
 .bd-reply-form { margin-top: 12px; gap: 8px; }
 
-.bd-field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; }
+.bd-field { display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 700; }
 .bd-field small { font-weight: 400; color: var(--muted); }
 
-.bd-env { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--muted); }
-.bd-env code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
-.bd-notes { margin: 0; padding-left: 18px; font-size: 12px; color: var(--muted); line-height: 1.7; }
+.bd-env { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--muted); }
+.bd-env code { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+.bd-notes { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); line-height: 1.7; }
 .bd-err { margin: 0 auto 0 0; font-size: 12.5px; color: var(--danger); }
 .bd-staffreply { font-size: 12px; color: var(--accent); display: inline-flex; gap: 5px; align-items: center; }
 
-@media (max-width: 600px) {
-  .bd-rows { padding: 8px 14px; }
-  .bd-page { padding: 18px 14px 8px; }
-  .bd-nav { gap: 12px; }
+@media (max-width: 640px) {
+  .bd-faq-toc {
+    padding-inline-end: 24px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+  }
+  /* 글쓰기 버튼이 정렬과 겹치지 않도록 두 줄로 나눈다. */
+  .bd-ask-head .sc-controls {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "search write" "sort count";
+  }
+  .bd-ask-head .sc-search { grid-area: search; width: 100%; }
+  .bd-ask-head .bd-write { grid-area: write; }
+  .bd-ask-head .sc-sorts { grid-area: sort; justify-self: start; }
+  .bd-ask-head .sc-count { grid-area: count; justify-self: end; }
+  .bd-rows { padding-top: 16px; }
+  .bd-page { padding-block: 22px 8px; }
+  .bd-faq-group { margin-bottom: 28px; padding-top: 18px; }
+  .bd-faq-bar { margin-top: 20px; }
+  .bd-faq-popular { font-size: 13px; gap: 6px 16px; }
+  .bd-pop-cap { margin: 0; }
+  .bd-faq-popular a + a::before { display: none; }
+  .bd-faq-desc { font-size: 13px; }
+  .bd-faq-help { margin-top: 32px; }
+  .bd-row { padding: 16px 0; gap: 8px; }
+  .bd-row-title { font-size: 16px; }
+  .bd-row-ex { font-size: 14px; }
+  .bd-write { padding: 8px 15px; font-size: 14px; }
+  .bd-env, .bd-notes { font-size: 13px; }
+  .bd-env code { display: block; margin-top: 5px; }
 }
 
-/* ---------- 본문 열 하나 — 머리말·탭·게시판을 FAQ 본문 열에 맞춘다(2026-10-12 사용자 지적) ----------
-   탭(자주 묻는 질문 | 게시판)이 페이지 맨 왼쪽에 있으면 바로 아래 분류 차례와 같은 세로줄에 서서
-   '차례의 머리'처럼 읽혔다. 탭은 본문을 고르는 것이라 **본문 열 위**(검색칸 위)가 제자리다.
-   그래서 넓은 화면에선 분류 차례를 '여백의 차례'로 두고, 머리말·탭·게시판 목록을 모두 같은 본문 열
-   (왼쪽 들여쓰기 = 차례 200 + 간격 56, 폭 최대 760)에 세운다 — 탭을 오가도 글줄이 안 튄다.
-   들여쓰기 값은 .bd-faq-layout의 열 폭·간격과 짝이다. 한쪽을 바꾸면 --bd-col도 함께. */
-@media (min-width: 861px) {
-  body.board { --bd-col: 256px; }
-  body.board #bdList > .sc-head { padding-left: calc(24px + var(--bd-col)); }
-  body.board #bdList > .sc-head > * { max-width: 760px; }
-  body.board #bdAsk { box-sizing: border-box; max-width: 1200px; margin: 0 auto; padding: 0 24px 0 calc(24px + var(--bd-col)); }
-  body.board #bdAsk > * { max-width: 760px; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+@media (max-width: 350px) {
+  .bd-ask-head .sc-sort { padding-inline: 8px; }
 }

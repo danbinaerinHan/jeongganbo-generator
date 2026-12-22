@@ -1,108 +1,140 @@
-/* ============================================================================
-   오선보 가져오기(staff-import.html) — 차례 넷: 1 파일 → 2 악보 → 3 옮기는 방식 → 4 확인
-   ============================================================================
-   색은 styles.css의 역할 변수만 쓴다(다크·테마가 그대로 따라온다). 강조색은 화면에 한 점 —
-   [편집기에서 열기] 하나뿐이다. 구획은 그림자·둥근 카드가 아니라 번호와 가는 선이 가른다.
-   ============================================================================ */
-
-.si-main { max-width: 860px; margin: 0 auto; padding: 0 24px; }
-.si-head { padding: 32px 0 8px; }
-.si-head h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: .04em; }
-
-.si-step { border-top: 1px solid var(--line); padding: 20px 0 24px; }
-.si-step h2 {
-  margin: 0 0 14px; font-size: 15px; font-weight: 700; letter-spacing: .02em;
-  display: flex; align-items: baseline; gap: 12px;
+/* MusicXML 가져오기. 파일을 읽으면 선택 영역을 한 줄로 줄여 미리보기에 자리를 준다. */
+body.browse.staff-import:not(:has(.si-drop.loaded)) {
+  display:grid; min-height:100svh; grid-template-rows:auto 1fr; grid-template-columns:minmax(0,1fr);
 }
-details.si-step, .si-step details { padding: 12px 0; }
-.staff-import summary { cursor: pointer; font-size: 14px; font-weight: 600; }
-.staff-import summary + * { margin-top: 14px; }
-#siDrop.loaded { padding: 12px; align-items: start; border-style: solid; overflow-wrap: anywhere; }
-#siDrop.loaded :is(.si-drop-sub), #siDrop.loaded + .si-alt { display: none; }
-#siDrop:focus-within { outline: 2px solid var(--accent); }
-#siWarnings summary { color: var(--accent); font-size: 13px; }
-#siOpts select { max-width: 100%; padding-right: 28px; }
-#siScaleBox { overflow-x: auto; }
-#siFacts dd { min-width: 0; overflow-wrap: anywhere; }
+.staff-import:not(:has(.si-drop.loaded)) .si-main { align-self:center; padding-bottom:clamp(48px, 12vh, 132px) }
+.si-main {
+  width:min(100%, 850px); margin:0 auto; padding:0 32px 52px;
+  word-break:keep-all; overflow-wrap:anywhere; letter-spacing:-.015em;
+}
+.si-head { padding:clamp(28px, 5vh, 56px) 0 30px; text-align:center }
+.si-head h1 { margin:0 0 14px; font-size:clamp(2rem, 3.1vw, 2.625rem); line-height:1.32 }
+.si-head .sc-lead {
+  margin:0 auto; font-size:1.0625rem; line-height:1.7; color:var(--muted); text-wrap:balance;
+}
+.si-step { border-top:1px solid var(--line); padding:22px 0 26px }
+.si-step h2 { margin:0 0 12px; font-size:1.25rem; line-height:1.45; font-weight:700 }
+details.si-step, .si-step details { padding:8px 0 }
+.staff-import summary { cursor:pointer; font-size:1rem; font-weight:650; line-height:1.6; padding:10px 0 }
+.staff-import summary::marker { color:var(--accent) }
+.staff-import summary + * { margin-top:12px }
+#siWarnings summary { color:var(--accent); font-size:.9375rem }
 
-/* ---------- 1 파일 ---------- */
+/* 파일을 끌어 놓을 곳과 같은 동작을 하는 파일 선택 레이블 */
+#siFile { border:0; padding:0 0 22px }
 .si-drop {
-  display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
-  padding: 26px 20px; border: 1px dashed var(--line); border-radius: 6px;
-  cursor: pointer; color: var(--ink); background: transparent;
+  display:flex; flex-direction:column; gap:8px; align-items:center; justify-content:center;
+  text-align:center; padding:clamp(32px, 6vh, 62px) 20px;
+  border:1px dashed color-mix(in srgb, var(--accent) 53%, var(--line)); border-radius:17px;
+  color:var(--ink); cursor:pointer;
+  background:linear-gradient(color-mix(in srgb, var(--accent-tint) 38%, transparent), transparent), var(--panel);
+  box-shadow:var(--sc-shadow);
 }
-.si-drop:hover, .si-drop.over { border-color: var(--accent); }
-.si-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.si-drop-main { font-size: 14px; }
-.si-drop-sub { font-size: 12px; color: var(--muted); font-family: var(--mono); }
-.si-drop.loaded .si-drop-main { font-weight: 700; }
-.si-alt a { color: var(--accent); }
-.si-error { margin: 10px 0 0; color: var(--danger); font-size: 13px; }
-
-/* ---------- 2 악보 ---------- */
-.si-facts { display: grid; grid-template-columns: 7em 1fr; gap: 6px 16px; margin: 0; font-size: 13.5px; }
-.si-facts dt { color: var(--muted); }
-.si-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
-
-/* ---------- 3 옮기는 방식 ---------- */
-.si-field { margin: 0 0 18px; }
-.si-label { display: block; font-size: 12px; color: var(--muted); margin: 0 0 6px; letter-spacing: .04em; }
-.si-hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
-.si-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-.si-seg label { display: flex; align-items: center; gap: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
-.si-seg label + label { border-left: 1px solid var(--line); }
-.si-seg input { margin: 0; accent-color: var(--accent); }
-.si-field select {
-  padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px;
-  background-color: var(--panel); color: var(--ink); font-size: 13px; font-family: inherit;
+/* 오선의 두 음과 정간을 같은 선 색으로 그려 밝은 화면과 어두운 화면에서 함께 쓴다. */
+.si-drop:not(.loaded)::before {
+  content:""; display:block; width:144px; height:56px; margin-bottom:12px;
+  background:var(--accent);
+  --staff-symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 56'%3E%3Cg fill='none' stroke='black' stroke-width='1.35' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath opacity='.53' d='M2 14h49M2 21h49M2 28h49M2 35h49M2 42h49M101 4h40v48h-40ZM121 4v48M101 20h40M101 36h40'/%3E%3Cpath stroke-width='2' d='M19 34V12l19-4v19M64 28h23m-7-7 7 7-7 7'/%3E%3C/g%3E%3Cpath d='M18 12l21-5v5l-21 5Z'/%3E%3Cellipse cx='14' cy='35' rx='6.2' ry='4.3' transform='rotate(-21 14 35)'/%3E%3Cellipse cx='33' cy='28' rx='6.2' ry='4.3' transform='rotate(-21 33 28)'/%3E%3Cpath opacity='.21' d='M121 4h20v16h-20zM121 20h20v16h-20zM101 36h20v16h-20z'/%3E%3Cg fill='none' stroke='black' stroke-width='1.15' stroke-linecap='round'%3E%3Cpath d='M129 7v10m-2-7h4m-2 0-2.8 5m2.8-4 2 2M134 7v10m-2-7h5m-3 0-3 5m3-5 3 5M127 28h8M106 42h10M111 39q0 7-5 10M111 42q1 4 5 7M110 46l2 2'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask:var(--staff-symbol) center/contain no-repeat; mask:var(--staff-symbol) center/contain no-repeat;
 }
-.si-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
-.si-check input { accent-color: var(--accent); }
-.si-parts { display: flex; flex-direction: column; gap: 6px; }
+.si-drop:hover, .si-drop.over { background:var(--hover); border-color:var(--accent) }
+#siDrop:focus-within { outline:2px solid var(--accent); outline-offset:4px }
+.si-drop input { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none }
+.si-drop-main { font-size:1.125rem; line-height:1.6; font-weight:650 }
+.si-drop-sub { font-size:.875rem; color:var(--muted); font-family:var(--mono) }
+.si-drop.loaded { padding:12px 16px; align-items:start; text-align:left; border-style:solid; border-radius:10px; box-shadow:none }
+.si-drop.loaded .si-drop-main { font-size:1rem }
+.si-drop.loaded .si-drop-sub, .si-drop.loaded + .si-alt { display:none }
+.si-hint.si-alt { margin-top:16px; text-align:center; font-size:.9375rem }
+.si-alt a { display:inline-flex; min-height:44px; align-items:center; color:var(--accent); text-decoration:none; font-weight:600 }
+.si-alt a:hover { text-decoration:underline; text-underline-offset:4px }
+.si-error { margin:12px 0 0; color:var(--danger); font-size:.9375rem; line-height:1.6 }
 
-.si-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+/* 악보 정보와 변환 설정 */
+.si-facts {
+  display:grid; grid-template-columns:7em minmax(0,1fr); gap:8px 16px;
+  margin:0 0 14px; font-size:.9375rem; line-height:1.6;
+}
+.si-facts dt { color:var(--muted) }
+.si-facts dd { margin:0; font-variant-numeric:tabular-nums }
+.si-main #siFrQuick { padding-block:18px; border-top:1px solid var(--line); gap:12px }
+.si-field { margin:0 0 22px }
+.si-label, .si-main .mxl-control label {
+  display:block; font-size:.875rem; font-weight:600; color:var(--ink); margin:0 0 8px;
+}
+.si-hint { margin:7px 0 0; font-size:.875rem; color:var(--muted); line-height:1.65 }
+.si-hint.warn { color:var(--danger) }
+.si-seg { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden }
+.si-seg label {
+  display:flex; align-items:center; gap:7px; padding:10px 14px; font-size:.9375rem;
+  cursor:pointer; background:var(--panel);
+}
+.si-seg label:has(:checked) { background:var(--accent-tint); color:var(--accent); font-weight:650 }
+.si-seg label + label { border-left:1px solid var(--line) }
+.si-seg input { margin:0; accent-color:var(--accent) }
+.si-field :is(select,input[type=text]), .si-main .mxl-quick .mxl-control :is(select,input) {
+  max-width:100%; height:42px; padding:0 12px; border:1px solid var(--line); border-radius:9px;
+  background-color:var(--panel); color:var(--ink); font:inherit; font-size:.9375rem;
+}
+.si-field select, .si-main .mxl-quick .mxl-control select { padding-right:30px }
+.si-check { display:inline-flex; align-items:center; gap:9px; font-size:.9375rem; line-height:1.6; cursor:pointer }
+.si-check input { flex:none; accent-color:var(--accent) }
+.si-parts { display:flex; flex-direction:column; gap:10px }
+#siScaleBox, #siWarnings { overflow-x:auto }
+.si-table { width:100%; border-collapse:collapse; font-size:.875rem; line-height:1.6 }
 .si-table th {
-  text-align: left; font-weight: 600; font-size: 11.5px; color: var(--muted);
-  padding: 6px 10px; border-bottom: 1px solid var(--line); letter-spacing: .04em;
+  text-align:left; font-weight:600; font-size:.8125rem; color:var(--muted);
+  padding:9px 10px; background:var(--soft); border-bottom:1px solid var(--line);
 }
-.si-table td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-.si-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.si-scales tr { cursor: pointer; }
-.si-scales tr:hover td { background: var(--hover); }
-.si-scales input { accent-color: var(--accent); margin: 0; }
-.si-yul { font-family: var(--yul-font, 'Kaiti SC', 'STKaiti', 'KaiTi', 'GungSeo', 'Batang', serif); letter-spacing: .1em; }
-.si-best { font-size: 11px; color: var(--accent); margin-left: 6px; }
+.si-table td { padding:10px; border-bottom:1px solid var(--line); vertical-align:top }
+.si-table .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+.si-scales tr { cursor:pointer }
+.si-scales tr:hover td { background:var(--hover) }
+.si-scales input { accent-color:var(--accent); margin:0 }
+.si-yul { font-family:var(--yul-font, 'Kaiti SC', 'STKaiti', 'KaiTi', 'GungSeo', 'Batang', serif); letter-spacing:.1em }
+.si-best { font-size:.8125rem; color:var(--accent); margin-left:6px }
 
-/* ---------- 4 확인 ---------- */
-.si-summary { margin: 0 0 10px; font-size: 13.5px; line-height: 1.7; }
+/* 변환 결과와 악보 열기 */
+.si-summary { margin:0 0 12px; font-size:.9375rem; line-height:1.7 }
 .si-preview {
-  margin: 0 0 16px; padding: 12px 14px; max-height: 12em; overflow: auto;
-  border: 1px solid var(--line); border-radius: 6px; background: var(--soft);
-  font-size: 12.5px; line-height: 1.7; white-space: pre; user-select: text;
-  font-family: var(--mono);
+  margin:0 0 16px; padding:16px 18px; max-height:12em; overflow:auto;
+  border:1px solid var(--line); border-radius:12px; background:var(--soft);
+  font-size:.875rem; line-height:1.7; white-space:pre; user-select:text; font-family:var(--mono);
 }
-.si-warn-head { font-size: 13px; margin: 0 0 6px; }
-.si-warns { margin: 0 0 18px; }
-.si-warns td:first-child { color: var(--muted); }
-.si-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 0; }
+.si-warns { margin:0 0 18px }
+.si-warns td:first-child { color:var(--muted) }
+.si-actions { display:flex; flex-wrap:wrap; gap:12px; margin:18px 0 0 }
 .si-actions button {
-  padding: 9px 18px; border-radius: 6px; font-size: 13.5px; font-weight: 700;
-  font-family: inherit; cursor: pointer;
+  padding:11px 20px; min-height:48px; border-radius:10px; font-size:1rem;
+  font-weight:650; font-family:inherit; cursor:pointer;
 }
-.si-primary { background: var(--accent); border: 1px solid var(--accent); color: #fff; }  /* 강조색 위 흰 글자는 고정 */
-.si-primary:hover { opacity: .9; }
-.si-primary:disabled { opacity: .5; cursor: default; }
-.si-secondary { background: var(--panel); border: 1px solid var(--line); color: var(--ink); }
-.si-secondary:hover { border-color: var(--muted); background: var(--hover); }
+.si-primary { background:var(--accent); border:1px solid var(--accent); color:var(--bg) }
+.si-primary:hover:not(:disabled) { filter:brightness(.93) }
+.si-primary:disabled { opacity:.5; cursor:default }
+.si-secondary { background:var(--panel); border:1px solid var(--line); color:var(--ink) }
+.si-secondary:hover { border-color:var(--muted); background:var(--hover) }
 
-@media (max-width: 600px) {
-  .si-facts { grid-template-columns: 5.5em 1fr; }
-  .staff-import .sc-top { flex-wrap: wrap; gap: 10px; padding: 12px; }
-  .si-seg { flex-wrap: wrap; }
-  .si-seg label + label { border: none; }
-  .si-main { padding: 0 14px; }
-  .si-scales th:nth-child(3), .si-scales td:nth-child(3) { display: none; }
+@media (max-width:700px) {
+  .si-main { padding:0 18px 32px }
+  .si-head { padding:24px 0 }
+  .si-head h1 { font-size:min(2rem, 8.5vw) }
+  .si-head .sc-lead { font-size:.9375rem }
+  .si-facts { grid-template-columns:5.5em minmax(0,1fr) }
+  .si-drop { padding:36px 12px }
+  .si-drop-main { font-size:1.0625rem }
+  .si-seg { display:flex; flex-direction:column }
+  .si-seg label + label { border-left:0; border-top:1px solid var(--line) }
+  .si-field :is(select,input[type=text]), .si-main .mxl-quick .mxl-control :is(select,input) { font-size:1rem }
+  .si-table :is(th,td) { padding:8px 5px }
+  .si-main #siFrQuick { grid-template-columns:1fr 1fr }
+  .si-main #siFrQuick .mxl-control:last-child { grid-column:1/-1 }
+  .si-actions button { width:100% }
 }
-/* 파일을 직접 열어 공통 문패를 가져올 수 없을 때에도 홈 링크를 표시한다. */
-.staff-import #brandBox img[hidden] { display: none; }
-.staff-import .brand-word:empty::before { content: "우물사이"; display: block; font-size: 17px; font-weight: 700; line-height: 1.1; letter-spacing: .36em; }
+
+@media (max-width:600px) {
+  .si-scales th:nth-child(3), .si-scales td:nth-child(3) { display:none }
+}
+
+/* 파일로 직접 열어 문패를 가져오지 못한 경우에도 홈 링크를 표시한다. */
+.staff-import #brandBox img[hidden] { display:none }
+.staff-import .brand-word:empty::before { content:"우물사이"; display:block; font-size:17px; font-weight:700; line-height:1.1; letter-spacing:.36em }

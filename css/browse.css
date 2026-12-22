@@ -1,183 +1,274 @@
-/* ============================================================================
-   공유마당(browse.html) — 편집기와 같은 팔레트, 다른 판짜임
-   ============================================================================
-   색·글꼴은 styles.css에서 그대로 받는다(:root·body.dark·body.theme-*). 여기서
-   새 색을 만들지 말 것 — 두 페이지의 테마가 어긋나면 딴 사이트처럼 보인다.
-   이 파일이 하는 일은 둘: ① 편집기용 전면 판짜임을 '스크롤되는 문서'로 되돌리고
-   ② 카드 격자를 그린다.
-   ============================================================================ */
-
-/* ① 편집기는 화면을 꽉 채우고 스스로 스크롤을 관리한다(body: 세로 flex · overflow:hidden).
-      공유마당는 그냥 아래로 길어지는 문서라 그 규칙을 되돌린다. 글자 선택도 되살린다 —
-      편집기에서 글자가 안 잡히는 건 마우스를 끄는 일이 죄다 '고르기'라서인데, 여기서는
-      제목·지은이를 긁어 옮길 일이 있다. */
+/* 공유마당과 안내 화면. 편집기·오선보 입력 작업 영역은 자체 테마와 도구 크기를 유지한다. */
 body.browse {
-  display: block;
-  height: auto;
-  min-height: 100%;
-  overflow: visible;
-  -webkit-user-select: text;
-  user-select: text;
-  padding-bottom: 40px;
+  display:block; height:auto; min-height:100%; overflow:visible;
+  -webkit-user-select:text; user-select:text; padding-bottom:40px;
 }
-
-/* ---------- 맨 윗줄 (문패 + 만들기) ---------- */
 .sc-top {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; padding: 12px 24px;
-  border-bottom: 1px solid var(--line); background: var(--panel);
-  position: sticky; top: 0; z-index: 10;
+  display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:10; background:var(--panel);
+  gap:16px; padding:12px 24px; border-bottom:1px solid var(--line);
 }
-.sc-brandlink { text-decoration: none; color: inherit; display: block; }
-/* 편집기에서는 문패 오른쪽에 도구 무리가 붙어 28px을 벌려 뒀지만 여기서는 혼자다 */
-.sc-brandlink #brandBox { margin-right: 0; }
-/* 문패의 h1을 div로 바꿔 달았으므로(이 페이지의 h1은 '공유마당') 크기 규칙을 다시 준다 */
-.brand-word { margin: 0; line-height: 0; font-size: 0; }
-.brand-word svg { height: 18px; width: auto; display: block; }
+.sc-brandlink { text-decoration:none; color:inherit; display:block }
+.sc-brandlink #brandBox { margin-right:0 }
+.brand-word { margin:0; line-height:0; font-size:0 }
+.brand-word svg { height:18px; width:auto; display:block }
 
+body.browse:not(.si-page) {
+  --bg:#fff; --panel:#fff; --ink:#1e2321; --muted:#555e5b; --accent:#215f53;
+  --line:#d7dedb; --shadow:32,54,48; --sc-gutter:24px;
+  --soft:color-mix(in srgb,var(--accent) 5%,var(--panel));
+  --hover:color-mix(in srgb,var(--accent) 9%,var(--panel));
+  --accent-soft:var(--soft); --accent-tint:var(--hover); --accent-glow:color-mix(in srgb,var(--accent) 18%,transparent);
+  --sc-shadow:0 2px 4px rgba(var(--shadow),.025),0 9px 24px rgba(var(--shadow),.045);
+  --sc-wash:grayscale(.42) brightness(1.15);
+  background:var(--bg); color:var(--ink); padding-bottom:env(safe-area-inset-bottom,0);
+  -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent; word-break:keep-all;
+}
+body.browse.theme-celadon:not(.si-page) { --line:#c6d5c8; --muted:#505f53; --ink:#1f3027 }
+body.browse.theme-crystal:not(.si-page) { --line:#c9d4de; --muted:#52616d; --ink:#22303a; --accent:#355f81 }
+body.browse.dark:not(.si-page) {
+  --bg:#18221f; --panel:#25312e; --ink:#f8f2df; --muted:#c3c9ba; --accent:#a3d5c6;
+  --line:#485551; --shadow:4,10,9; --sc-wash:grayscale(.42) brightness(1.15) invert(1) hue-rotate(180deg);
+}
+body.browse:not(.si-page) [hidden] { display:none!important }
+.browse:not(.si-page) :is(a,button):focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+.browse:not(.si-page) .sc-top {
+  min-height:68px; padding:10px max(24px,4vw,env(safe-area-inset-left,0px));
+  background:var(--bg); border:0;
+}
+.browse:not(.si-page) .sc-brandlink { display:flex; align-items:center; min-height:44px }
+.browse:not(.si-page) #brandBox { padding:0 }
+.browse:not(.si-page) #brandBox img { height:30px }
+.browse:not(.si-page) .brand-word svg { height:17px }
+.sc-topnav { display:flex; align-items:center; gap:clamp(16px,2.4vw,34px); white-space:nowrap }
+.sc-navlink,.sc-make {
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  text-decoration:none; font-size:.9375rem; color:var(--muted); min-height:42px;
+}
+.sc-navlink:hover { color:var(--accent); text-decoration:underline; text-underline-offset:4px }
 .sc-make {
-  flex: 0 0 auto; text-decoration: none;
-  padding: 9px 16px; border-radius: 8px;
-  background: var(--accent); color: #fff;      /* 강조색 위 흰 글자는 테마 무관 고정 */
-  font-size: 13px; font-weight: 700;
+  min-height:40px; padding:8px 18px; background:var(--accent); color:var(--bg);
+  font-size:.9375rem; font-weight:650; border-radius:10px;
 }
-.sc-make:hover { opacity: .9; }
-.sc-topnav { display: flex; align-items: center; gap: 18px; }
-.sc-navlink { color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; }
-.sc-navlink:hover { color: var(--ink); }
-.sc-navlink[hidden] { display: none; }
+.sc-make:hover { background:color-mix(in srgb,var(--accent) 88%,var(--ink)) }
 
-/* ---------- 머리말 ---------- */
-.sc-head { max-width: 1200px; margin: 0 auto; padding: 32px 24px 8px; }
-.sc-head h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: .04em; }
-.sc-lead { margin: 0 0 22px; font-size: 13px; color: var(--muted); line-height: 1.6; max-width: 46em; }
-/* 국악원 탭 안내문 속 출처 줄 — 본문보다 한 뼘 작게(카드가 아니라 여기 한 번 적는 표기) */
-.sc-lead-src { font-size: .88em; opacity: .8; }
-
-/* 목록 갈래(탭) — 올라온 악보 | 국악원 정악보. 정렬 알약(.sc-sorts)과 층위가 달라
-   밑줄 탭 꼴로 가른다(알약을 하나 더 두면 정렬과 같은 물건으로 읽힌다). */
-.sc-tabs { display: flex; gap: 2px; margin: 0 0 16px; border-bottom: 1px solid var(--line); }
+/* 첫 화면의 산수화 양쪽을 제목에 맞게 작게 보여 준다. 양쪽을 별도로 잘라 가로로 늘어나지 않는다. */
+.sc-head,.sc-grid,.sc-status {
+  max-width:1200px; padding-inline:var(--sc-gutter); margin-inline:auto;
+}
+.sc-head:not(.bd-ask-head) { position:relative; isolation:isolate; background:var(--bg); padding-top:clamp(24px,3.8vh,46px) }
+.sc-head:not(.bd-ask-head)::before,.sc-head:not(.bd-ask-head)::after {
+  content:""; display:block; position:absolute; top:0; z-index:-1; pointer-events:none;
+  height:clamp(134px,13vw,168px); width:40%;
+  background:url("../assets/brand/home/valley-small.webp") no-repeat left 57% / max(196%, 315px) auto;
+  opacity:.64; filter:var(--sc-wash);
+  mask-image:linear-gradient(to bottom,transparent,#000 19%,#000 64%,transparent 96%),
+    linear-gradient(to right,transparent,#000 22%,#000 48%,transparent 92%);
+  mask-composite:intersect;
+}
+.sc-head:not(.bd-ask-head)::before { left:0 }
+.sc-head:not(.bd-ask-head)::after { right:0; background-position:right 57% }
+.dark .sc-head:not(.bd-ask-head)::before,.dark .sc-head:not(.bd-ask-head)::after { mix-blend-mode:screen; opacity:.58 }
+.sc-head h1 { margin:0 0 26px; text-align:center; font-size:clamp(2rem,3.1vw,2.625rem); line-height:1.32 }
+.sc-head h1 .brand-title { display:flex; width:fit-content; margin:auto; min-height:1.32em }
+.sc-head h1:has(+.sc-lead) { margin-bottom:10px }
+.sc-lead {
+  margin:0 auto 20px; font-size:.9375rem; line-height:1.7; color:var(--muted);
+  overflow-wrap:anywhere; text-align:center; text-wrap:balance;
+}
+.sc-head > h1 + .sc-lead { max-width:36em }
+.sc-lead-src { font-size:.84em }
+.library .sc-lead { text-align:left; text-wrap:pretty; font-size:.9rem }
+.sc-tabs { display:flex; justify-content:center; gap:clamp(16px,2.5vw,38px); margin:0 0 22px; border-bottom:1px solid var(--line) }
 .sc-tab {
-  padding: 8px 13px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
-  background: transparent; color: var(--muted);
-  font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+  border:none; padding:12px 5px 15px; margin-bottom:-1px; border-bottom:2px solid transparent;
+  color:var(--muted); font:inherit; font-size:1.0625rem; font-weight:550; cursor:pointer;
+  line-height:1.35; background:transparent; text-decoration:none;
 }
-.sc-tab:hover { color: var(--ink); }
-.sc-tab.on { color: var(--ink); border-bottom-color: var(--accent); }
+.sc-tab:hover { color:var(--ink) }
+.sc-tab.on { color:var(--accent); border-bottom-color:currentColor; font-weight:720 }
 
-.sc-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* 검색은 왼쪽, 결과 수와 정렬은 오른쪽에 둔다. */
+.sc-controls { display:flex; align-items:center; gap:14px; flex-wrap:wrap }
 .sc-search {
-  flex: 1 1 260px; min-width: 0; max-width: 380px;
-  padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--panel); color: var(--ink);
-  font-size: 13px; font-family: inherit;
+  flex:1 1 250px; min-width:0; max-width:390px; height:44px;
+  padding:9px 14px 9px 43px; border:1px solid var(--line); border-radius:11px;
+  color:var(--ink); font:inherit; font-size:.9375rem;
+  background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='%23778881' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") no-repeat 14px center;
 }
-.sc-sorts { display: flex; gap: 4px; background: var(--soft); padding: 3px; border-radius: 8px; }
+.sc-search::placeholder { color:var(--muted); opacity:1 }
+.sc-sorts { display:flex; gap:2px; background:var(--soft); padding:4px; border-radius:11px }
 .sc-sort {
-  padding: 7px 14px; border: 0; border-radius: 6px; background: transparent;
-  color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+  min-height:35px; padding:6px 15px; border:0; border-radius:8px; background:transparent;
+  color:var(--muted); font-family:inherit; font-size:.875rem; font-weight:550; cursor:pointer;
 }
-.sc-sort:hover { color: var(--ink); }
-.sc-sort.on { background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.10); }
-.sc-count { margin-left: auto; font-size: 12px; color: var(--muted); }
+.sc-sort:hover { color:var(--ink) }
+.sc-sort.on { background:var(--panel); color:var(--accent); font-weight:700; box-shadow:0 1px 4px rgba(var(--shadow),.14) }
+.sc-count { margin-left:auto; font-size:.875rem; color:var(--muted); font-variant-numeric:tabular-nums }
+.library .sc-sorts { order:1 }
 
-/* ---------- 카드 격자 ---------- */
-/* auto-fill + minmax — 창 너비에 따라 칸 수가 알아서 늘고 준다(중단점을 손으로 안 적으려고) */
+/* 목록에서 확대할 때는 원래 받은 첫 쪽만 쓴다. */
+.sc-zoom,.sc-close {
+  display:grid; place-items:center; flex:none; width:40px; height:40px;
+  border:0; border-radius:50%; background:transparent; color:var(--muted); cursor:pointer;
+}
+.sc-zoom {
+  position:absolute; right:6px; top:6px;
+  background:color-mix(in srgb,var(--panel) 90%,transparent);
+}
+.sc-zoom::before {
+  content:""; width:21px; height:21px; background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M7 10h6m-3-3v6m5 2 6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.sc-zoom:hover,.sc-zoom:focus-visible,.sc-close:hover { background:var(--accent); color:var(--bg) }
+@media(hover:hover) and (pointer:fine) {
+  .sc-zoom { opacity:0 }
+  .sc-item:is(:hover,:focus-within) .sc-zoom { opacity:1 }
+}
+body:has(#scPreview[open]) { overflow:hidden }
+#scPreview {
+  margin:auto; padding:0 16px 16px; color:var(--ink); border:1px solid var(--line);
+  background:var(--panel); border-radius:17px; width:fit-content; max-width:calc(100% - 24px);
+  max-height:calc(100dvh - 24px); overflow:auto;
+}
+#scPreview::backdrop { background:rgb(9 22 18 / .56) }
+.sc-preview-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:9px }
+.sc-preview-head h2 {
+  flex:1 1 0; min-width:0; margin:0; font-size:1.0625rem;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.sc-sheet { background:var(--soft); border:1px solid var(--line); width:min(600px,100vw - 60px); text-align:center }
+.sc-sheet img { display:block; margin:auto; max-width:100%; max-height:calc(100dvh - 164px); width:auto; height:auto }
+#scOpen { width:100%; margin-top:14px; min-height:44px }
+@media(max-width:560px) {
+  #scPreview { padding:0 10px 10px }
+  .sc-sheet { width:calc(100vw - 50px) }
+  .sc-zoom { width:34px; height:34px; right:3px; top:3px }
+  .sc-zoom::before { width:18px; height:18px }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .sc-sheet img { max-height:none }
+  .sc-preview-head { position:sticky; top:0; background:var(--panel) }
+}
+
+/* 한 장을 자르지 않고 보여 준다. 가로 악보도 원래 가로세로 비율을 유지한다. */
 .sc-grid {
-  max-width: 1200px; margin: 0 auto; padding: 20px 24px;
-  display: grid; gap: 18px;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:24px 20px;
+  padding-block:22px 32px;
 }
-
+.sc-grid:empty { display:none }
+.sc-item { position:relative; min-width:0 }
+.sc-item .sc-card { height:100% }
 .sc-card {
-  display: flex; flex-direction: column;
-  border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
-  background: var(--panel); text-decoration: none; color: inherit;
-  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  min-width:0; display:flex; flex-direction:column; border:1px solid var(--line);
+  border-radius:17px; overflow:hidden; background:var(--panel); text-decoration:none;
+  color:inherit; box-shadow:var(--sc-shadow);
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
 }
-.sc-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 6px 20px rgba(0,0,0,.14); }
-
-/* 악보는 늘 흰 종이다(다크모드에서도) — 미리보기 그림도 그 규칙을 따른다 */
-.sc-thumb { background: #fff; aspect-ratio: 210 / 297; overflow: hidden; display: block; }
-.sc-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-/* 타악보는 가로 종이라 세로 카드에 왼쪽 위(제목·악기 이름·첫 장단)가 보이게 */
-.sc-thumb-perc img { object-position: top left; }
-/* 그림 없이 올라온 것 — 빈 사각형 대신 '井'을 옅게 */
-.sc-thumb-none {
-  display: flex; align-items: center; justify-content: center;
-  font-size: 44px; color: #d8d4cc; background: #fff;
+.sc-thumb {
+  position:relative; display:flex; align-items:center; justify-content:center;
+  background:var(--soft); aspect-ratio:1.12; overflow:hidden; padding:18px;
 }
-
-.sc-body { padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 5px; }
-/* 제목은 두 줄까지 — 세 줄이 되면 카드 키가 제각각이라 격자가 흔들린다 */
+.sc-thumb img {
+  display:block; width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain;
+  box-shadow:0 0 0 1px rgba(30,50,40,.08),0 3px 9px rgba(30,50,40,.09); background:white;
+}
+.sc-thumb-none { font-size:3rem; color:color-mix(in srgb,var(--accent) 36%,var(--panel)) }
+.sc-body { display:flex; flex-direction:column; flex:1; padding:17px 18px 18px; gap:6px; overflow-wrap:anywhere }
 .sc-title {
-  margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.4;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  word-break: keep-all;
+  margin:0; font-size:1.0625rem; font-weight:700; letter-spacing:-.02em; line-height:1.45;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
 }
-.sc-meta { font-size: 11.5px; color: var(--muted); }
-.sc-tags { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
-.sc-tag {
-  font-size: 10px; font-weight: 700; letter-spacing: .02em;
-  padding: 2px 6px; border-radius: 4px;
-  background: var(--accent-tint); color: var(--accent);
-}
-.sc-tag-fork { background: var(--soft); color: var(--muted); }
-/* 타악 정간보 — 정악 카드 사이에서 한눈에 갈리게 먹색으로(태그 중 이것만 '종류'를 말한다) */
-.sc-tag-perc { background: var(--ink); color: var(--panel); }
-.sc-views { margin-left: auto; font-size: 10.5px; color: var(--muted); }
-
-/* ---------- 상태 · 더 보기 · 꼬리말 ---------- */
-.sc-status { max-width: 1200px; margin: 0 auto; padding: 40px 24px; text-align: center;
-             font-size: 13px; color: var(--muted); line-height: 1.8;
-             /* 안내가 여러 줄일 때가 있어(공유마당 준비 중 등) 줄바꿈을 살린다 */
-             white-space: pre-line; }
-.sc-status.sc-empty { padding: 64px 24px; }
-.sc-status.sc-error { color: var(--danger); }
-
-.sc-morewrap { text-align: center; padding: 8px 24px 24px; }
-.sc-more {
-  padding: 10px 28px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--panel); color: var(--ink);
-  font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
-}
-.sc-more:hover { background: var(--hover); }
-.sc-more:disabled { opacity: .5; cursor: default; }
-
-.sc-foot {
-  max-width: 1200px; margin: 0 auto; padding: 28px 24px;
-  border-top: 1px solid var(--line);
-  font-size: 11.5px; color: var(--muted); line-height: 1.7;
-}
-.sc-foot a { color: var(--accent); }
-.sc-copy { display: block; margin-top: 6px; letter-spacing: .04em; }
-
-/* 좁은 화면 — 카드는 격자가 알아서 줄어드니 머리말 여백만 줄인다 */
-@media (max-width: 600px) {
-  .sc-top { padding: 10px 14px; }
-  .sc-head { padding: 22px 14px 4px; }
-  .sc-grid { padding: 16px 14px; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-  .sc-count { width: 100%; margin-left: 0; }
-}
-
-/* 공유마당과 문의·제안의 편집기 링크를 작은 화면에서도 한 줄에 표시한다. */
-@media (max-width: 430px) {
-  body.browse .sc-top, body.browse.board .sc-top { padding-inline: 10px; gap: 8px; }
-  .sc-top .bd-nav, .sc-top .sc-topnav { gap: 8px; white-space: nowrap; }
-  .sc-top .sc-make { padding-inline: 10px; }
-}
-@media (max-width: 350px) {
-  .sc-top #brandBox img { height: 24px; }
-  .sc-top .sc-make { padding-inline: 7px; }
-}
-
-/* 합주 감상 — 국악원 정악보 중 합주 녹음이 있는 곡(js/browse.js decorateListen). 감상 서버가 있을 때만 붙는다.
-   미리보기 그림 오른쪽 아래에 뜨는 강조색 알약 — 카드 안에서 따로 누를 수 있는 것은 이것 하나라서. */
-.sc-thumb { position: relative; }
+.sc-meta { font-size:.833rem; line-height:1.55; color:var(--muted) }
+.sc-tags { display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin-top:auto; padding-top:8px }
+.sc-tag { font-size:.72rem; line-height:1.5; font-weight:650; padding:2px 6px; border-radius:5px; background:var(--accent-tint); color:var(--accent) }
+.sc-tag-fork { background:var(--soft); color:var(--muted) }
+.sc-tag-perc { background:var(--ink); color:var(--panel) }
+.sc-views { margin-left:auto; font-size:.76rem; color:var(--muted) }
 .sc-listen {
-  position: absolute; right: 8px; bottom: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
-  display: inline-flex; align-items: center; gap: 3px; padding: 4px 11px; border-radius: 999px;
-  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  display:inline-flex; align-items:center; position:absolute; right:11px; bottom:11px;
+  padding:8px 12px; gap:6px; border-radius:9px; font-size:.8125rem; font-weight:650;
+  background:var(--accent); color:var(--bg); box-shadow:0 2px 5px rgba(0,0,0,.14);
 }
-.sc-listen:hover { filter: brightness(1.08); }
-.sc-listen:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sc-listen::before { content:""; width:9px; height:10px; background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%) }
+.sc-listen:hover { filter:brightness(.92) }
+@media(hover:hover) {
+  .sc-card:hover {
+    transform:translateY(-3px); border-color:color-mix(in srgb,var(--accent) 52%,var(--line));
+    box-shadow:0 3px 6px rgba(var(--shadow),.035),0 14px 28px rgba(var(--shadow),.08);
+  }
+  .sc-card:hover .sc-title { color:var(--accent) }
+}
+@media(prefers-reduced-motion:reduce) { .sc-card,.sc-card:hover { transition:none; transform:none } }
+
+.sc-status { padding-block:48px; text-align:center; font-size:.9375rem; color:var(--muted); line-height:1.8; white-space:pre-line; overflow-wrap:anywhere }
+.sc-status.sc-empty { padding-block:68px }
+.sc-status.sc-error { color:var(--danger) }
+.sc-morewrap { text-align:center; padding:0 24px 24px }
+.sc-more {
+  padding:12px 36px; border:1px solid var(--line); border-radius:10px; background:var(--panel);
+  color:var(--accent); font-size:.9375rem; font-weight:600; cursor:pointer; font-family:inherit;
+}
+.sc-more:hover { background:var(--hover) }
+.sc-more:disabled { opacity:.5; cursor:default }
+.sc-foot {
+  width:min(1152px,100% - 2 * var(--sc-gutter)); margin:6px auto 0; padding:24px 0 32px;
+  border-top:1px solid var(--line); font-size:.8125rem; color:var(--muted); line-height:1.8; text-align:center; overflow-wrap:anywhere; text-wrap:pretty;
+}
+.sc-foot a { color:var(--accent); text-underline-offset:3px }
+.sc-copy { display:block; margin-top:8px }
+
+@media(max-width:1020px) { .sc-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px } }
+@media(max-width:760px) {
+  body.browse:not(.si-page) { --sc-gutter:clamp(14px,4vw,22px) }
+  .browse:not(.si-page) .sc-top { min-height:58px; padding:7px max(var(--sc-gutter),env(safe-area-inset-left,0px)); gap:10px }
+  .browse:not(.si-page) #brandBox { gap:6px }
+  .browse:not(.si-page) #brandBox img { height:23px }
+  .browse:not(.si-page) .brand-word svg { height:15px }
+  .sc-topnav { gap:16px }
+  .sc-navlink,.sc-make { font-size:.875rem }
+  .sc-make { min-height:38px; padding-inline:13px; border-radius:9px }
+  .sc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); padding-block:18px 26px; gap:16px }
+  .sc-head h1 { margin-bottom:16px }
+  .sc-head:not(.bd-ask-head) { padding-top:18px }
+  .sc-head:not(.bd-ask-head)::before,.sc-head:not(.bd-ask-head)::after { height:110px; width:36%; opacity:.43 }
+  .sc-tabs { gap:clamp(8px,4vw,22px); margin-bottom:16px }
+  .sc-tab { font-size:clamp(.82rem,3.85vw,1rem); padding-inline:2px; padding-bottom:12px }
+  .sc-controls { gap:10px }
+  .sc-search { font-size:1rem; max-width:none; flex:1 1 205px }
+  .sc-sort { padding:6px 12px }
+  .sc-lead,.library .sc-lead { font-size:.875rem }
+  .sc-foot { text-align:left }
+}
+@media(max-width:560px) {
+  .sc-topnav { gap:13px }
+  .sc-topnav .sc-audio { display:none }
+  .sc-head:not(.bd-ask-head)::before,.sc-head:not(.bd-ask-head)::after { width:33%; height:88px; opacity:.52 }
+  .sc-search { flex-basis:100% }
+  .library .sc-count { margin:0 auto 0 1px }
+  .sc-grid { gap:14px 11px; padding-top:14px }
+  .sc-card { border-radius:13px }
+  .sc-thumb { padding:12px; aspect-ratio:1 }
+  .sc-body { padding:12px; gap:5px }
+  .sc-title { font-size:.96rem }
+  .sc-meta { font-size:.77rem }
+  .sc-tags { gap:4px; padding-top:5px }
+  .sc-tag { font-size:.65rem; padding-inline:4px }
+  .sc-views { font-size:.69rem }
+  .sc-listen { right:7px; bottom:7px; padding:7px 9px; font-size:.75rem }
+  .sc-foot { font-size:.78rem }
+}
+@media(max-width:365px) {
+  .browse:not(.si-page) .brand-word svg { height:13px }
+  .sc-navlink,.sc-make { font-size:.8125rem }
+  .sc-make { padding-inline:9px }
+  .sc-topnav { gap:9px }
+  .sc-tabs { gap:6px }
+  .sc-body { padding:10px 9px }
+  .sc-tag { font-size:.62rem }
+}
+@media(max-width:315px) {
+  .sc-tabs { flex-wrap:wrap }
+  .sc-grid { grid-template-columns:minmax(0,1fr) }
+  .browse:not(.si-page) .brand-word { display:none }
+}

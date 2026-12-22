@@ -10,7 +10,7 @@
 
 쓰는 법:
   python3 tools/gen-wordmark.py          # 화면에 SVG 출력
-  python3 tools/gen-wordmark.py --menus  # 첫 화면과 합주 감상의 고정 메뉴 글자 갱신
+  python3 tools/gen-wordmark.py --menus  # 사이트의 고정 메뉴와 화면 제목 갱신
   결과를 editor.html의 #brandWord 자리(+ 첫 화면 index.html .hm-word의 복사본)에 붙여넣는다(수동 — 어쩌다 한 번 하는 일이라
   자동 주입까지 만들 이유가 없다).
 
@@ -86,7 +86,8 @@ def build(text=TEXT, *, menu=False) -> str:
 def update_menus():
     # 실제 텍스트를 함께 두어 화면 읽기와 문구 수정에 쓴다.
     title = re.compile(r'(<span class="brand-title"><span>([^<]+)</span>)(?:<svg [^<]*><path [^<]*/></svg>)?</span>')
-    for name in ("index.html", "listen.html"):
+    for name in ("index.html", "listen.html", "browse.html", "board.html",
+                 "policy.html", "notices.html", "login.html", "staff-import.html"):
         page = Path(__file__).resolve().parents[1] / name
         html = page.read_text(encoding="utf-8")
         result = title.sub(lambda m: m[1] + build(m[2], menu=True) + "</span>", html)

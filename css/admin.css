@@ -192,7 +192,7 @@ a.ad-btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 .ad-th {
   width: 38px; height: 50px; border: 1px solid var(--line); background: #fff;
-  object-fit: cover; object-position: top center; display: block;
+  object-fit: contain; object-position: center; display: block;
 }
 /* 그림 없이 올라온 것 — 빈 칸 대신 정간 한 글자 */
 .ad-th-none {

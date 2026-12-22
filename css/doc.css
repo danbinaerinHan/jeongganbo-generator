@@ -1,49 +1,68 @@
-/* ============================================================================
-   공적 문서 페이지 (policy.html · notices.html) 공통 꼴
-   ============================================================================
-   색·글꼴은 styles.css, 판짜임 되돌리기(body.browse)는 browse.css에서 받는다.
-   여기 있는 것은 '읽는 문서'의 조판뿐이다 — 조(條)·항(①)·호(1.)의 층과 표.
-   ★ 이 꼴을 쓰는 문서는 설명하거나 설득하지 않고 정하기만 한다(policy.html 주석 참고).
-   ============================================================================ */
-.pol { max-width: 720px; margin: 0 auto; padding: 36px 24px 64px; }
-  .pol h1 { font-size: 23px; letter-spacing: .03em; margin: 0 0 8px; }
-  .pol .meta { font-size: 12px; color: var(--muted); margin: 0 0 4px; }
-  .pol .rule { height: 1px; background: var(--ink); opacity: .35; margin: 24px 0 8px; }
+/* 이용약관과 중단 내역은 한 줄의 길이를 짧게 유지하고 조·항·호의 층을 구분한다. */
+.pol {
+  width:min(100%, 802px); margin:0 auto; padding:clamp(28px, 5vh, 56px) 32px 64px;
+  font-size:1rem; line-height:1.85; letter-spacing:-.015em;
+  word-break:keep-all; overflow-wrap:anywhere; text-wrap:pretty;
+}
+.pol h1 {
+  font-size:clamp(2rem, 3.1vw, 2.625rem); line-height:1.32;
+  margin:0 0 16px; text-align:center; text-wrap:balance;
+}
+.pol .meta {
+  margin:2px 0 0; font-size:.875rem; color:var(--muted); line-height:1.65;
+  text-align:center; font-variant-numeric:tabular-nums;
+}
+.pol .rule { height:1px; background:var(--line); margin:32px 0 28px }
+.pol h2 {
+  font-size:1.1875rem; line-height:1.55; margin:36px 0 12px;
+  letter-spacing:-.025em; font-weight:700; scroll-margin-top:90px;
+}
+.pol .rule + h2 { margin-top:0 }
+.pol p { margin:0 0 12px }
+.pol .hang { padding-left:1.45em; text-indent:-1.45em }
+.pol .ho { margin:6px 0 16px; padding-left:1.45em; list-style:none; counter-reset:ho }
+.pol .ho li { margin-bottom:6px; padding-left:1.65em; text-indent:-1.65em; counter-increment:ho }
+.pol .ho li::before { content:counter(ho) ". "; color:var(--muted); font-variant-numeric:tabular-nums }
+.pol a { color:var(--accent); text-decoration-thickness:1px; text-underline-offset:.22em }
+.pol a:hover { text-decoration-thickness:2px }
 
-  /* 조 제목 — 번호와 제목을 한 줄로. 본문보다 조금 크되 장식하지 않는다. */
-  .pol h2 { font-size: 15px; font-weight: 700; margin: 30px 0 10px; }
-  /* 항(①②③) · 호(1. 2. 3.) — 접힌 줄이 번호 아래로 들어가지 않게 내어쓰기 */
-  .pol .hang { font-size: 14px; line-height: 1.85; margin: 0 0 8px;
-               padding-left: 1.5em; text-indent: -1.5em; word-break: keep-all; }
-  .pol .ho { margin: 6px 0 10px; padding-left: 1.5em; list-style: none; counter-reset: ho; }
-  .pol .ho li { font-size: 14px; line-height: 1.85; margin-bottom: 5px;
-                padding-left: 1.7em; text-indent: -1.7em; word-break: keep-all;
-                counter-increment: ho; }
-  .pol .ho li::before { content: counter(ho) ". "; }
-  .pol p { font-size: 14px; line-height: 1.85; word-break: keep-all; }
-  .pol a { color: var(--accent); }
+/* 수령인과 게시 중단 기록 */
+.pol .recv, .doc-table {
+  margin:18px 0 24px; border:1px solid var(--line); border-radius:14px;
+  background:var(--panel); overflow:hidden; font-size:.9375rem; line-height:1.65;
+}
+.pol .recv div { display:flex }
+.pol .recv div + div { border-top:1px solid var(--line) }
+.pol .recv dt, .doc-table th { background:var(--soft); font-weight:650 }
+.pol .recv dt, .pol .recv dd, .doc-table :is(th,td) { margin:0; padding:13px 18px }
+.pol .recv dt { flex:0 0 7.6em }
+.pol .recv dd { flex:1; min-width:0 }
+.doc-table { width:100%; border-collapse:separate; border-spacing:0 }
+.doc-table th, .doc-table td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line) }
+.doc-table tr:last-child td { border-bottom:0 }
+.doc-table code { font-family:var(--mono); font-size:.875rem; word-break:break-all }
+.doc-table .t-sub { color:var(--muted); font-size:.8125rem }
+.doc-table .t-empty td { color:var(--muted); text-align:center; padding:32px 12px }
+.pol .addendum { margin-top:44px; padding-top:20px; border-top:1px solid var(--line) }
+.pol .back { margin:32px 0 0; font-size:.9375rem }
+.pol .back a {
+  display:inline-flex; align-items:center; min-height:44px; font-weight:600;
+  text-decoration:none;
+}
+.pol .back a:hover { text-decoration:underline }
 
-  /* 신고 수령인 — 읽는 글이 아니라 찾아보는 값이라 표로 세운다 */
-  .pol .recv { border: 1px solid var(--line); border-radius: 8px; margin: 12px 0 4px;
-               background: var(--soft); overflow: hidden; }
-  .pol .recv div { display: flex; font-size: 14px; line-height: 1.8; }
-  .pol .recv div + div { border-top: 1px solid var(--line); }
-  .pol .recv dt { flex: 0 0 108px; padding: 9px 14px; font-weight: 700;
-                  background: var(--panel); margin: 0; }
-  .pol .recv dd { flex: 1; min-width: 0; padding: 9px 14px; margin: 0; word-break: break-all; }
-
-  .pol .addendum { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); }
-  .pol .back { margin-top: 36px; font-size: 13px; }
-
-/* ---------- 표 (중단 내역) ---------- */
-.doc-table { width: 100%; border-collapse: collapse; margin: 18px 0 8px;
-             border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.doc-table th, .doc-table td { padding: 10px 12px; font-size: 13.5px; line-height: 1.7;
-                               text-align: left; vertical-align: top;
-                               border-bottom: 1px solid var(--line); word-break: keep-all; }
-.doc-table th { background: var(--panel); font-weight: 700; white-space: nowrap; }
-.doc-table tr:last-child td { border-bottom: 0; }
-.doc-table code { font-size: 12.5px; word-break: break-all; }
-.doc-table .t-sub { color: var(--muted); font-size: 12px; }
-/* 아직 한 건도 없을 때 — 표를 지우지 않고 한 줄로 알린다(표가 있어야 무엇을 적는 자리인지 보인다) */
-.doc-table .t-empty td { color: var(--muted); text-align: center; padding: 26px 12px; }
+@media (max-width:700px) {
+  .pol { padding:24px 20px 40px; font-size:.9375rem; line-height:1.8 }
+  .pol h1 { font-size:min(2rem, 7.65vw); margin-bottom:12px }
+  .pol .meta { font-size:.8125rem }
+  .pol .rule { margin:24px 0 }
+  .pol h2 { margin:30px 0 10px; font-size:1.0625rem }
+  .pol .recv, .doc-table { font-size:.875rem }
+  .pol .recv dt, .pol .recv dd, .doc-table :is(th,td) { padding:11px 12px }
+  .pol .recv dt { flex-basis:6em }
+  .pol .ho { padding-left:.85em }
+}
+@media (max-width:360px) {
+  .pol { padding-inline:16px }
+  .pol .recv dt { flex-basis:5.65em }
+}

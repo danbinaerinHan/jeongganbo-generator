@@ -203,27 +203,10 @@ ${cards}
   // 숨은 iframe에 편집기를 띄우고 악보를 하나씩 들인 뒤, 그려진 SVG를 캔버스로 옮겨 담는다.
   // adopt(doc, **false**)로 부르는 것이 요점 — hadWork를 false로 주면 '지금 작업을 덮을까요'를
   // 묻지 않는다(69번 물으면 못 쓴다). 편집기 쪽 코드는 한 줄도 안 고친다.
-  function shoot(win, doc) {
-    win.jgbDoc.adopt(doc, false);
-    var svg = win.document.querySelector("#sheet .page svg");
-    if (!svg) return Promise.resolve(null);
-    var vb = (svg.getAttribute("viewBox") || "0 0 210 297").split(/\s+/).map(Number);
-    var node = svg.cloneNode(true);
-    [].forEach.call(node.querySelectorAll(".no-print"), function (n) { n.remove(); });
-    var xml = new XMLSerializer().serializeToString(node);
-    return new Promise(function (res) {
-      var img = new Image();
-      img.onload = function () {
-        var c = document.createElement("canvas");
-        c.width = 300; c.height = Math.round(300 * (vb[3] || 297) / (vb[2] || 210));
-        var ctx = c.getContext("2d");
-        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);   // 악보는 늘 흰 종이
-        ctx.drawImage(img, 0, 0, c.width, c.height);
-        res(c.toDataURL("image/jpeg", 0.7));
-      };
-      img.onerror = function () { res(null); };
-      img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(xml)));
-    });
+  async function shoot(win, doc) {
+    await win.jgbDoc.adopt(doc, false);
+    await win.document.fonts.ready;
+    return win.jgbMakeThumb();
   }
   function loadDoc(id) {
     return new Promise(function (res, rej) {

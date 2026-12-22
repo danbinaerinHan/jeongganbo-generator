@@ -240,8 +240,10 @@
   document.querySelectorAll("#bdList .sc-sort").forEach(function (b) {
     b.addEventListener("click", function () {
       if (b.classList.contains("on")) return;
-      document.querySelectorAll("#bdList .sc-sort").forEach(function (o) { o.classList.remove("on"); });
-      b.classList.add("on");
+      document.querySelectorAll("#bdList .sc-sort").forEach(function (o) {
+        o.classList.toggle("on", o === b);
+        o.setAttribute("aria-pressed", String(o === b));
+      });
       sort = b.getAttribute("data-sort");
       loadList(true);
     });
@@ -654,7 +656,10 @@
       $("bdFaq").hidden = ask;
       $("bdAsk").hidden = !ask;
       document.querySelectorAll("#bdList .sc-tab").forEach(function (t) {
-        t.classList.toggle("on", t.getAttribute("data-tab") === (ask ? "ask" : "faq"));
+        const current = t.getAttribute("data-tab") === (ask ? "ask" : "faq");
+        t.classList.toggle("on", current);
+        if (current) t.setAttribute("aria-current", "page");
+        else t.removeAttribute("aria-current");
       });
       // 글을 쓰거나 지우고 돌아왔으면 목록이 낡았다 — 늘 새로 받는다
       if (ask) loadList(true);
