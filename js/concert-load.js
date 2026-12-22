@@ -32,7 +32,10 @@
     if (data.key !== program.id || data.timing.video !== (program.video || program.id) ||
         !data.docs.length || data.docs.length !== data.timing.pieces.length) throw new Error("공연 자료 불일치");
     window.JGB_CONCERT = data;
-    if (service.local) await import("../시안/양금-정렬.js");
+    if (service.local) {
+      await import("../시안/양금-정렬.js");
+      document.getElementById("timingControls").hidden = false;
+    }
     const player = document.createElement("script");
     player.src = "js/concert.js?v=lanes1";
     player.onerror = failed;
