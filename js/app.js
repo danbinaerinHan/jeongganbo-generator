@@ -6707,10 +6707,10 @@
         const rows = text.split(/\s+/).filter(Boolean);
         if (!rows.length) { push("hold", 1, g, j); continue; }
         const rowDur = 1 / rows.length;
-        // 숨표는 해당 분박의 끝에 한 번 표시한다. 재생 시간에는 영향을 주지 않는다.
+        // 숨표는 해당 분박의 끝에 붙인다. 박 길이는 유지하고 재생할 때만 소리를 먼저 거둔다.
         let markedBreath = false;
         for (let r = 0; r < rows.length; r++) {
-          // 숨표(<)·빠르기(tempo) 기호는 소리에 영향 없음 — 배치·소리 계산에서 제외
+          // 숨표(<)와 빠르기 기호는 따로 박을 차지하지 않는다.
           const raw = tokenizeNotes(rows[r]);
           const breath = !markedBreath && raw.some(function (tk) { return tk.breath; });
           const toks = raw.filter(occupiesBeat);
@@ -6739,7 +6739,7 @@
 
   // ---------- 재생 (파트별 악기 소리 / 사인파) ----------
   // 규칙: 정간 1칸 = 1박. 칸 안 공백 행(분박)은 박을 등분. 빈 정간·이음(-)·소리 없는 시김새는
-  // 앞 음을 지속(새 음을 시작하지 않고 직전 이벤트 길이를 늘림). 쉼표만 실제 무음.
+  // 앞 음을 지속(새 음을 시작하지 않고 직전 이벤트 길이를 늘림). 숨표는 이은 음의 끝에서 쉰다.
   // 지속은 **제 각 안에서만**이다 — 각(=한 장단)이 바뀌면 끊겨 쉼이 된다(realizeMelody의
   // push가 자른다 — 오선보도 같은 슬롯을 보므로 거기선 쉼표로 적힌다).
   // 소리가 있는 시김새(사전의 snd)는 제 자리를 나눠 갖거나 본음 앞뒤에 짧게 붙는다.
@@ -6806,6 +6806,7 @@
     // 앉히고, 악기로 연주할 때 한 꾸밈음을 두 번 내지 않도록 각 자리의 정보를 함께 남긴다.
     function addPart(melodyText, opts) {
       let t = 0, lastEvent = null, group = null, sideSlot = null;
+      const firstEvent = events.length;
       const decorated = sigimsaeSoundOn();
       const side = opts.sound && decorated && opts.part.lyrics ? parseMelodyOffsets(opts.part.lyrics) : [];
       function signs(s) {
@@ -6864,6 +6865,15 @@
         s.seq.forEach(function (m, i) { note(m, body * s.share[i], s.gak, s.cell); });
         s.post.forEach(function (m) { note(m, gl, s.gak, s.cell); });
       });
+      // 이음과 꾸밈까지 다 풀고 마지막 소리만 조금 먼저 거둔다. 다음 박과 장구는 그대로 둔다.
+      // 한 박의 9%까지 쉬되, 느린 곡과 짧은 분박·뒤꾸밈·마지막 활에는 상한을 둔다.
+      for (let i = firstEvent; i < events.length; i++) {
+        const e = events[i], g = e.group;
+        if (!g.breath || g === events[i + 1]?.group) continue;
+        const last = g.later.length ? g.later[g.later.length - 1].t : e.t;
+        const span = e.t + e.dur - last;
+        e.dur -= Math.min(.09, secPerBeat * .09, span * .22);
+      }
       totalT = Math.max(totalT, t);
     }
 

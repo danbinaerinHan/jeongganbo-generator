@@ -154,6 +154,50 @@ async function check(browser) {
   assert.ok(attacks.every(([, , t]) => t >= 0 && t <= 15), "발현 지연(ms) " + JSON.stringify(attacks));
   console.log("✓ 가야금·양금의 박부터 발현까지(ms)", attacks.map(a => a[2]).join(" "));
 
+  // 각 성부를 따로 렌더링해 숨표 직전의 여운, 다음 박의 재발음과 숨표 없는 성부까지 듣는다.
+  async function checkBreaths(recorded) {
+    const levels = await page.evaluate(async recorded => {
+      const parts = [
+        ["대금", "황|태<|중|임"], ["피리", "황|-<|태|중"], ["해금", "황|태<|태|중"],
+        ["아쟁", "황|황<|중|임"], ["가야금", "황|- - -태<|중|임"], ["대금", "황|태|중|임"]
+      ];
+      const ok = await jgbDoc.adopt({
+        v: 2, activePart: 0, tempoBpmUserSet: true, jangdan: "",
+        controls: { beats: "4", gakCount: "1", gakBeats: "", hwangPitch: "63", tempoBpm: "120",
+          tempoBpmGak: "120", playFromGak: "1", scoreView: true, wantJangdan: false, playSigimsae: true },
+        parts: parts.map(([instrument, melody], i) => ({
+          id: i + 1, name: instrument, instrument, melody, lyrics: "", muted: false, cellStyles: {}
+        }))
+      }, false);
+      if (!ok || jgbDoc.badCount()) throw Error("숨표 검사 악보");
+      const { events, total } = jgbAudioEvents(), sr = 24000;
+      const ctx = new OfflineAudioContext(1, sr * total * parts.length, sr);
+      if (recorded) await jgbInstruments.prepare(ctx, events);
+      const notes = jgbInstruments.arrange(events);
+      for (const n of notes) {
+        if (!!n.zone !== recorded) throw Error("검사 음원 종류가 다릅니다.");
+        jgbInstruments.schedule(ctx, ctx.destination, n, n.part * total, 0, total);
+      }
+      const audio = (await ctx.startRendering()).getChannelData(0);
+      return parts.map((_, i) => {
+        const at = (i * total + 1) * sr;
+        const peak = (a, b) => audio.subarray(at + a * sr, at + b * sr)
+          .reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+        return [peak(-.3, -.06), peak(-.015, -.002), peak(.04, .28)];
+      });
+    }, recorded);
+    assert.ok(levels.every(([a, , b]) => a > .001 && b > .001), "숨표 앞뒤 음이 빠짐");
+    assert.ok(levels.slice(0, -1).every(([, gap]) => gap < 1e-6), "숨표에 소리가 남음 " + JSON.stringify(levels));
+    assert.ok(levels.at(-1)[1] > .001, "숨표 없는 대금까지 끊김");
+    console.log("✓", recorded ? "실연" : "합성", "숨표, 이음, 한 활, 짧게 뜯은 줄의 여운과 성부별 재발음");
+  }
+  await checkBreaths(true);
+  if (!process.env.JGB_WEB_ORIGIN) {
+    await open();
+    await checkBreaths(false);
+  }
+
+
   assert.equal(await page.locator("#webSound a").getAttribute("href"), "docs/jeongak-credits.html");
   await page.goto(site + "/docs/jeongak-credits.html");
   assert.equal(await page.locator('a[href*="gugak.go.kr/digitaleum/front/monotone/"]').count(), 10);

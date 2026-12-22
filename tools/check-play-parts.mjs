@@ -126,5 +126,36 @@ console.log("\n악기가 하나뿐이면 예전 그대로");
   T.setPart(1, GEO);
 }
 
+console.log("\n숨표는 그 파트의 마지막 소리만 거둔다");
+{
+  Object.assign(app.fields, { scoreView: true, wantJangdan: true, playJanggu: true, jangdan: "덩|덕|궁|덕" });
+  const part = built => built.events.filter(e => e.part === 0);
+  const timing = built => built.events.map(e => [e.t, e.midi]);
+  const render = text => { T.setPart(0, text); return buildAudioEvents(); };
+  const original = render("황|-|태{니레}|중");
+  const marked = render("황|-<|태{니레}<|중");
+  const events = part(marked), plain = part(original);
+  const rest = (a, b) => b.t - a.t - a.dur;
+  eq("총 길이·각 음의 시작·정간 표시·장구는 그대로",
+    [marked.total, timing(marked), marked.marks, marked.janggu],
+    [4, timing(original), original.marks, original.janggu]);
+  eq("숨표 없는 다른 파트의 소리는 그대로", marked.events.filter(e => e.part === 1),
+     original.events.filter(e => e.part === 1));
+  ok("60 BPM에서 이어진 황의 끝에만 짧게 쉰다", events[0].t === 0 && Math.abs(events[0].dur - 1.91) < 1e-6);
+  ok("니레의 첫 음은 보존하고 끝 음에서만 쉰다", events.length === 4 && events[1].dur === plain[1].dur &&
+     events[2].dur < plain[2].dur && events[3].dur === plain[3].dur);
+  for (const text of ["황|<|태|중", "황<| |태|중"]) {
+    const notes = part(render(text));
+    ok(text + "에서 이어진 음의 끝에 한 번만 쉰다", notes.length === 3 && Math.abs(rest(notes[0], notes[1]) - .09) < 1e-6);
+  }
+  eq("쉼표 뒤의 숨표는 앞 음을 또 줄이지 않는다",
+     part(render("황 쉼<|태|중|임")), part(render("황 쉼|태|중|임")));
+  Object.assign(app.fields, { tempoBpm: "150", playSigimsae: false });
+  const quick = part(render("황 태중< 임|태<|중|임"));
+  const gap = rest(quick[2], quick[3]);
+  ok("짧은 분박은 음가의 3/4 이상을 남긴다", gap > 0 && gap < .017 && quick[2].dur > .05);
+  ok("민음에서도 빠르면 짧게 쉰다", Math.abs(rest(quick[4], quick[5]) - .036) < 1e-6);
+}
+
 console.log(fail ? `\n✗ ${pass}개 통과, ${fail}개 실패` : `\n✓ ${pass}개 통과`);
 process.exit(fail ? 1 : 0);

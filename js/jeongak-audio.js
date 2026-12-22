@@ -264,6 +264,12 @@
         if (gesture) recorded(last, held, from, until, gesture, marks, finalBreath);
         else add(last, held, from, until, basic(ins, held, 95, false), marks, finalBreath, false);
       }
+      // 같은 파트에서 먼저 울린 줄의 여운이나 한 활로 묶인 합성음도 숨 쉴 틈을 덮지 않게 한다.
+      if (g.breath) {
+        for (let k = notes.length - 1; k >= 0 && notes[k].part === e.part && notes[k].stopAt == null; k--) {
+          notes[k].stopAt = groupEnd;
+        }
+      }
       i = j;
     }
     return notes;
@@ -286,6 +292,7 @@
   }
 
   function schedule(ctx, dest, e, origin, begin, end, preview = false) {
+    if (e.stopAt != null) end = Math.min(end, e.stopAt);
     const start = Math.max(e.t, begin), finish = Math.min(e.t + e.dur, end);
     if (finish - start < .00001) return;
     const on = origin + start, off = origin + finish, limit = origin + end;
@@ -349,7 +356,8 @@
     const open = web && sustain && !z.loop ? at : Math.max(at, on - width);
     const attack = Math.max(sustain ? (z.body ? .032 : .013) : .002, 2 * width);
     const attackEnd = Math.min(open + attack, at + (until - at) * .45);
-    const releaseAt = sustain ? off - (e.outAdvance || 0) - (overlap || Math.min(.058, e.dur * .28)) : off;
+    const releaseAt = e.breath ? off - Math.min(sustain ? .105 : .055, e.dur * .28)
+      : sustain ? off - (e.outAdvance || 0) - (overlap || Math.min(.058, e.dur * .28)) : off;
     const envelope = gain.gain;
     envelope.value = 0;
     const release = Math.max(attackEnd, Math.min(releaseAt, until - Math.min(.012, (until - at) * .3)));
@@ -363,7 +371,11 @@
     }
     envelope.linearRampToValueAtTime(level, attackEnd);
     envelope.setValueAtTime(level, release);
-    if ((e.stroke || web) && overlap) {
+    if (e.breath) {
+      // 끝에서 완만하게 사라지도록 반 주기의 코사인 곡선으로 소리를 거둔다.
+      for (let i = 1; i < 8; i++) envelope.linearRampToValueAtTime(
+        level * (.5 + .5 * Math.cos(i * Math.PI / 8)), release + (until - release) * i / 8);
+    } else if ((e.stroke || web) && overlap) {
       for (let i = 1; i < 8; i++) envelope.linearRampToValueAtTime(
         level * Math.cos(i * Math.PI / 16), release + (until - release) * i / 8);
     }

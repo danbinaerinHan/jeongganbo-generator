@@ -1288,11 +1288,11 @@ console.log("\n숨표 — 그 정간의 마지막 음표에 breath-mark로");
     app.setMelody("황 태|중|임|남");
     ok("숨표 없는 문서의 자리(slot)에는 breath 속성 자체가 없다",
        realize(63).every((x) => !("breath" in x)));
-    // 소리는 숨표를 안 본다 — 자리에서 breath 표시만 빼면 숨표 없는 문서와 똑같다
+    // 악보의 자리와 길이는 같고, 재생 이벤트로 바꿀 때만 숨 쉴 틈을 낸다.
     app.setMelody("황 태<|중<|임|남");
     const withBr = realize(63).map((x) => { const y = Object.assign({}, x); delete y.breath; return y; });
     app.setMelody("황 태|중|임|남");
-    eq("소리(자리 목록)는 숨표가 있어도 그대로", withBr, realize(63));
+    eq("악보의 자리 목록은 숨표가 있어도 그대로", withBr, realize(63));
   }
 }
 
