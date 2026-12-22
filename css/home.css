@@ -89,23 +89,25 @@ body.home [hidden] { display:none!important }
 .hm-edit { display:none; position:relative; text-align:center; width:min(790px,var(--content)) }
 .home:target .hm-main>.hm-doors { display:none }
 .home:target .hm-edit { display:block }
-.home:target .hm-brand { padding-bottom:25px; background:var(--paper); --logo-space:clamp(100px,14%,260px) }
-/* 이정 〈대나무〉 중 두 폭. 비단 바탕은 밝히고 먹의 농담을 남긴다. */
+.home:target .hm-brand { padding-bottom:25px }
 .home:target .hm-scenery { display:none }
-.home:target .hm-brand::before,.home:target .hm-brand::after {
-  content:""; position:absolute; top:0; z-index:-1; pointer-events:none;
-  width:min(48% - var(--logo-space),45svh,490px); aspect-ratio:1.22; max-height:100%; bottom:0; margin-block:auto;
-  background:no-repeat center / cover;
-  opacity:.78; filter:grayscale(.95) brightness(1.6) contrast(2.65);
-  mask-image:radial-gradient(ellipse closest-side,#000 46%,transparent 100%);
-}
-.home:target .hm-brand::before { right:calc(50% + var(--logo-space)); background-image:url("../assets/brand/joseon/bamboo-l.webp") }
-.home:target .hm-brand::after { left:calc(50% + var(--logo-space)); background-image:url("../assets/brand/joseon/bamboo-r.webp") }
-.home.dark:target .hm-brand::before,.home.dark:target .hm-brand::after {
-  mix-blend-mode:screen; opacity:.66; filter:grayscale(1) brightness(1.6) contrast(2.65) invert(1);
-}
 .hm-edit h2 { display:flex; align-items:center; justify-content:center; font-size:1.55rem; min-height:1.35em; margin:0 0 24px; outline:0 }
 .hm-edit .hm-doors { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)) }
+/* 편집기의 황종과 장구 덩을 한 정간에 담는다. 공간이 좁으면 이름 왼쪽으로 옮긴다. */
+.hm-edit .hm-name { column-gap:10px }
+.hm-stamp { display:flex; align-items:center; color:var(--accent); flex:none }
+.hm-edit .hm-door[href="percussion.html"] .hm-stamp { color:var(--sun) }
+.hm-stamp > svg { display:block; width:1.16em; height:1.16em; margin:auto }
+/* 두 열로 나란히 배치할 때만 기호를 제목 위로 올린다. */
+@media (min-width:761px) and (min-height:681px) and ((height < 970px) or (aspect-ratio > 4/5)) {
+  .hm-edit .hm-door { padding-block:clamp(21px,3.4svh,33px) clamp(17px,3.15svh,30px) }
+  .hm-edit .hm-name { flex-wrap:wrap; justify-content:center; width:100%; row-gap:15px }
+  .hm-stamp { width:100% }
+  .hm-stamp > svg { width:45px; height:45px }
+}
+@media(max-width:470px), (max-height:600px) {
+  .hm-edit .hm-name { column-gap:7px }
+}
 .hm-beta {
   display:inline-block; font:650 .69rem/1.5 -apple-system,sans-serif; color:var(--sun);
   background:color-mix(in srgb,var(--sun) 10%, transparent); padding:2px 6px; border-radius:4px;
@@ -123,9 +125,9 @@ body.home [hidden] { display:none!important }
   font-size:.825rem; letter-spacing:-.01em;
 }
 .hm-foot a { display:inline-flex; align-items:center; min-height:32px }
-.home:not(:target) .hm-edit-credit,.home:target .hm-home-credit { display:none }
-.hm-home-credit,.hm-edit-credit { flex-basis:100%; text-align:center; text-wrap:balance; word-break:keep-all }
-.hm-foot :is(.hm-home-credit,.hm-edit-credit) a { display:inline; text-decoration:underline; text-underline-offset:3px }
+.home:target .hm-home-credit { display:none }
+.hm-home-credit { flex-basis:100%; text-align:center; text-wrap:balance; word-break:keep-all }
+.hm-foot .hm-home-credit a { display:inline; text-decoration:underline; text-underline-offset:3px }
 @media(hover:hover) {
   .hm-door:hover,.hm-bar:hover {
     transform:translateY(-3px); border-color:color-mix(in srgb,var(--accent) 52%,var(--line));
@@ -185,9 +187,6 @@ body.home [hidden] { display:none!important }
   .hm-doors { gap:10px }
   .hm-brand { padding-block:calc(18px + env(safe-area-inset-top)) 32px }
   .hm-foot { padding-block:5px max(8px,env(safe-area-inset-bottom)) }
-}
-@media(max-width:549px) {
-  .home:target .hm-brand { --logo-space:clamp(66px,20vw,86px) }
 }
 @media(max-width:549px) and (max-height:640px) {
   body.home { --mark:70px }

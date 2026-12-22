@@ -10,12 +10,6 @@
 
 songdo.webp · songdo-small.webp · [소장품 이미지 11](https://www.museum.go.kr/relic_image/PS01001001/don000/2019/0925152822772/don002191-000-80008.jpg)
 
-## 정간보 편집
-
-[이정 〈대나무〉, 1625년](https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=8500&schM=view&searchId=search) · 국립중앙박물관 동원2607
-
-bamboo-l.webp · bamboo-r.webp · [소장품 이미지 4](https://www.museum.go.kr/relic_image/PS01001001/don000/2024/0131084828731/don002607-000-80400.jpg) · [소장품 이미지 1](https://www.museum.go.kr/relic_image/PS01001001/don000/2024/0131084821083/don002607-000-80100.jpg)
-
 ## 합주 감상
 
 [〈기영회도〉](https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=2371&schM=view&searchId=search) · 국립중앙박물관 신수14888
@@ -33,6 +27,12 @@ musin-l.webp · musin-r.webp · [소장품 이미지 1](https://www.museum.go.kr
 [조희룡 〈묵매도〉](https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=8678&schM=view&searchId=search) · 국립중앙박물관 동원2642
 
 plum-l.webp · plum-r.webp · [소장품 이미지 3](https://www.museum.go.kr/relic_image/PS01001001/don000/2022/0221172145586/don002642-000-80000.jpg)
+
+## 이전 정간보 편집 삽화
+
+[이정 〈대나무〉, 1625년](https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=8500&schM=view&searchId=search) · 국립중앙박물관 동원2607
+
+bamboo-l.webp · bamboo-r.webp · [소장품 이미지 4](https://www.museum.go.kr/relic_image/PS01001001/don000/2024/0131084828731/don002607-000-80400.jpg) · [소장품 이미지 1](https://www.museum.go.kr/relic_image/PS01001001/don000/2024/0131084821083/don002607-000-80100.jpg)
 
 ## 이전 공유마당 삽화
 
