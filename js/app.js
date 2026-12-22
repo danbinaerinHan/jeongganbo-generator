@@ -145,7 +145,7 @@
   // **총보에서는 네모(사각)로 고른다**(2026-08-26 사용자 확정) — 파트 범위 × 각 범위 × 정간
   // 범위. 화면 그대로의 사각형(열이 죽 이어지는 것)이 아니라 **악보 편집기의 네모**다:
   // (각0,대금)에서 (각2,대금)으로 끌면 그 사이 악기들이 아니라 **대금의 각0~각2**가 잡힌다.
-  // 파트보는 열이 하나뿐이라 예전 그대로 '읽는 차례'로 이어진다(각 아래로 넘기면 다음 각).
+  // 파트보의 기본 선택은 읽는 차례로 이어지고, Shift를 누르면 같은 정간을 가로로 고른다.
   let melSelRect = null;                     // {pLo,pHi,gLo,gHi,rLo,rHi} — 없으면 null
   let melSelRectFrom = null;                 // 네모를 시작한 칸 {p,g,r}
   let melSelClickPart = null;                // 남의 파트 열을 '그냥 눌렀을 때' 갈아탈 자리
@@ -172,17 +172,22 @@
   }
   // 네모를 두 칸(시작·지금)으로 다시 잡는다
   function setRectFrom(a, b) {
-    melSelRect = {
+    const next = {
       pLo: Math.min(a.p, b.p), pHi: Math.max(a.p, b.p),
       gLo: Math.min(a.g, b.g), gHi: Math.max(a.g, b.g),
       rLo: Math.min(a.r, b.r), rHi: Math.max(a.r, b.r)
     };
+    // SVG를 다시 그리면 같은 위치에서도 mouseenter가 온다. 끝 칸이 바뀔 때만 갱신한다.
+    if (melSelRect && Object.keys(next).every(k => next[k] === melSelRect[k])) return false;
+    melSelRect = next;
     syncRectToRanges();
+    return true;
   }
   // 고른 구간 전부 — 담아 둔 것 + 지금 끌고 있는 것. 겹치거나 맞닿는 것은 하나로 합쳐
   // 순서대로 준다(합쳐야 '안쪽 가로줄' 셈이 이어진 덩이 하나로 맞는다).
   function selRangeList() {
-    const rs = melSelRanges.slice();
+    // 미리보기 중 범위를 합쳐도 마우스를 누르기 전의 선택은 보존한다.
+    const rs = melSelRanges.map(function (r) { return { lo: r.lo, hi: r.hi }; });
     if (melSelStart && melSelEnd) {
       const a = melCellSeq(melSelStart.gi, melSelStart.ci);
       const b = melCellSeq(melSelEnd.gi, melSelEnd.ci);
@@ -197,16 +202,22 @@
     });
     return out;
   }
-  // 곁줄 구간을 새로 잡기 직전 — 더하기(⌘/Ctrl)면 앞서 고른 것을 담아 두고, 아니면 비운다.
-  // 정간 mousedown이 하는 일과 같되 곁줄은 '번진 뒤에야' 굳히므로 그 자리에서 부른다.
+  // ⌘/Ctrl로 끌면 범위를 더하고, 이미 고른 칸을 클릭만 했으면 그 한 칸을 뺀다.
+  // 가운데 칸을 빼면 두 구간으로 나눠 합치기·테두리가 빠진 칸을 건너지 않게 한다.
+  function toggleSelectedCell() {
+    if (!melSelAdd || melSelDidDrag || !melSelStart) return;
+    const q = melCellSeq(melSelStart.gi, melSelStart.ci);
+    const i = melSelRanges.findIndex(r => r.lo <= q && q <= r.hi);
+    if (i < 0) return;
+    const r = melSelRanges[i], split = [];
+    if (r.lo < q) split.push({ lo: r.lo, hi: q - 1 });
+    if (q < r.hi) split.push({ lo: q + 1, hi: r.hi });
+    melSelRanges.splice(i, 1, ...split);
+    melSelStart = melSelEnd = null;
+  }
   function beginLySel() {
-    if (melSelAdd && melSelLane === "ly" && melSelStart && melSelEnd) {
-      const a = melCellSeq(melSelStart.gi, melSelStart.ci);
-      const b = melCellSeq(melSelEnd.gi, melSelEnd.ci);
-      melSelRanges.push({ lo: Math.min(a, b), hi: Math.max(a, b) });
-    } else {
-      melSelRanges = [];
-    }
+    melSelRanges = melSelAdd && melSelLane === "ly" ? selRangeList() : [];
+    melSelRect = melSelRectFrom = null;
     melSelLane = "ly";
   }
   // 고른 칸의 순서 번호 — 하이라이트가 '이 칸이 골라졌나'를 물을 때 쓴다
@@ -234,6 +245,7 @@
     "cellBorderShapeThick", "cellBorderShapeDashed", "cellBorderShapeDouble"];
   function refreshMelSelBtns() {
     const on = hasMelSel();
+    $("rangePitch").hidden = !on || !selectModeOn();
     MEL_SEL_BTN_IDS.forEach(function (id) {
       const el = $(id);
       if (el) el.disabled = !on;
@@ -252,12 +264,14 @@
       });
       if (n > 0 || !selectModeOn()) clearArmHint = false;   // 골랐거나 선택 모드를 떠났으면 할 일을 다 했다
       hint.classList.toggle("on", n > 0 || clearArmHint);
-      hint.innerHTML = n > 0
-        ? "<b>" + (melSelLane === "ly" ? "곁줄" : "정간") + " " + n + "칸</b> 고름" +
-          (nParts > 1 ? " <b>(" + nParts + "악기)</b>" : "") + "<br>" +
-          "⌘/Ctrl + <b>C</b> 복사 · <b>X</b> 잘라내기 · <b>V</b> 붙여넣기" +
-          (melSelLane === "mel" ? " · <b>Delete</b> 내용 지우기" : "")
+      hint.classList.toggle("count", n > 0);
+      hint.title = n ? "⌘/Ctrl + C 복사 · X 잘라내기 · V 붙여넣기" +
+        (melSelLane === "mel" ? " · Delete 내용 지우기" : "") : "";
+      const msg = n > 0
+        ? "<b>" + (melSelLane === "ly" ? "곁줄" : "정간") + " " + n + "칸</b> 선택" +
+          (nParts > 1 ? " (" + nParts + "악기)" : "")
         : clearArmHint ? "악보에서 <b>삭제할 구간을 드래그</b>한 후 [내용 지우기]를 선택하세요." : "";
+      if (hint.innerHTML !== msg) hint.innerHTML = msg;
     }
   }
   let cellStylePendingColor = "#ffe08a";     // 배경색 칠하기에 쓸 현재 색(여러 색을 번갈아 칠할 수 있음)
@@ -738,9 +752,7 @@
     if (rows.length > SPLIT_MAX) return true;  // 위아래로 넷 이상
     // 숨표·빠르기는 칸을 차지하지 않는다(drawCell이 배치에서 빼는 것과 같은 규칙)
     const cols = rows.map(function (row) {
-      return groupRowTokens(tokenizeNotes(row).filter(function (tk) {
-        return !tk.breath && !(tk.sym && ORN_CAT[tk.sym] === "tempo");
-      })).length;
+      return groupRowTokens(tokenizeNotes(row).filter(occupiesBeat)).length;
     });
     if (cols.some(function (n) { return n > SPLIT_MAX; })) return true;   // 한 행 안 좌우 넷 이상
     // 상하로 나뉘었으면 좌우는 (셋까지) 마음대로, 분박 하나짜리는 좌우로 못 가른다
@@ -975,6 +987,14 @@
 
   // 현재 편집 중인 칸을 밝은 색으로 표시 — 선율 정간 / 장단 칸 / 가사 줄 공용
   function updateHighlight() {
+    const pos = $("melInputPos");
+    if (pos) {
+      const has = activeArea === "mel" && activeGak >= 0 && activeCellIdx >= 0 &&
+        cellGeom[activeGak] && cellGeom[activeGak][activeCellIdx];
+      pos.disabled = !has;
+      const label = has ? "▶ " + (activeGak + 1) + "각 · " + (activeCellIdx + 1) + "정간" : "정간을 선택하세요";
+      if (pos.textContent !== label) pos.textContent = label;
+    }
     for (let i = 0; i < pageHi.length; i++) pageHi[i].style.display = "none";
     // 노란 표시는 **'지금 편집하는 자리'**다 — 입력 모드에서만 뜻이 있다.
     // 선택·이동 모드에선 편집을 안 하므로, 그대로 두면 **마지막으로 고쳤던 엉뚱한 칸**이
@@ -1197,6 +1217,46 @@
       });
       if (changed) part.melody = rows.map(function (g) { return g.join(" | "); }).join("\n");
     });
+  }
+
+  // 선택한 율명만 바꾸고 괄호 기호·좌표·분박 공백은 원문 그대로 둔다.
+  // 범위를 벗어난 음이 하나라도 있으면 화음과 음정 관계가 바뀌지 않도록 전체를 보류한다.
+  function shiftSelectedOctave(dir) {
+    if (!selectModeOn() || !hasMelSel()) return;
+    const edits = [];
+    let limit = false;
+    stashActivePart();
+    selByPart().forEach(function ({ p, ranges }) {
+      const part = parts[p], rows = cellTextRows(part.melody);
+      let changed = false;
+      eachSelCell(ranges, function (gi, ci) {
+        if (!rows[gi] || !rows[gi][ci]) return;
+        rows[gi][ci] = rows[gi][ci].replace(
+          /\{[^}]*\}|\[[^\]]*\]|\([^)]*\)|하하배임|(?:배탁|하배|중청|겹청|배|탁|청)?[황대태협고중유임이남무응]/g,
+          function (word) {
+            if (ORN_BRACKET_CLOSE[word[0]]) return word;
+            const note = tokenizeNotes(word)[0];
+            if (!note || !note.base) return word;
+            const target = note.oct + dir;
+            if (target < -2 || target > 2) { limit = true; return word; }
+            changed = true;
+            return octPrefix(target) + note.base;
+          });
+      });
+      if (changed) edits.push({ part: part, melody: rows.map(g => g.join(" | ")).join("\n") });
+    });
+    if (limit || !edits.length) {
+      $("melSelHint").classList.remove("count");
+      $("melSelHint").textContent = limit ? "음역을 벗어나는 율명이 있어 구간을 그대로 두었습니다." :
+        "선택한 구간에 옮길 율명이 없습니다.";
+      return;
+    }
+    commitUndoSnapshot();
+    edits.forEach(function (edit) { edit.part.melody = edit.melody; });
+    hydrateActivePart();
+    refreshEditorSlices();
+    render();
+    commitUndoSnapshot();
   }
 
   // ---------- 구간 복사 / 오려두기 / 붙여넣기 ----------
@@ -1586,7 +1646,7 @@
     pubId = null;
     reconcileMelody(); reconcileJangdan(); reconcileLyrics();
     refreshEditorSlices();
-    syncActiveFromCursor();
+    if (inputMode === "editor") syncActiveFromCursor();
     render();
   }
   // ---------- 새 문서 마법사 ----------
@@ -1750,12 +1810,19 @@
         return p;
       });
       activePart = 0;
+      setOrnInstrument(parts[0].instrument, { silent: true });
       hydrateActivePart();
       $("scoreView").checked = parts.length > 1;
       renderPartsList();
     }
-    reconcileJangdan();
+    // 빈 파트도 화면과 같은 길이로 시작해야 장단만 입력한 총보에서
+    // 모든 열의 재생 위치와 장구 반복이 첫 정간을 넘어간다.
+    reconcileMelody(); reconcileJangdan(); reconcileLyrics();
+    if (Array.isArray(a.parts) && a.parts.length) {
+      parts.forEach(function (p) { p.melody = melodyFull; });
+    }
     render();
+    refreshEditorSlices();
     saveState();
   }
   // 새 문서 — 다른 프로그램의 'File > New'처럼, 마법사로 뼈대를 정하고, 임시저장 여부를 물은 뒤
@@ -1835,13 +1902,14 @@
   // 읽는데, let이면 로드 도중에 그 함수가 불릴 때 '아직 안 만들어진 변수'라 예외가 난다(TDZ).
   // var는 hoisting되어 undefined로 읽히므로 그때는 노란 표시가 조용히 안 뜰 뿐이다
   // (js/vendor 지연 로드의 vrvTk가 같은 까닭으로 var다).
-  var cursorMode = "input";                  // "input" | "select" | "pan"
+  var cursorMode = "input";                  // "input" | "select" | "pan" | "listen"
+  let listenSession = null;                   // 이전 모드와 일회성 시작 위치. 문서에는 저장하지 않는다.
   // 입력 모드가 아닐 때 접어 둔 '무엇을 넣는' 도구창 — 입력으로 돌아오면 그대로 되살린다
   let cursorStashedWin = null;
   // 井 율/시김새 · 傍 곁줄 · 長 장단 · 章 · 文 — **넣는** 창들. 정간 서식은 여기 없다:
   // 그건 '고른 구간에 무엇을 하나'라 선택 모드의 짝이므로 모드를 바꿔도 닫지 않는다.
   const CURSOR_INPUT_WINS = ["paletteCol", "lyricsArea", "jangdanArea", "gakNameArea", "textArea"];
-  function selectModeOn() { return cursorMode === "select" || cellStyleMode(); }
+  function selectModeOn() { return cursorMode !== "listen" && (cursorMode === "select" || cellStyleMode()); }
   // ── 미끄러지는 손잡이(.seg-thumb, 2026-10-12) — 마우스 모드·설정 탭 두 곳 ──
   // 고른 칸 뒤에 흰 손잡이 한 조각을 깔고, 고른 칸이 바뀌면 그 자리로 미끄러뜨린다.
   // 칸이 줄바꿈·폭 변화로 움직일 수 있어 ResizeObserver로 다시 맞춘다(그때는 미끄러지지 않고
@@ -1870,8 +1938,8 @@
     if (th.classList.contains("no-anim")) { void th.offsetWidth; th.classList.remove("no-anim"); }
   }
   function refreshCursorBtns() {
-    const pan = cursorMode === "pan", sel = !pan && selectModeOn();
-    if ($("cursorInput")) $("cursorInput").classList.toggle("on", !pan && !sel);
+    const pan = cursorMode === "pan", listening = cursorMode === "listen", sel = !pan && selectModeOn();
+    if ($("cursorInput")) $("cursorInput").classList.toggle("on", !pan && !sel && !listening);
     const sb = $("cursorSelect");
     if (sb) {
       // 선택 모드로 **저절로** 넘어가는 길이 있다(정간 서식 창·[내용 지우기]) — 그 순간 [선택]이
@@ -1882,9 +1950,14 @@
       sb.classList.toggle("on", sel);
     }
     if ($("cursorPan")) $("cursorPan").classList.toggle("on", pan);
+    $("cursorPlay").classList.toggle("on", listening);
+    document.querySelectorAll(".mouse-mode-tabs .cursor-btn").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.classList.contains("on")));
+    });
     segThumb(document.querySelector(".mouse-mode-tabs"), ".cursor-btn.on");
   }
   function setCursorMode(mode) {
+    if (listenSession) exitListenMode();
     if (mode !== "input" && cellEditInput) commitCellEditor(false);   // 편집 카드 열려 있으면 정리
     cursorMode = mode;
     document.body.classList.toggle("pan-mode", mode === "pan");
@@ -1916,6 +1989,7 @@
     // 노란 '편집 자리' 표시는 입력 모드에서만 뜬다(updateHighlight) — 모드를 바꾼 그 순간
     // 반영되어야 하므로 여기서 한 번 부른다. 다시 그리는 것보다 훨씬 싸다.
     updateHighlight();
+    refreshMelSelBtns();
   }
   if ($("cursorInput")) $("cursorInput").addEventListener("click", function () { setCursorMode("input"); });
   if ($("cursorSelect")) $("cursorSelect").addEventListener("click", function () { setCursorMode("select"); });
@@ -1931,7 +2005,10 @@
     const scaledW = sheet.offsetWidth * viewZoom;
     const half = Math.max(0, (area.clientWidth - scaledW) / 2);
     sheetShiftX = Math.max(-half, Math.min(half, sheetShiftX));
-    sheet.style.translate = sheetShiftX + "px 0px";
+    // 가운데를 기준으로 확대한 종이의 왼쪽 끝이 스크롤 범위 밖으로 넘어가지 않게 한다.
+    const pad = parseFloat(getComputedStyle(area).paddingLeft) || 0;
+    const overflow = Math.max(0, (scaledW - area.clientWidth) / 2 + pad);
+    sheet.style.translate = (overflow + sheetShiftX) + "px 0px";
   }
   (function () {
     const area = $("sheetArea");
@@ -2296,7 +2373,7 @@
     const toX = function (v) { return sr.left - ar.left + area.scrollLeft + v * kx; };
     const toY = function (v) { return sr.top - ar.top + area.scrollTop + v * ky; };
     const cellPx = cg.h * ky;
-    const h = Math.max(cellPx * 1.6, 46), w = Math.max(cellPx * 3.6, 120);
+    const h = Math.max(cellPx * 1.6, 54), w = Math.max(cellPx * 3.6, domain === "ly" ? 166 : 146);
     // 카드는 정간의 '오른쪽'(이미 지나온 각 위)에 띄운다 — 왼쪽은 다음 각이라, 덮으면
     // 커서가 다음 각으로 넘어간 것처럼 보인다. 한계는 종이가 아니라 화면(스크롤 영역)
     // 오른쪽 — 종이 밖 회색 여백에 떠도 무방하다. 화면 밖으로 나갈 때만 왼쪽으로.
@@ -2312,7 +2389,7 @@
       "box-shadow:0 " + (h * 0.09) + "px " + (h * 0.32) + "px rgba(31,26,18,.28);overflow:hidden;";
     const cap = document.createElement("div");
     cap.style.cssText = "flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:6px;" +
-      "font-size:" + (h * 0.17) + "px;line-height:1.55;font-weight:600;" +
+      "font-size:" + Math.max(11, h * 0.17) + "px;line-height:1.55;font-weight:600;" +
       "letter-spacing:.04em;color:#8a6d3b;background:#f7f3ea;padding:0 " + (h * 0.16) + "px;" +
       "border-bottom:1px solid rgba(138,109,59,.18);";
     const capLab = document.createElement("span");
@@ -2643,6 +2720,12 @@
   const ATT_SCALE_KEEP = SYM_REG.attKeep;
   // 정간에 음이 하나뿐일 때 오른쪽 아래 모서리로 가는 붙임표(drawCell) — 미는표·흘림표
   const ATT_CORNER = new Set(["push", "flow"]);
+  // 단독 기호의 기존 중앙 기준 좌표계에서 붙임표와 같은 크기·위치.
+  const SOLO_CORNER = { sz: 52, dx: 38, dy: 38 };
+  // 분박과 음가를 차지하지 않는 기호는 입력 검사·곁줄·악보·재생에서 같이 뺀다.
+  function occupiesBeat(tk) {
+    return !tk.breath && ORN_CAT[tk.sym] !== "tempo" && ORN_CAT[tk.sym] !== "edge";
+  }
   const ATT_SYM_SCALE = SYM_REG.attScale;
   // 한글 이름 → 파일 stem (토큰을 한글로 쓰기 위함). 이름이 중복되면 먼저 나온 것 우선.
   const ORN_KO = {};
@@ -2922,6 +3005,15 @@
   // 커서 위치에 토큰(율명 텍스트) 삽입
   function insertToken(txt) {
     exitOrnEditMode();   // 팔레트로 뭔가를 넣는 건 '다른 입력' — 미세조정 모드를 끈다
+    // 직접 입력에서는 숨겨진 글상자의 커서가 아니라 악보에서 짚은 칸만 쓴다.
+    // 검색이나 악기 선택으로 카드가 닫혀도 원래 정간을 다시 연다.
+    if (inputMode === "direct") {
+      restoreCellFromSearch("mel");
+      if (!cellEditInput && activeArea === "mel" && activeGak >= 0 && activeCellIdx >= 0) {
+        openCellEditor("mel", activeGak, activeCellIdx);
+      }
+      if (!cellEditInput || cellEditDomain !== "mel") return false;
+    }
     if (cellEditInput && cellEditDomain === "mel") {   // 선율 정간 인라인 편집 중이면 그 칸에 삽입
       const inp = cellEditInput;
       const s = inp.selectionStart != null ? inp.selectionStart : inp.value.length;
@@ -3021,6 +3113,8 @@
   // 이름은 표시 이름(시김새 k·가사 기호 이름) 기준이고, 시김새·가사 팔레트가 각자
   // 자기한테 있는 이름만 골라 쓴다 — 팔레트에 없는 이름은 조용히 무시된다.
   // 요성표·겹요성표는 농음표를 뜻하므로 농음표로 적음(사용자 확인).
+  const BELL_SIGNS = ["늘임표", "겹늘임표", "길이표·점위", "길이표·점아래", "낮게",
+                      "겹요성표", "반복표", "조금느리게", "조금속하게"];
   const INSTRUMENT_PRIORITY = {
     "가야금": ["모지", "장지", "튕김", "연튕김", "뜰", "싸랭", "슬기둥1", "슬기둥2", "슬기둥3",
               "전성", "퇴성", "흘림표", "추성", "미는표", "압성"],
@@ -3040,7 +3134,8 @@
             "루러표", "낮게", "니레", "니라", "나니로", "농음표", "노네", "덧길이표", "반길이표",
             "늘임표", "가로표", "세로표"],
     "아쟁": ["미는표", "흘림표", "니레", "농음표", "늘임표"],
-    "양금": ["채굴림", "안칭", "늘임표", "덧길이표", "반길이표"]
+    "양금": ["채굴림", "안칭", "늘임표", "덧길이표", "반길이표"],
+    "편종": BELL_SIGNS, "편경": BELL_SIGNS, "방향": BELL_SIGNS
   };
   let ornInstrument = "all";   // "all" | INSTRUMENT_PRIORITY의 키
   function ornInstrumentRank() {
@@ -3078,7 +3173,10 @@
     document.querySelectorAll(".orn-instrument").forEach(function (s) { s.value = ornInstrument; });
     if (palView === "orn") buildPalette();
     buildLyricSymPal();
-    if (!opts || !opts.silent) saveState();
+    if (!opts || !opts.silent) {
+      render();
+      saveState();
+    }
   }
 
   // ---------- 각 이름 (각 위 라벨: 대여음·중여음·1장 등) ----------
@@ -3291,8 +3389,11 @@
       SYM_INSTRUMENTS[name] = (SYM_INSTRUMENTS[name] || []).concat(inst);
     });
   });
+  const SYM_SEARCH_ALIASES = { "조금속하게": "조금빠르게", "점점속하게": "점점빠르게",
+      "낮게": "한음내려", "겹요성표": "요성표", "반복표": "도돌이표 낙양춘",
+      "길이표·점위": "덧길이표 반길이표 점위", "길이표·점아래": "덧길이표 반길이표 점아래" };
   function symSearchHay(ch) {
-    return [ch.ko, ch.id, toChoseong(ch.ko), (SYM_INSTRUMENTS[ch.ko] || []).join(" ")]
+    return [ch.ko, ch.id, toChoseong(ch.ko), SYM_SEARCH_ALIASES[ch.ko], (SYM_INSTRUMENTS[ch.ko] || []).join(" ")]
       .join(" ").toLowerCase();
   }
 
@@ -3327,6 +3428,7 @@
     const back = symSearchReturn;
     symSearchReturn = null;
     openCellEditor(back.d, back.gi, back.ci);
+    if (cellEditInput) cellEditInput.setSelectionRange(back.start, back.end);
   }
 
   // 퇴성·추성(both)은 음표에 붙여 쓰는 게 기본이라 붙임표 그룹에 함께 담는다.
@@ -3334,6 +3436,8 @@
   // 별도 그룹으로 독립 기호와 빠르기 사이에 모아 보여준다. 뜰(sigimsae-00)은 이름이
   // 정해졌으니 운지에서 빼고 붙임표에 그대로 둔다.
   const isUnjiId = function (id) { return id.indexOf("sigimsae-") === 0 && id !== "sigimsae-00"; };
+  const LENGTH_SIGNS = new Set(["fermata", "fermata-long", "len-double", "len-half",
+                                "length-dot-top", "length-dot-bottom", "repeat-section"]);
   const SYM_LANES = {
     mel: {
       domain: "mel",   // 정간 입력 카드(CELL_EDIT)에서 이 줄에 해당하는 이름
@@ -3347,7 +3451,9 @@
       },
       groups: [
         { title: "붙임표", sub: "음표 오른쪽에 작게",
-          match: function (ch) { return (ch.c === "wo" || ch.c === "both") && !isUnjiId(ch.id); } },
+          match: function (ch) { return (ch.c === "wo" || ch.c === "both") && !isUnjiId(ch.id) && !LENGTH_SIGNS.has(ch.id); } },
+        { title: "길이·반복", sub: "반복표는 정간 아래에 표시",
+          match: function (ch) { return LENGTH_SIGNS.has(ch.id); } },
         { title: "독립 기호", sub: "한 칸 차지",
           match: function (ch) { return ch.c === "with"; } },
         { title: "운지", sub: "음표 오른쪽에 작게 붙음",
@@ -3369,8 +3475,7 @@
           if (ornAddArmed === ch.id) disarmOrnAdd(); else armOrnAdd(ch.id);
           return false;   // 넣은 게 아니라 골라둔 것이니 '최근'에 안 쌓는다
         }
-        insertToken(this.token(ch));
-        return true;
+        return insertToken(this.token(ch)) !== false;
       }
     },
     lyric: {
@@ -3439,6 +3544,8 @@
     // 장단 줄의 덩이 왜 다른지, 규칙을 설명하지 않아도 눈으로 알게.
     item.title = ch.ko + (ch.ko === ch.id ? "" : " (" + ch.id + ")")
       + "\n→ " + lane.token(ch);
+    const entry = SYM_REG.byId[ch.id];
+    if (entry && entry.hint) item.title += "\n" + entry.hint;
     if (lane.badges) {
       // data-stem이 붙은 칩만 refreshOrnAddBadges()의 대상 — 가사·장단 칩에 숫자가
       // 잘못 붙지 않게 하는 표식이기도 하다.
@@ -3497,6 +3604,7 @@
     const lane = SYM_LANES[laneKey];
     const all = lane.chips();
     if (all.length < SYM_RICH_MIN) return;                 // 짧은 줄엔 안 붙인다
+    if (wrap.querySelector(".sym-category")?.value) return;
     if ((symQuery[wrap.id] || "").trim()) return;          // 검색 중엔 결과만 보여준다
     const byId = {};
     all.forEach(function (ch) { byId[ch.id] = ch; });
@@ -3507,9 +3615,7 @@
     box.appendChild(symSection("최근", "방금 쓴 기호", list, lane, laneKey, true));
   }
 
-  // 괄호 문법 안내 — 줄마다 '넣으면 어떤 글자가 되는지'가 다르고(가사는 {덩}, 장단은 덩),
-  // 그 차이가 자의적으로 보이면 안 되므로 팔레트 바로 위에 늘 띄운다. 도움말 속에만 있으면
-  // 모르는 채 지나친다. 세 창이 같은 빌더를 쓰니 생김새도 저절로 같다.
+  // 곁줄과 장단에서 같은 기호의 표기법이 다르다(곁줄은 {덩}, 장단은 덩).
   function makeSymHint(lane) {
     const row = document.createElement("div");
     row.className = "orn-syntax-hint sym-hint";
@@ -3532,13 +3638,16 @@
     const inp = document.createElement("input");
     inp.type = "text";   // "search"로 두면 브라우저 기본 지우개가 우리 ×와 겹친다
     inp.className = "sym-search-input";
-    inp.placeholder = "이름·초성·악기로 찾기 ex) 모지, ㅁㅈ, 가야금";
+    inp.placeholder = "이름·초성·악기로 찾기";
+    inp.setAttribute("aria-label", "기호 검색");
     inp.value = symQuery[wrap.id] || "";
     // blur보다 먼저 오는 이벤트라 '편집 중이던 칸'은 여기서 붙잡아야 한다
-    inp.addEventListener("mousedown", function () {
-      symSearchReturn = (cellEditDomain && cellEditGi >= 0)
-        ? { d: cellEditDomain, gi: cellEditGi, ci: cellEditCi } : null;
-    });
+    function rememberInput() {
+      if (!cellEditInput || !cellEditDomain || cellEditGi < 0) return;
+      symSearchReturn = { d: cellEditDomain, gi: cellEditGi, ci: cellEditCi,
+        start: cellEditInput.selectionStart, end: cellEditInput.selectionEnd };
+    }
+    inp.addEventListener("mousedown", rememberInput);
     const apply = function () { symQuery[wrap.id] = inp.value; buildSymPalette(wrap, laneKey); };
     inp.addEventListener("input", apply);
     inp.addEventListener("keydown", function (e) {
@@ -3552,6 +3661,16 @@
     clr.title = "검색 지우기 (Esc)";
     clr.addEventListener("mousedown", function (e) { e.preventDefault(); });
     clr.addEventListener("click", function () { inp.value = ""; apply(); inp.focus(); });
+    if (laneKey === "mel") {
+      const filter = document.createElement("select");
+      filter.className = "sym-category";
+      filter.setAttribute("aria-label", "기호 분류");
+      filter.add(new Option("전체", ""));
+      SYM_LANES.mel.groups.forEach(g => filter.add(new Option(g.title, g.title)));
+      filter.addEventListener("mousedown", rememberInput);
+      filter.addEventListener("change", apply);
+      row.appendChild(filter);
+    }
     row.appendChild(inp); row.appendChild(clr);
     return row;
   }
@@ -3561,7 +3680,7 @@
     if (!wrap || !lane) return;
     wrap.classList.add("sym-pal");
     wrap.dataset.lane = laneKey;
-    const all = lane.chips();
+    let all = lane.chips();
     const rich = all.length >= SYM_RICH_MIN;
     // 머리(문법 안내 + 검색줄)는 한 번만 만들고 그대로 둔다 — 검색칸을 다시 만들면
     // 타이핑 중 포커스와 커서가 날아간다. 몸통(.sym-body)만 매번 새로 그린다.
@@ -3570,12 +3689,15 @@
       wrap.innerHTML = "";
       head = document.createElement("div");
       head.className = "sym-head";
-      head.appendChild(makeSymHint(lane));
+      if (laneKey !== "mel") head.appendChild(makeSymHint(lane));
       wrap.appendChild(head);
     }
     let search = head.querySelector(".sym-search");
     if (search && !rich) { search.remove(); search = null; }
     if (!search && rich) head.appendChild(makeSymSearch(wrap, laneKey));
+    const filter = head.querySelector(".sym-category");
+    const category = filter && lane.groups.find(g => g.title === filter.value);
+    if (category) all = all.filter(category.match);
     let body = wrap.querySelector(".sym-body");
     if (!body) {
       body = document.createElement("div");
@@ -3590,7 +3712,8 @@
     const q = (rich ? (symQuery[wrap.id] || "") : "").trim().toLowerCase();
     if (q) {
       // 검색 중엔 묶음을 접고 한 줄로 — 어느 묶음에 있는지가 아니라 '있나 없나'가 궁금할 때다
-      const hit = all.filter(function (ch) { return symSearchHay(ch).indexOf(q) >= 0; });
+      const query = q.replace(/[\s·]+/g, "");
+      const hit = all.filter(ch => symSearchHay(ch).replace(/[\s·]+/g, "").includes(query));
       if (hit.length) {
         groups.appendChild(symSection("찾음", hit.length + "개", sortSymChips(hit, lane), lane, laneKey, true));
       } else {
@@ -3604,7 +3727,11 @@
     }
     renderSymRecent(wrap, laneKey);
     const withHead = rich || lane.groups.length > 1;
-    lane.groups.forEach(function (grp) {
+    const sections = lane.groups.slice();
+    if (laneKey === "mel" && INSTRUMENT_PRIORITY[ornInstrument] === BELL_SIGNS) {
+      sections.unshift(sections.splice(sections.findIndex(g => g.title === "길이·반복"), 1)[0]);
+    }
+    sections.forEach(function (grp) {
       const list = grp.match ? all.filter(grp.match) : all.slice();
       if (!list.length) return;
       groups.appendChild(symSection(grp.title, grp.sub, sortSymChips(list, lane), lane, laneKey, withHead));
@@ -3648,7 +3775,7 @@
     refreshOrnAddBadges();
   }
   document.addEventListener("keydown", function (e) {
-    if (!ornAddMode || inputMode !== "direct") return;
+    if (cursorMode === "listen" || !ornAddMode || inputMode !== "direct") return;
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;   // 텍스트 입력 중엔 숫자를 그대로 타이핑
     const idx = ORN_ADD_KEYS.indexOf(e.key);
@@ -3665,7 +3792,7 @@
   // 키를 누른 채 창을 벗어나면 keyup을 놓쳐 armed가 남을 수 있다 — 안전하게 해제
   window.addEventListener("blur", disarmOrnAdd);
 
-  // 클릭한 정간(gi,ci)에 골라둔(armed) 붙임표 시김새를 붙인다 — 음이 없는 빈 칸에는 붙이지 않는다.
+  // 빈 정간에는 단독으로 모서리에 놓이는 흘림표·미는표만 허용한다.
   // rowIdx: 분박(스페이스로 나뉜 여러 음)이 있을 때 그중 어느 음 뒤에 붙일지(클릭한 세로 위치 기준).
   // 생략하거나 범위를 벗어나면 맨 끝 음 뒤에 붙인다(기존 동작과 동일).
   function addOrnToCell(gi, ci, rowIdx) {
@@ -3673,7 +3800,7 @@
     const o = ORN_LIST.find(function (x) { return x.s === ornAddArmed; });
     if (!o) return;
     const cur = CELL_EDIT.mel.getText(gi, ci);
-    if (!cur.trim()) return;
+    if (!cur.trim() && !ATT_CORNER.has(o.s)) return;
     const rows = cur.split(" ");
     const idx = (rowIdx != null && rowIdx >= 0 && rowIdx < rows.length) ? rowIdx : rows.length - 1;
     rows[idx] = rows[idx] + "{" + o.k + "}";
@@ -3770,26 +3897,14 @@
       $("paletteCol").classList.toggle("piano-active", pianoOn);
     }
     wrap.classList.toggle("orn-view", palView === "orn");
+    wrap.classList.toggle("yul-grid", palView === "yul" && !pianoOn);
     if (palView === "orn") { buildOrnPalette(wrap); return; }
     if (pianoOn) { buildPianoPalette(wrap); return; }
     wrap.innerHTML = "";
     const data = window.NOTE_DATA || {};
 
-    // '특수' 줄 — 12율×5옥타브 표에 자리가 없는 것들을 한 줄에 모은다. 쉼표·이음·숨표는 자주
-    // 쓰지만 음이 아니라 표 맨 아래에 묻히면 눈에 안 띄어 매트릭스 **위**에 세우고, 표 밖의
-    // 특수 율명(거문고 하하배임 등)도 예전엔 표 아래 별도 '특수' 줄이었으나 성격이 같은
-    // '표에 없는 것들'이 위아래로 갈리길래 이 줄 끝에 합쳤다 — 도로 두 줄로 나누지 말 것.
-    // 칩 공식은 12율 표와 **같다**: 위(글리프)=악보에 찍히는 모양, 아래(캡션)=타이핑할 글자.
-    // 표 칩의 潢/청황과 같은 꼴이라 팔레트 전체가 한 규칙으로 읽힌다. 이음·숨표는 악보 모양이
-    // 곧 입력 글자라 캡션이 글리프와 겹치는데, 그 겹침 자체가 '보이는 대로 치면 된다'는 표시다
-    // — 캡션에 뜻을 적어 공식을 깨지 말 것(뜻·쓰는 법은 tip으로 내린다).
+    // 공통 기호는 두 보기 위에 고정하고 표 밖 음만 특수 줄에 둔다.
     const markList = [];
-    if (data["pause_007"]) markList.push({ file: "pause_007", label: "쉼표", ins: "쉼", cap: "쉼",
-                                           tip: "‘쉼’ 또는 ‘쉼표’ — 쉼표(무음)" });
-    markList.push({ file: null, label: "이음", ins: "-", fallback: "-", cap: "-",
-                    tip: "‘-’ — 이음(앞 음을 지속)" });
-    markList.push({ file: null, label: "숨표", ins: "<", fallback: "<", cap: "<",
-                    tip: "‘<’ — 숨표(음 뒤에 공백 없이 붙여 씀)" });
     Object.keys(SPECIAL_NOTES).forEach(function (nm) {
       const sp = SPECIAL_NOTES[nm];
       if (data[sp.file]) markList.push({ file: sp.file, label: nm, ins: nm, cap: nm,
@@ -3802,6 +3917,7 @@
     // 조 프리셋을 고르면 그 조의 구성음만 적힌 순서대로, 아니면 12율 전체
     const jo = JO_PRESETS[$("joPreset").value];
     const cols = jo ? jo.notes : SCALE;
+    wrap.style.setProperty("--pitch-count", cols.length);
 
     // 열 머리글 (음계: 황~응 또는 조 구성음)
     const head = document.createElement("div");
@@ -3835,7 +3951,17 @@
         if (mode === "hangul") { fallback = label; dim = false; caption = hanja; }
         else { fallback = hanja; dim = !variant && row.oct !== 0; caption = label; }
         const semis = SCALE.indexOf(base) + row.oct * 12;
-        rowEl.appendChild(paletteChip(label, null, label, fallback, dim, caption, semis));
+        const chip = paletteChip(label, null, label, fallback, dim, caption, semis);
+        chip.setAttribute("aria-label", label);
+        // 좁은 패널에서는 음역은 행 머리에 한 번만, 각 칸에는 율명만 쓴다.
+        if (mode === "hangul") {
+          const ch = chip.querySelector(".pch");
+          const prefix = document.createElement("span");
+          prefix.className = "pch-prefix";
+          prefix.textContent = row.prefix;
+          ch.replaceChildren(prefix, base);
+        } else chip.querySelector(".pch-cap").classList.add("pch-ko");
+        rowEl.appendChild(chip);
       });
       wrap.appendChild(rowEl);
     });
@@ -3992,9 +4118,7 @@
       if (pend.length && units.length) units[units.length - 1].syms = units[units.length - 1].syms.concat(pend);
 
       const melRow = (followMel || melRows.length === rows.length) ? melRows[i] : null;
-      const melCols = melRow ? groupRowTokens(tokenizeNotes(melRow).filter(function (tk) {
-        return !tk.breath && !(tk.sym && ORN_CAT[tk.sym] === "tempo");
-      })).length : 1;
+      const melCols = melRow ? groupRowTokens(tokenizeNotes(melRow).filter(occupiesBeat)).length : 1;
       const drawText = function (txt, f, cx, cy, maxW) {
         const t = el("text", { x: cx, y: cy + f * 0.36, "text-anchor": "middle",
           "font-size": f, "font-family": family || CJK, "font-weight": 500, fill: "#000" });
@@ -4046,7 +4170,10 @@
   }
 
   // 한 칸(정간) 그리기: 공백=줄바꿈(행, 위→아래 / 2분박·3분박…), 붙임=가로 배치(왼→오른쪽)
-  function drawCell(svg, x, yTop, cell, content, gakIdx, cellIdx, pageIdx) {
+  function drawCell(svg, x, yTop, cell, content, gakIdx, cellIdx, pageIdx, bellPart = false) {
+    // 정악보 33쪽에서 늘임표는 왼쪽, 점과 획이 붙은 길이표는 오른쪽에 놓인다.
+    const onLeftOfNote = t => t.sym === "len-double" || t.sym === "fermata-long" ||
+      (bellPart && t.sym === "fermata");
     const rows = content.split(/\s+/).filter(Boolean);
     if (!rows.length) return;
     // 입력 카드에서 '중 '처럼 띄어쓰기로 끝나면 **치는 동안만** 빈 아래 분박을 하나 더 잡아,
@@ -4065,7 +4192,9 @@
     let symSeq = -1;
     const rawRowToks = rows.map(function (row) {
       return tokenizeNotes(row).map(function (tk) {
-        return tk.sym != null ? Object.assign({}, tk, { k: ++symSeq }) : tk;
+        // 괄호 없는 ‘쉼’ 약어에는 편집할 기호 번호가 없다. 쉼{반복표}의 반복표는 0번.
+        if (tk.sym != null && "adj" in tk) tk.k = ++symSeq;
+        return tk;
       });
     });
     // 숨표는 분박을 늘리지 않는다. 임 중< - 처럼 중간에 쓴 숨표는 그 행에 남긴다.
@@ -4074,12 +4203,22 @@
     // 빠르기(tempo) 시김새도 칸 안 자리를 차지하지 않고 정간 오른쪽(가사 바깥)에 세로로 표시된다.
     // 숨표와 같은 방식으로 감지만 하고 배치 계산(분박·칸 수)에서는 제외한다.
     // 토큰을 통째로 담는다 — 개별 조정값(tk.adj)과 순번(tk.k)이 있어야 끌어서 옮길 수 있다.
-    const tempoToks = [];
+    const tempoToks = [], edges = [];
     rawRowToks.forEach(function (toks) {
-      toks.forEach(function (tk) { if (tk.sym && ORN_CAT[tk.sym] === "tempo") tempoToks.push(tk); });
+      toks.forEach(function (tk) {
+        if (ORN_CAT[tk.sym] === "tempo") tempoToks.push(tk);
+        if (ORN_CAT[tk.sym] === "edge") edges.push(tk);
+      });
+    });
+    // 낙양춘의 반복표는 앞 정간의 끝에 쓴다. 경계선 바로 위에 두어 선이 기호를 가르지 않는다.
+    edges.forEach(function (tk, i) {
+      // 세로로 나뉜 정간은 마지막 율명과 겹치지 않게 경계 왼쪽에 둔다.
+      const split = nRows > 1;
+      drawAdjSym(svg, tk, x + cell * (split ? 0.18 : 0.5), yTop + cell * (0.87 - i * 0.22),
+        cell * (split ? 0.28 : 0.35), cell, gakIdx, cellIdx, pageIdx, tk.k);
     });
     const rowToks = rawRowToks.map(function (toks) {
-      return toks.filter(function (tk) { return !tk.breath && !(tk.sym && ORN_CAT[tk.sym] === "tempo"); });
+      return toks.filter(occupiesBeat);
     });
     // 붙임 시김새(음표 오른쪽에 작게 붙는 것)는 별도 칸을 차지하지 않으므로
     // 그룹핑(groupRowTokens) 후의 칸 수로 넓힘 여부를 판단한다 — 그래야 시김새가
@@ -4125,6 +4264,10 @@
 
       // 토큰을 [주 글자(음표/독립기호) + 붙임 시김새] 그룹으로 묶는다
       const groups = groupRowTokens(toks);
+      // 단독 흘림표·미는표만 옮긴다. 사용자가 직접 조절한 원본은 그대로 그린다.
+      if (nRows === 1 && toks.length === 1 && ATT_CORNER.has(toks[0].sym) && !toks[0].adj) {
+        groups[0].main = Object.assign({}, toks[0], { adj: SOLO_CORNER });
+      }
 
       const n = groups.length || 1;
       const colW = cell / n;
@@ -4132,14 +4275,14 @@
       // 20% 좁힌다 — 정간 가로 중심을 기준으로 두 중심을 그만큼만 벌린다.
       // 두 글자 사이에 시김새가 있으면 가운데 여백을 확보한다. 좌우가 모두
       // 차 있거나 사용자가 직접 조정한 행은 정해 둔 기준점을 유지한다.
-      const insideRight = n === 2 && groups[0].att.some(t => t.sym !== "len-double");
-      const insideLeft = n === 2 && groups[1].att.some(t => t.sym === "len-double");
+      const insideRight = n === 2 && groups[0].att.some(t => !onLeftOfNote(t));
+      const insideLeft = n === 2 && groups[1].att.some(onLeftOfNote);
       const automatic = !toks.some(t => t.adj);
       const spread = automatic && insideRight !== insideLeft;
       // 둘째 율명의 오른쪽도 차면 끝에 기호 한 칸을 남긴다. 첫 율명의 왼쪽에
       // 덧길이표까지 있는 행은 양끝에 똑같이 자리를 둔다.
-      const outerRight = automatic && n === 2 && groups[1].att.some(t => t.sym !== "len-double");
-      const bothEnds = outerRight && groups[0].att.some(t => t.sym === "len-double");
+      const outerRight = automatic && n === 2 && groups[1].att.some(t => !onLeftOfNote(t));
+      const bothEnds = outerRight && groups[0].att.some(onLeftOfNote);
       const shiftLeft = outerRight && !bothEnds ? (spread ? 0.06 : 0.04) : 0;
       const pairCenter = x + cell * (0.5 - shiftLeft);
       const pairScale = spread ? (bothEnds ? 0.88 : 1) : PAIR_GAP_SCALE;
@@ -4149,7 +4292,7 @@
         const g = groups[gi];
         // 세 칸을 나눈 행에서 오른쪽 표가 율명을 가리지 않게 한 칸 안에서만 조정한다.
         const tight = n === 3 && !g.main.sym && g.att.length === 1 &&
-          !g.att[0].adj && g.att[0].sym !== "len-double";
+          !g.att[0].adj && !onLeftOfNote(g.att[0]);
         const glyphSize = tight ? Math.min(gs, colW * 0.62)
           : spread || outerRight ? Math.min(gs, cell * maxGlyph) : gs;
         const cx = n === 2
@@ -4166,7 +4309,7 @@
         }
         else drawGlyph(svg, g.main, cx, cyc, tieOnly ? gs * TIE_ROW_GLYPH : glyphSize);
         // 붙임 시김새: 주 글자 오른쪽에 작게 (여러 개면 세로로 쌓음) —
-        // 덧길이표만 예외로 왼쪽에 붙는다(정간보 관행). 순번(tk.k)은 화면에 그리는 자리(좌/우)와
+        // 순번(tk.k)은 화면에 그리는 자리(좌/우)와
         // 무관하게 원문(글자) 등장 순서라 시김새 미세조정(클릭 선택)이 안 어긋난다.
         // 붙임표는 전부 시김새라 크기는 항상 gsBase 기준(율명 크기 배율 미적용).
         if (g.att.length) {
@@ -4178,7 +4321,7 @@
             // 확대는 붙임표(wo류)에만 적용 — 퇴성·추성처럼 붙어오는 것들은 원래 크기 유지
             const scale = (ORN_CAT[tk.sym] === "wo" && !ATT_SCALE_KEEP.has(tk.sym)) ? ATT_EXTRA_SCALE : 1;
             const baseBox = saBase * scale * (ATT_SYM_SCALE[tk.sym] || 1);
-            const left = tk.sym === "len-double";
+            const left = onLeftOfNote(tk);
             const inside = spread && (left ? gi === 1 : gi === 0);
             const outer = outerRight && gi === 1 && !left;
             const box = inside ? Math.min(baseBox, cell * (bothEnds ? 0.15 : 0.18))
@@ -4400,7 +4543,7 @@
         "font-size": box, "font-family": NOTE_FONT, fill: "#111" });
       t.textContent = tk.sym; svg.appendChild(t);
     }
-    if (ornCollect) ornInstances.push({ gak: gakIdx, cell: cellIdx, k: k, page: pageIdx,
+    if (ornCollect && k != null) ornInstances.push({ gak: gakIdx, cell: cellIdx, k: k, page: pageIdx,
       x: px - box / 2, y: py - box / 2, w: box, h: box });
   }
 
@@ -4422,7 +4565,10 @@
           const p = inner.slice(at + 1).split(",");
           sz = parseFloat(p[0]) || 100; dx = parseFloat(p[1]) || 0; dy = parseFloat(p[2]) || 0;
         }
-        return { stem: stem, sz: sz, dx: dx, dy: dy, abs: c.start + m.index, len: m[0].length };
+        const solo = ATT_CORNER.has(ORN_KO[stem] || stem) &&
+          !/\s/.test(raw.trim()) && tokenizeNotes(raw.trim()).filter(occupiesBeat).length === 1;
+        if (at < 0 && solo) ({ sz, dx, dy } = SOLO_CORNER);
+        return { stem, sz, dx, dy, solo, abs: c.start + m.index, len: m[0].length };
       }
       cnt++;
     }
@@ -4488,7 +4634,7 @@
     const sz = reset ? 100 : cl(t.sz + dSz, 40, 300);
     const dx = reset ? 0 : cl(t.dx + dDx, -90, 90);
     const dy = reset ? 0 : cl(t.dy + dDy, -90, 90);
-    const inner = (sz === 100 && dx === 0 && dy === 0)
+    const inner = reset || (!t.solo && sz === 100 && dx === 0 && dy === 0)
       ? t.stem : (t.stem + "@" + Math.round(sz) + "," + Math.round(dx) + "," + Math.round(dy));
     melodyFull = melodyFull.slice(0, t.abs) + "{" + inner + "}" + melodyFull.slice(t.abs + t.len);
     render();
@@ -4503,7 +4649,7 @@
     const sz = t.sz;
     const ndx = cl(Math.round(dx), -90, 90);
     const ndy = cl(Math.round(dy), -90, 90);
-    const inner = (sz === 100 && ndx === 0 && ndy === 0)
+    const inner = (!t.solo && sz === 100 && ndx === 0 && ndy === 0)
       ? t.stem : (t.stem + "@" + Math.round(sz) + "," + ndx + "," + ndy);
     melodyFull = melodyFull.slice(0, t.abs) + "{" + inner + "}" + melodyFull.slice(t.abs + t.len);
     render();
@@ -5032,7 +5178,9 @@
     }
     const desiredJdGap = wantJangdan ? desiredGap : 0;
     const desiredJdW = wantJangdan ? desiredCell : 0;
-    const headRatio = wantHeader ? 1.1 : 0;
+    // 위쪽 번호는 이름·빠르기 아래에 자리를 둔다. 기존 머리단이 있으면 그 안에 넣는다.
+    const numbersAbove = gakNumMode !== "none" && $("gakNumPos").value === "top";
+    const headRatio = wantHeader ? 1.1 : (numbersAbove ? 0.56 : 0);
     const wNeed = wCells * desiredCell + wGaps * desiredGap + wLys * desiredLyExtra;
     // 세로 예산 — 각 길이가 섞이면 페이지마다 높이가 달라지므로 가장 높은 페이지를 기준으로
     // 정간 크기(cell)를 정한다. 모든 각이 같은 길이면 예전 식(maxBands×(beats+머리단))과 같다.
@@ -5259,6 +5407,25 @@
       for (let b = 0; b < usedBands; b++) {
         const bandTop = gridY + bandTops[b];
         const gridTop = bandTop + headH;
+        function drawGakNumber(x, bottom, label, gi) {
+          if (gakNumMode === "none") return;
+          const screenOnly = gakNumMode === "screen";
+          const font = cell * (screenOnly ? 0.34 : 0.26);
+          const t = el("text", { x: x, y: numbersAbove ? gridTop - cell * 0.15 : bottom + font * 1.25,
+            "text-anchor": "middle", "font-size": font, "font-family": "system-ui, sans-serif",
+            fill: screenOnly ? "#626873" : "#8a8a8a", "class": "gak-num", "pointer-events": "none" });
+          t.textContent = label;
+          if (gi != null) {
+            // 작은 숫자 주위의 여백도 같은 각을 가리킨다. 장단 표시는 제외한다.
+            const hit = rect(x - cell * 0.48, numbersAbove ? gridTop - cell * 0.55 : bottom,
+              cell * 0.96, cell * 0.55, 0, { fill: "transparent", stroke: "none",
+                class: "no-print play-from-number", "pointer-events": "none" });
+            hit.dataset.playGak = t.dataset.playGak = gi;
+            hit.dataset.playCell = t.dataset.playCell = 0;
+            svg.appendChild(hit);
+          }
+          svg.appendChild(t);
+        }
         // 밴드 상자의 아래끝 = 이 밴드에서 가장 긴 각의 끝. 각 하나하나의 아래끝(gBottom)은
         // 아래 각 루프에서 제 정간 수로 따로 잡는다 — 길이가 섞이면 서로 다르다.
         const bandBeats = bandBeatsOf(page, b);
@@ -5346,9 +5513,10 @@
           // 비활성 파트 열의 시김새는 인스턴스 목록에 담지 않는다(수정 모드가 활성 파트
           // 원문 기준으로 토큰을 집으므로) — drawCell 안의 push가 이 빗장을 본다.
           ornCollect = isActiveCol;
+          const bellPart = INSTRUMENT_PRIORITY[isActiveCol ? ornInstrument : parts[pi].instrument] === BELL_SIGNS;
           for (let j = 0; j < filled; j++) {
             const content = gakCells && gakCells[j] ? gakCells[j].text : "";
-            if (content) drawCell(svg, x, gridTop + j * cell, cell, content, melIdx, j, pageIdx);
+            if (content) drawCell(svg, x, gridTop + j * cell, cell, content, melIdx, j, pageIdx, bellPart);
           }
           ornCollect = true;
           // 세로선·정간 구분 가로선 — 항상 전체 높이. 위/아래 마감은 밴드 통줄이, 대강선은 아래
@@ -5367,15 +5535,7 @@
           // 정간 커스텀 테두리 — 선분만 모아두고 그리기는 밴드 루프가 끝난 뒤에(위 주석 참고)
           collectCellBorderSegs(cellBorderSegs, melIdx, x, gridTop, cell, gBeats, styles);
 
-          // 각 번호(보조) — 각 아래 옅은 회색 작은 숫자 (문서 탭 옵션, '화면에만'이면 출력에서 제외)
-          // 묶음에 하나(가운데) — 파트 열마다 달면 같은 번호가 P번 반복된다
-          if (gakNumMode !== "none" && pi === 0) {
-            const gnFont = cell * 0.26;
-            const gn = el("text", { x: gakCx, y: gBottom + gnFont * 1.25,
-              "text-anchor": "middle", "font-size": gnFont, fill: "#c9c9c9", "class": "gak-num" });
-            gn.textContent = String(melIdx + 1);
-            svg.appendChild(gn);
-          }
+          if (pi === 0) drawGakNumber(gakCx, gBottom, String(melIdx + 1), melIdx);
 
           // 악기 이름 — 총보에서만, 밴드마다 맨 오른쪽 각 위에 한 번. 곡 머리(첫 페이지 첫
           // 밴드)는 파트의 온 이름, 그 다음 밴드부터는 약어(비워 두면 붙이지 않는다 — 피날레의
@@ -5388,7 +5548,7 @@
               const chars = Array.from(lbl);
               const lf = Math.min(cell * 0.3, (cell * 0.94) / Math.max(1, chars.length));
               // 머리단이 있으면 그 띠 안 가운데, 없으면 각 윗선 위에 살짝 띄워서
-              const lyY = wantHeader ? (bandTop + headH / 2 + lf * 0.35) : (bandTop - lf * 0.45);
+              const lyY = wantHeader ? (bandTop + headH * (numbersAbove ? 0.29 : 0.5) + lf * 0.35) : (bandTop - lf * 0.45);
               const lt = el("text", { x: x + cell / 2, y: lyY, "text-anchor": "middle",
                 "font-size": lf, "font-family": CJK, fill: "#333" });
               lt.textContent = lbl;
@@ -5420,6 +5580,8 @@
             const hit = rect(x, cyTop, cell, cell, 0,
               { fill: "transparent", stroke: "none", "pointer-events": "all", class: tourCls });
             hit.style.cursor = "text";
+            hit.dataset.playGak = melIdx;
+            hit.dataset.playCell = j;
             (function (gi, ci, pi) {
               hit.addEventListener("mousedown", function (e) {
                 e.preventDefault();
@@ -5445,9 +5607,9 @@
                 // 선택 모드: 아직 클릭인지 드래그인지 모름 — mouseup에서 판가름한다
                 // (다른 칸으로 번지면 드래그로 확정, 안 번기면 그냥 클릭 → 이 칸을 편집)
                 melSelActive = true; melSelDidDrag = false;
-                // 총보는 네모로 고른다 — 파트를 가로질러도 되므로 시작 칸에 파트 번호를 담는다
-                if (scoreViewOn()) {
-                  melSelAdd = false; lyDragFrom = null; melSelRanges = [];
+                // 파트보는 기본 읽기 순서를 유지하고 Shift로 여러 각의 같은 정간을 고른다.
+                if (scoreViewOn() || e.shiftKey) {
+                  melSelAdd = false; lyDragFrom = null; melSelRect = null;
                   melSelRectFrom = { p: pi, g: gi, r: ci };
                   setRectFrom(melSelRectFrom, melSelRectFrom);
                   render();
@@ -5457,13 +5619,7 @@
                 // ⌘/Ctrl을 누른 채면 **앞서 고른 것을 담아 두고** 하나 더 고른다.
                 // 줄이 다르면(정간↔곁줄) 섞지 않고 처음부터 다시 고른다.
                 melSelAdd = (e.metaKey || e.ctrlKey);
-                if (melSelAdd && melSelLane === "mel" && melSelStart && melSelEnd) {
-                  const a = melCellSeq(melSelStart.gi, melSelStart.ci);
-                  const b = melCellSeq(melSelEnd.gi, melSelEnd.ci);
-                  melSelRanges.push({ lo: Math.min(a, b), hi: Math.max(a, b) });
-                } else if (!melSelAdd || melSelLane !== "mel") {
-                  melSelRanges = [];
-                }
+                melSelRanges = melSelAdd && melSelLane === "mel" ? selRangeList() : [];
                 melSelLane = "mel"; lyDragFrom = null;
                 melSelStart = { gi: gi, ci: ci }; melSelEnd = { gi: gi, ci: ci };
                 render();
@@ -5471,29 +5627,19 @@
               hit.addEventListener("mouseenter", function () {
                 // 곁줄에서 시작한 드래그가 정간으로 넘어와도 안 잡는다 — 줄은 안 섞인다
                 if (!selectModeOn() || !melSelActive || lyDragFrom || melSelLane !== "mel") return;
-                // ★ **누른 그 칸에 다시 들어오는 것은 '번진' 것이 아니다.** mousedown이
-                //   render()로 악보를 통째로 새로 그리므로 손이 제자리에 있어도 사각형이
-                //   새것으로 바뀌고, 그 뒤 mousemove 하나면(그냥 한 번 누를 때도 딸려온다)
-                //   **제자리에서** mouseenter가 떨어진다. 그것을 드래그로 치면 그냥 누른
-                //   것이 구간 선택으로 굳어 입력 카드가 영영 안 열린다(2026-08-30 사용자 제보:
-                //   "입력을 눌렀는데 파란색으로만 되고 입력 창이 안 뜬다").
-                //   한 번이라도 진짜로 번진 뒤에는 시작 칸으로 되돌아오는 것도 정상적인
-                //   드래그이므로 melSelDidDrag가 켜진 다음에는 그대로 받는다.
-                if (melSelRectFrom) {   // 총보 네모
-                  if (!melSelDidDrag && melSelRectFrom.p === pi
-                      && melSelRectFrom.g === gi && melSelRectFrom.r === ci) return;
+                if (melSelRectFrom) {
+                  if (!setRectFrom(melSelRectFrom, { p: pi, g: gi, r: ci })) return;
                   melSelDidDrag = true;
-                  setRectFrom(melSelRectFrom, { p: pi, g: gi, r: ci });
                   render();
                   return;
                 }
-                if (!melSelDidDrag && melSelStart
-                    && melSelStart.gi === gi && melSelStart.ci === ci) return;
+                melSelOverTarget = null;
+                if (melSelEnd && melSelEnd.gi === gi && melSelEnd.ci === ci) return;
                 melSelDidDrag = true;
                 melSelEnd = { gi: gi, ci: ci };
                 render();
               });
-            })(melIdx, j, pi);
+            })(melIdx, j, scoreMode ? pi : activePart);
             svg.appendChild(hit);
           }
           // 총보에서 남의 파트 열을 누르면 그 파트로 갈아타고 누른 칸을 곧장 연다 —
@@ -5503,6 +5649,8 @@
             const hit = rect(x, gridTop + j * cell, cell, cell, 0,
               { fill: "transparent", stroke: "none", "pointer-events": "all", class: "no-print" });
             hit.style.cursor = "text";
+            hit.dataset.playGak = melIdx;
+            hit.dataset.playCell = j;
             (function (pIdx, gi, ci) {
               // 누르는 순간엔 아직 클릭인지 드래그인지 모른다 — 네모만 잡아 두고, 손을 뗄 때
               // 번지지 않았으면(그냥 클릭) 그때 갈아타고 편집을 연다(mouseup 핸들러).
@@ -5518,7 +5666,7 @@
                   return;
                 }
                 melSelActive = true; melSelDidDrag = false; melSelAdd = false;
-                lyDragFrom = null; melSelRanges = [];
+                lyDragFrom = null; melSelRect = null;
                 melSelRectFrom = { p: pIdx, g: gi, r: ci };
                 melSelClickPart = { p: pIdx, g: gi, r: ci };
                 setRectFrom(melSelRectFrom, melSelRectFrom);
@@ -5526,11 +5674,8 @@
               });
               hit.addEventListener("mouseenter", function () {
                 if (!selectModeOn() || !melSelActive || !melSelRectFrom) return;
-                // 누른 그 칸에 제자리로 다시 들어온 것은 번진 게 아니다(위 ★ 참고)
-                if (!melSelDidDrag && melSelRectFrom.p === pIdx
-                    && melSelRectFrom.g === gi && melSelRectFrom.r === ci) return;
+                if (!setRectFrom(melSelRectFrom, { p: pIdx, g: gi, r: ci })) return;
                 melSelDidDrag = true;
-                setRectFrom(melSelRectFrom, { p: pIdx, g: gi, r: ci });
                 render();
               });
             })(pi, melIdx, j);
@@ -5696,17 +5841,7 @@
             const jdRight = jdRightX, jdLeft = jdRight - jdW;
             // 템포 표기 — 장단이 있으면 첫 각 대신 장단 칸 위에(같은 각/장 규칙)
             if (wantTempo && pageIdx === 0) drawTempoLabel((jdLeft + jdRight) / 2, bandTop);
-            // 어느 칸이 장단인지 알려주는 회색 '장단' 라벨 — 각 번호와 한 세트:
-            // 같은 자리(각 아래)·같은 회색·같은 표시 설정(각 번호를 끄면 같이 꺼지고,
-            // '화면에만'이면 gak-num 클래스로 인쇄·PNG에서도 각 번호와 같이 빠진다)
-            if (gakNumMode !== "none") {
-              const jdLabelFont = cell * 0.26;
-              const jdLabel = el("text", { x: (jdLeft + jdRight) / 2, y: gBottom + jdLabelFont * 1.25,
-                "text-anchor": "middle", "font-size": jdLabelFont, "font-family": CJK,
-                fill: "#c9c9c9", "class": "gak-num" });
-              jdLabel.textContent = "장단";
-              svg.appendChild(jdLabel);
-            }
+            drawGakNumber((jdLeft + jdRight) / 2, gBottom, "장단");
             // 장단 에디터 커서 하이라이트용 칸 좌표 (내용 유무와 무관하게 전체 박)
             for (let j = 0; j < gBeats; j++) {
               jdGeom[j] = { page: pageIdx, x: jdLeft, y: gridTop + j * cell, w: jdW, h: cell };
@@ -5795,7 +5930,8 @@
                   // 누른 그 칸에 제자리로 다시 들어온 것은 번진 게 아니다(위 ★ 참고).
                   // 곁줄 mousedown은 render를 안 해 지금은 안 생기지만, 다른 길로 악보가
                   // 다시 그려져도 더블클릭 편집이 안 막히도록 같은 잣대로 걸어 둔다.
-                  if (!melSelDidDrag && lyDragFrom.gi === gi && lyDragFrom.ci === ci) return;
+                  const last = melSelDidDrag ? melSelEnd : lyDragFrom;
+                  if (last && last.gi === gi && last.ci === ci) return;
                   if (!melSelDidDrag) beginLySel();
                   melSelDidDrag = true;
                   melSelStart = lyDragFrom; melSelEnd = { gi: gi, ci: ci };
@@ -6154,7 +6290,7 @@
     if (melSelRect) {
       const R = melSelRect;
       for (let p = R.pLo; p <= R.pHi; p++) {
-        const pg = playGeom[p]; if (!pg) continue;
+        const pg = playGeom[scoreMode ? p : 0]; if (!pg) continue;
         for (let g = R.gLo; g <= R.gHi; g++) {
           const row = pg[g]; if (!row) continue;
           for (let r = R.rLo; r <= R.rHi; r++) {
@@ -6188,6 +6324,11 @@
       });
     }
 
+    if (listenSession?.loop) {
+      const last = listenSession.loop.last;
+      if (cellGeom[last.gi]?.[last.ci]) paintListenLoop(listenSession.loop);
+      else setListenLoop(null);
+    }
     updateHighlight();
     saveState();
     refreshMelSelBtns();
@@ -6475,9 +6616,7 @@
           // 숨표(<)·빠르기(tempo) 기호는 소리에 영향 없음 — 배치·소리 계산에서 제외
           const raw = tokenizeNotes(rows[r]);
           const breath = !markedBreath && raw.some(function (tk) { return tk.breath; });
-          const toks = raw.filter(function (tk) {
-            return !tk.breath && !(tk.sym && ORN_CAT[tk.sym] === "tempo");
-          });
+          const toks = raw.filter(occupiesBeat);
           const groups = groupRowTokens(toks);
           if (!groups.length) push("hold", rowDur, g, j, null, r, rows.length);
           const slotDur = rowDur / (groups.length || 1);
@@ -6632,7 +6771,7 @@
       addPart(texts[i], opts);
     });
     return { events: events.filter(function (e) { return e.dur > 0; }), marks: markLanes,
-             janggu: janggu, total: totalT, voices: voices };
+             janggu: janggu, total: totalT, voices: voices, secPerBeat: secPerBeat };
   }
   // 시김새가 제대로 풀렸는지는 귀 말고는 볼 길이 없어 창구를 하나 낸다
   // (window.jgbShareLink·window.jgbTrack과 같은 성격의 검증용 노출).
@@ -6761,11 +6900,20 @@
     const from = Math.max(1, parseInt($("playFromGak") && $("playFromGak").value, 10) || 1);
     $("btnPlay").title = !playing ? (from > 1 ? from + "각부터 재생 (재생 설정에서 바꿉니다)" : "재생 (선율·장구 소리)")
                                   : (paused ? "이어 재생" : "일시정지");
-    $("btnStop").disabled = !playing;
+    $("btnStop").disabled = !playing && !playPending;
+    if (playPending) $("btnPlayLbl").textContent = "준비 중";
+    $("btnPlay").disabled = !!playPending;
+    if (listenSession && !playing && !playPending && listenSession.start) {
+      $("btnPlay").title = listenPositionText(listenSession.start) + "부터 재생";
+    }
   }
 
   function stopPlayback() {
-    if (!playing && !audioCtx) return;
+    if (!playing && !audioCtx && !playPending) return;
+    // 장구 음원 준비가 늦어도 정지하거나 모드를 나간 뒤에 다시 시작하지 않는다.
+    if (playPending && playPending.ctx) playPending.ctx.close();
+    playPending = null;
+    seekDragging = false;
     playing = false; paused = false; playState = null;
     if (playTimer) { clearTimeout(playTimer); playTimer = null; }
     if (audioCtx) { audioCtx.close(); audioCtx = null; }
@@ -6773,6 +6921,10 @@
     playHi.forEach(function (arr) { arr.forEach(function (h) { h.style.display = "none"; }); });
     staffPlayMark(null);
     showSeekBar(false);
+    if (listenSession) {
+      listenSession.spot = null;
+      updateListenHint();
+    }
     updatePlayButtons();
   }
 
@@ -6780,12 +6932,34 @@
   // 멈춰있으므로 일시정지해도 하이라이트가 어긋나지 않는다.
   function tick() {
     if (!playing || paused || !playState) return;
-    // 첫 소리 전의 짧은 여유(0.15초) 동안 시작 자리 앞 정간이 짚히지 않게 t0에 붙든다
-    const now = Math.max(playState.t0 || 0, audioCtx.currentTime - playState.startAt);
-    if (now >= playState.total) { stopPlayback(); return; }
+    const now = playbackPosition();
+    if (playState.loop) queueLoopPasses();
+    else if (now >= playState.total) { stopPlayback(); return; }
     // 열마다 '지금 지나고 있는 정간'을 하나씩 찾아 함께 짚는다(+ 오선보·진행 막대)
     showPlayPos(now);
     playTimer = setTimeout(tick, 60);
+  }
+
+  function playbackPosition() {
+    const ps = playState, loop = ps.loop;
+    // 첫 음을 기다리는 동안은 시작 칸에 머문다. 한 바퀴의 끝은 다음 바퀴의 첫 박이다.
+    const t = Math.max(ps.t0, audioCtx.currentTime - ps.startAt);
+    return loop && t >= loop.end ? loop.from + (t - loop.end) % loop.length : t;
+  }
+
+  function queueLoopPasses() {
+    const loop = playState.loop, now = audioCtx.currentTime;
+    // 화면 갱신 주기와 무관하게 다음 첫 박(장구 앞꾸밈 포함)을 미리 예약한다.
+    // 잠자기 등으로 시계가 건너뛰었으면 이미 지난 회차는 다시 울리지 않는다.
+    if (now >= loop.nextAt + loop.length) {
+      loop.nextAt += Math.floor((now - loop.nextAt) / loop.length) * loop.length;
+    }
+    const horizon = now + Math.min(1.5, 8 * loop.length);
+    while (loop.nextAt < horizon) {
+      const from = loop.from + Math.max(0, now - loop.nextAt);
+      loop.schedule(from, loop.nextAt - loop.from);
+      loop.nextAt += loop.length;
+    }
   }
 
   function pausePlayback() {
@@ -6810,46 +6984,71 @@
 
   // 장구가 있으면 음원을 불러 푸는 동안 재생 시작이 한 박자 늦는다 — 그 사이 [재생]을 또
   // 눌러 두 번 시작되는 걸 막는 빗장.
-  let playPending = false;
+  let playPending = null;
 
-  // 시작 각(재생 설정의 #playFromGak, 사람이 세는 1부터) → 그 각이 시작되는 시각(초).
+  // 직접 지정한 정간 또는 재생 설정의 시작 각(1부터) → 시작 시각(초).
   // 소리를 처음부터 짠 시간축을 그대로 두고 **어디서부터 들을지만** 고른다 — 그래서 시김새·
   // 장단·합주 셈은 한 획도 안 바뀐다. 시각은 하이라이트 표식에서 읽는다(표식은 정간마다
   // 하나씩 있고 각 수가 다른 파트가 섞여도 가장 먼저 그 각에 닿는 자리를 쓴다).
   // 그 각이 악보에 없으면(곡보다 큰 번호) 처음부터 — 아무 소리 없이 끝나는 것보다 낫다.
-  function playStartTime(built) {
+  function playStartTime(built, position) {
     const el = $("playFromGak");
-    const gi = Math.max(1, parseInt(el && el.value, 10) || 1) - 1;
-    if (gi <= 0) return 0;
+    const gi = position ? position.gi : Math.max(1, parseInt(el && el.value, 10) || 1) - 1;
+    const ci = position ? position.ci : 0;
+    return playCellTime(built, gi, ci) ?? 0;
+  }
+  function playCellTime(built, gi, ci) {
+    if (gi === 0 && ci === 0) return 0;
     let t0 = Infinity;
     (built.marks || []).forEach(function (ms) {
       if (!ms) return;
       for (let i = 0; i < ms.length; i++) {
-        if (ms[i].gak >= gi) { t0 = Math.min(t0, ms[i].t); break; }
+        if (ms[i].gak === gi && ms[i].cell === ci) { t0 = Math.min(t0, ms[i].t); break; }
       }
     });
-    return isFinite(t0) && t0 < (built.total || 0) ? t0 : 0;
+    return isFinite(t0) && t0 < (built.total || 0) ? t0 : null;
   }
 
-  function playMelody() {
+  function listenLoopTimes(built) {
+    const range = listenSession?.loop;
+    if (!range) return null;
+    const from = playCellTime(built, range.first.gi, range.first.ci);
+    const last = playCellTime(built, range.last.gi, range.last.ci);
+    if (from == null || last == null) return null;
+    // 분박과 시김새가 있어도 한 정간은 한 박이다. 장구 잔향은 박 길이에 넣지 않는다.
+    const end = Math.min(built.total, last + built.secPerBeat);
+    return end > from + 1e-6 ? { from, end, length: end - from } : null;
+  }
+
+  function playMelody(position) {
     if (playing || playPending) return;
     const built = buildAudioEvents();
-    if (!built.events.length) return;
-    built.t0 = playStartTime(built);
-    // iOS 무음 모드에서도 스피커로 나게 — 버튼을 누른 이 자리(사용자 동작 안)여야 한다(js/ios-audio.js)
+    const hasMelody = built.events.some(e => e.freq != null);
+    if (!hasMelody && !built.janggu.length) {
+      if (listenSession) $("listenHint").textContent = "재생할 소리가 없습니다. 율명이나 음소거 설정을 확인하세요.";
+      return;
+    }
+    built.t0 = playStartTime(built, position || listenSession?.start);
+    // iOS에서는 사용자가 누른 시점에 오디오 세션을 연다.
     if (window.jgbAudioSession) window.jgbAudioSession.begin();
     if (!built.janggu.length) { startPlayback(built, null, null); return; }
-    playPending = true;
+    const request = { built: built, ctx: null };
+    playPending = request;
+    updatePlayButtons();
+    if (listenSession) $("listenHint").textContent = "장구 소리를 불러오고 있습니다.";
     loadJangguAudio().then(function (data) {
-      if (!data) { playPending = false; startPlayback(built, null, null); return; }
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      return jangguBuffers(ctx).then(function (bufs) {
-        playPending = false;
-        startPlayback(built, ctx, bufs);
-      });
-    }).catch(function () {
-      playPending = false;
-      if (!playing) startPlayback(built, null, null);
+      if (playPending !== request || !data) return null;
+      request.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      return jangguBuffers(request.ctx);
+    }).catch(function () { return null; }).then(function (bufs) {
+      if (playPending !== request) return;
+      if (!hasMelody && !built.janggu.some(h => bufs && bufs[h.name])) {
+        stopPlayback();
+        if (listenSession) $("listenHint").textContent = "장구 소리를 불러오지 못했습니다. 다시 시도하세요.";
+        return;
+      }
+      playPending = null;
+      startPlayback(built, request.ctx, bufs);
     });
   }
 
@@ -6876,7 +7075,7 @@
     playing = true; paused = false;
     playState = { built: built, bufs: bufs, bus: makeOutBus(ctx), session: null,
                   startAt: 0, t0: 0, total: total, marks: built.marks };
-    scheduleFrom(built.t0 || 0);
+    if (!scheduleFrom(built.t0 || 0)) return;
     updatePlayButtons();
     showSeekBar(true);
     tick();
@@ -6889,6 +7088,13 @@
   // 이미 예약된 발진기를 하나하나 멈추지 않아도 되고, 뚝 끊기는 딸깍 소리도 안 난다.
   function scheduleFrom(t0) {
     const ps = playState, ctx = audioCtx, built = ps.built, bufs = ps.bufs;
+    const loop = listenLoopTimes(built);
+    if (listenSession?.loop && !loop) {
+      // 편집기에서 각 길이를 맞추기 전에도 범위 밖의 곡 전체가 재생되지는 않게 한다.
+      stopPlayback();
+      $("listenHint").textContent = "선택한 구간의 정간 수와 선율 길이를 확인하세요.";
+      return false;
+    }
     if (ps.session) {
       const old = ps.session, now = ctx.currentTime;
       old.gain.setValueAtTime(old.gain.value, now);
@@ -6901,7 +7107,11 @@
 
     // t0 바로 뒤 박에 겹타(기덕)가 있으면 그 음원은 박보다 **앞서** 시작해야 한다 — 그만큼 여유를
     // 더 두지 않으면 시작 시각이 과거가 되어 그 한 번만 앞꾸밈이 잘린 채 울린다.
-    const jg = bufs ? built.janggu.filter(function (h) { return h.t >= t0 - 1e-6; }) : [];
+    ps.loop = loop;
+    if (loop && (t0 < loop.from || t0 >= loop.end)) t0 = loop.from;
+    const from = loop ? loop.from : t0, end = loop ? loop.end : Infinity;
+    const notes = built.events.filter(e => e.freq != null && e.t < end - 1e-6 && e.t + e.dur > from + 1e-6);
+    const jg = bufs ? built.janggu.filter(h => h.t >= from - 1e-6 && h.t < end - 1e-6) : [];
     const maxLead = jg.reduce(function (m, h) { return Math.max(m, jangguLead(h.name)); }, 0);
     const startAt = ctx.currentTime + 0.15 + maxLead;
     const origin = startAt - t0;
@@ -6912,41 +7122,57 @@
     master.gain.value = MELODY_PEAK / Math.max(1, built.voices || 1);
     master.connect(session);
 
-    built.events.forEach(function (e) {
-      if (e.freq == null) return;
-      if (e.t + e.dur <= t0) return;   // 시작 자리보다 앞서 끝나는 소리
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = e.freq;
-      // 시작 자리에 걸쳐 있던 음(앞에서 이어지는 음)은 그 자리에서부터 울린다
-      const on = origin + Math.max(e.t, t0), off = origin + e.t + e.dur;
-      const atk = Math.min(0.02, (off - on) * 0.3);
-      const rel = Math.min(0.05, (off - on) * 0.3);
-      g.gain.setValueAtTime(0, on);
-      g.gain.linearRampToValueAtTime(1, on + atk);
-      g.gain.setValueAtTime(1, Math.max(on + atk, off - rel));
-      g.gain.linearRampToValueAtTime(0, off);
-      osc.connect(g); g.connect(master);
-      osc.start(on); osc.stop(off + 0.02);
-    });
+    // 첫 회차만 중간에서 시작할 수 있다. 이후에는 매번 같은 구간을 같은 출력 버스에 잇는다.
+    function schedulePass(begin, origin) {
+      notes.forEach(function (e) {
+        if (e.t + e.dur <= begin + 1e-6) return;   // 시작 자리보다 앞서 끝나는 소리
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = e.freq;
+        // 시작 자리에 걸쳐 있던 음(앞에서 이어지는 음)은 그 자리에서부터 울린다
+        const on = origin + Math.max(e.t, begin), off = origin + Math.min(e.t + e.dur, end);
+        const atk = Math.min(0.02, (off - on) * 0.3);
+        const rel = Math.min(0.05, (off - on) * 0.3);
+        g.gain.setValueAtTime(0, on);
+        g.gain.linearRampToValueAtTime(1, on + atk);
+        g.gain.setValueAtTime(1, Math.max(on + atk, off - rel));
+        g.gain.linearRampToValueAtTime(0, off);
+        osc.connect(g); g.connect(master);
+        osc.start(on); osc.stop(off + 0.02);
+      });
 
-    // 장구 타점 — 녹음된 소리라 선율 master를 함께 타면 묻힌다(파트 수로 나뉘므로 더욱).
-    // 그래서 master와 나란히, 그러나 **같은 버스로** 내보낸다 — destination에 직결하면
-    // 소프트 클립을 우회해 장구만 잘린 채 울린다(음원 봉우리가 이미 0dBFS 가까이 차 있다).
-    jg.forEach(function (h) {
-      const b = bufs[h.name];
-      if (!b) return;   // 아직 음원이 없는 구음(사전에만 있는 것)은 조용히 넘어간다
-      const src = ctx.createBufferSource();
-      src.buffer = b;
-      const g = ctx.createGain();
-      g.gain.value = JANGGU_GAIN;
-      src.connect(g); g.connect(session);
-      // 겹타는 음원을 박보다 먼저 시작해 본 타가 박에 떨어지게 한다(JANGGU_LEAD)
-      src.start(origin + h.t - jangguLead(h.name));
-    });
-
+      // 장구 타점 — 녹음된 소리라 선율 master를 함께 타면 묻힌다(파트 수로 나뉘므로 더욱).
+      // 그래서 master와 나란히, 그러나 **같은 버스로** 내보낸다 — destination에 직결하면
+      // 소프트 클립을 우회해 장구만 잘린 채 울린다(음원 봉우리가 이미 0dBFS 가까이 차 있다).
+      jg.forEach(function (h) {
+        if (h.t < begin - 1e-6) return;
+        const b = bufs[h.name];
+        if (!b) return;   // 아직 음원이 없는 구음(사전에만 있는 것)은 조용히 넘어간다
+        const src = ctx.createBufferSource();
+        src.buffer = b;
+        const g = ctx.createGain();
+        g.gain.value = JANGGU_GAIN;
+        src.connect(g); g.connect(session);
+        // 겹타는 음원을 박보다 먼저 시작해 본 타가 박에 떨어지게 한다(JANGGU_LEAD)
+        const at = origin + h.t - jangguLead(h.name);
+        src.start(at);
+        if (at + b.duration > origin + end) {
+          // 다음 첫 박을 덮지 않게 구간 끝에서 긴 잔향만 짧게 줄인다.
+          g.gain.setValueAtTime(JANGGU_GAIN, Math.max(at, origin + end - 0.012));
+          g.gain.linearRampToValueAtTime(0, origin + end);
+          src.stop(origin + end);
+        }
+      });
+    }
+    schedulePass(t0, origin);
+    if (loop) {
+      loop.nextAt = origin + loop.end;
+      loop.schedule = schedulePass;
+      queueLoopPasses();
+    }
     ps.startAt = origin; ps.t0 = t0;
+    return true;
   }
 
   // ----- 진행 막대 (#playSeek) -----
@@ -6969,6 +7195,7 @@
   }
   // 지금 자리(시간축 초)를 악보 하이라이트·오선보·진행 막대에 함께 비춘다
   function showPlayPos(now) {
+    playState.now = now;
     const spots = playState.marks.map(function (ms) {
       if (!ms) return null;
       for (let i = ms.length - 1; i >= 0; i--) if (now >= ms[i].t) return ms[i];
@@ -6981,15 +7208,228 @@
     if (!$("playSeek")) return;
     $("playSeekNow").textContent = fmtPlayTime(now);
     const sp = spots.find(function (x) { return x; });
-    if (sp) $("playSeekGak").textContent = (sp.gak + 1) + "각";
+    if (sp) {
+      const pos = { gi: sp.gak, ci: sp.cell };
+      const label = listenSession ? listenPositionText(pos) : (sp.gak + 1) + "각";
+      if ($("playSeekGak").textContent !== label) $("playSeekGak").textContent = label;
+      if (listenSession && (listenSession.spot?.gi !== pos.gi || listenSession.spot.ci !== pos.ci)) {
+        listenSession.spot = pos;
+        followListenPosition();
+      }
+    }
     if (!seekDragging) $("playSeekRange").value = String(now);
   }
   function seekTo(t) {
     if (!playing || !playState || !audioCtx) return;
     t = Math.max(0, Math.min(t, playState.total - 0.05));
-    scheduleFrom(t);
+    if (!scheduleFrom(t)) return;
     showPlayPos(t);   // 일시정지 중이면 tick이 안 돌므로 여기서 바로 비춘다
   }
+
+  // 재생 모드에서만 편집 도구를 잠시 가린다. 선택과 입력 위치는 그대로 두고
+  // 기존 재생 막대를 기능바에 옮겨 재생을 시작해도 악보가 밀리지 않게 한다.
+  function listenPositionText(pos) { return (pos.gi + 1) + "각 · " + (pos.ci + 1) + "정간"; }
+  function updateListenHint() {
+    const pos = listenSession.start;
+    $("listenHint").textContent = listenSession.loop
+      ? "스페이스바로 선택한 구간을 다시 들을 수 있어요."
+      : "정간이나 각 번호를 눌러 재생 · 드래그해서 구간 반복" +
+        (pos ? " · Space로 " + listenPositionText(pos) + "부터" : "");
+  }
+  function enterListenMode() {
+    const start = currentCellPosition();
+    if (cellEditInput) commitCellEditor(false);
+    closeGakNameCard();
+    textSel = null; hideTextPanel();
+    disarmOrnAdd(); exitOrnEditMode();
+    melSelActive = false; lyDragFrom = null; melSelRectFrom = null; melSelClickPart = null;
+    listenSession = { previous: cursorMode, start: start, spot: null, loop: null, drag: null };
+    cursorMode = "listen";
+    $("sheet").addEventListener("touchmove", holdListenDrag, { passive: false });
+    document.body.classList.remove("pan-mode");
+    document.body.classList.add("listen-mode");
+    $("listenTools").hidden = false;
+    $("listenProgress").appendChild($("playSeek"));
+    updateListenHint();
+    refreshCursorBtns(); refreshMelSelBtns(); updateHighlight(); updatePlayButtons();
+    if (playState) showPlayPos(playState.now ?? playState.t0);
+  }
+  function exitListenMode() {
+    if (!listenSession) return;
+    cancelListenDrag();
+    $("sheet").removeEventListener("touchmove", holdListenDrag);
+    if (listenSession.loop) setListenLoop(null);
+    cursorMode = listenSession.previous;
+    listenSession = null;
+    stopPlayback();
+    document.body.classList.remove("listen-mode");
+    document.body.classList.toggle("pan-mode", cursorMode === "pan");
+    $("sheetCol").insertBefore($("playSeek"), $("sheetArea"));
+    $("listenTools").hidden = true;
+    applyLeftDockW();
+    refreshCursorBtns(); refreshMelSelBtns(); updateHighlight(); updatePlayButtons();
+  }
+  function listenAt(pos) {
+    const range = listenSession.loop;
+    if (range && !inListenLoop(pos, range)) setListenLoop(null);
+    listenSession.start = listenSession.loop?.first || pos;
+    if (playPending) {
+      // 음원 로딩 중 다시 누르면 마지막으로 고른 정간 한 곳에서만 시작한다.
+      playPending.built.t0 = playStartTime(playPending.built, pos);
+    } else if (playState) {
+      seekTo(playStartTime(playState.built, pos));
+      if (paused) resumePlayback();
+    } else playMelody(pos);
+  }
+  function followListenPosition() {
+    const pos = listenSession?.spot;
+    if (!pos || listenSession.drag || !$("listenFollow").checked) return;
+    const cg = cellGeom[pos.gi]?.[pos.ci], svg = cg && pageSvgs[cg.page];
+    if (!svg) return;
+    const area = $("sheetArea"), ar = area.getBoundingClientRect(), sr = svg.getBoundingClientRect();
+    const vb = svg.viewBox.baseVal, kx = sr.width / vb.width, ky = sr.height / vb.height;
+    const x = sr.left - ar.left + (cg.x - vb.x) * kx;
+    const y = sr.top - ar.top + (cg.y - vb.y) * ky;
+    // 화면 안에서는 가만히 둔다. 밖으로 넘어갈 때만 다음 칸을 읽을 여백을 남긴다.
+    if (x < 0 || x + cg.w * kx > area.clientWidth) area.scrollLeft += x - area.clientWidth * 0.65;
+    if (y < 0 || y + cg.h * ky > area.clientHeight) area.scrollTop += y - area.clientHeight * 0.18;
+  }
+  $("cursorPlay").addEventListener("click", function () {
+    if (listenSession) exitListenMode(); else enterListenMode();
+  });
+  $("listenExit").addEventListener("click", exitListenMode);
+  $("listenFromStart").addEventListener("click", function () {
+    if (listenSession.loop) setListenLoop(null);
+    listenAt({ gi: 0, ci: 0 });
+  });
+  $("listenFollow").addEventListener("change", followListenPosition);
+  // 재생 구간은 편집 선택과 별개다. 여러 각을 가로질러도 각 번호, 정간 순으로 잇는다.
+  function compareListenCells(a, b) { return a.gi - b.gi || a.ci - b.ci; }
+  function inListenLoop(pos, range) {
+    return compareListenCells(range.first, pos) <= 0 && compareListenCells(pos, range.last) <= 0;
+  }
+  function listenHit(el) {
+    const hit = el?.closest("[data-play-gak]");
+    return hit ? { gi: Number(hit.dataset.playGak), ci: Number(hit.dataset.playCell) } : null;
+  }
+  function paintListenLoop(range) {
+    // 이미 그려진 정간 위에만 표시한다. render()를 호출하면 재생과 드래그가 끊긴다.
+    const selector = range ? "rect[data-play-gak]:not(.play-from-number)" : ".listen-loop-cell";
+    $("sheet").querySelectorAll(selector).forEach(function (hit) {
+      hit.classList.toggle("listen-loop-cell", !!range && inListenLoop(listenHit(hit), range));
+    });
+  }
+  function setListenLoop(range) {
+    listenSession.loop = range;
+    paintListenLoop(range);
+    $("listenLoop").hidden = !range;
+    let label = "";
+    if (range) {
+      const { first, last } = range;
+      listenSession.start = first;
+      label = (first.gi + 1) + "각 " + (first.ci + 1) + "정간";
+      if (compareListenCells(first, last)) {
+        label += " – " + (first.gi === last.gi ? "" : (last.gi + 1) + "각 ") + (last.ci + 1) + "정간";
+      }
+    }
+    $("listenLoopLabel").textContent = label;
+    if (!playPending) updateListenHint();
+    updatePlayButtons();
+  }
+  $("listenLoopClear").addEventListener("click", function () {
+    if (!listenSession?.loop) return;
+    setListenLoop(null);
+    // 반복을 위해 예약한 다음 회차를 떼고 지금 듣는 자리에서 일반 재생으로 잇는다.
+    if (playState) seekTo(playbackPosition());
+  });
+
+  function cancelListenDrag() {
+    const drag = listenSession?.drag;
+    if (!drag) return;
+    listenSession.drag = null;
+    if ($("sheet").hasPointerCapture(drag.id)) $("sheet").releasePointerCapture(drag.id);
+    if (drag.range) paintListenLoop(listenSession.loop);
+  }
+  function moveListenDrag(e) {
+    const drag = listenSession?.drag;
+    if (!drag || drag.id !== e.pointerId) return;
+    const distance = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
+    if (!drag.range && distance < 3) return;
+    const area = $("sheetArea"), r = area.getBoundingClientRect();
+    const x = Math.max(r.left + 2, Math.min(e.clientX, r.right - 2));
+    const y = Math.max(r.top + 2, Math.min(e.clientY, r.bottom - 2));
+    // 확대했거나 다음 쪽에 있는 칸도 손을 떼지 않고 고를 수 있게 한다.
+    const speed = (a, v, b) => Math.round((Math.max(0, v - b + 32) - Math.max(0, a + 32 - v)) / 3);
+    const dx = speed(r.left, x, r.right), dy = speed(r.top, y, r.bottom);
+    cancelAnimationFrame(drag.frame);
+    if (dx || dy) drag.frame = requestAnimationFrame(function () {
+      if (listenSession?.drag !== drag) return;
+      const left = area.scrollLeft, top = area.scrollTop;
+      area.scrollBy(dx, dy);
+      if (area.scrollLeft !== left || area.scrollTop !== top) moveListenDrag(e);
+    });
+    const target = document.elementFromPoint(x, y);
+    // 각 번호는 클릭으로만 이동한다. 각 아래로 끌다 첫 정간으로 튀지 않게 한다.
+    if (target?.matches(".play-from-number, .gak-num")) return;
+    const to = listenHit(target);
+    if (!to || (drag.range && !compareListenCells(drag.to, to))) return;
+    // 같은 정간 안에서도 의도적으로 끌면 한 박만 반복할 수 있다.
+    const order = compareListenCells(drag.from, to);
+    if (!order && !drag.range && distance < 6) return;
+    drag.to = to;
+    drag.range = order <= 0 ? { first: drag.from, last: to } : { first: to, last: drag.from };
+    paintListenLoop(drag.range);
+  }
+  // 맨 위에서 편집·파트 전환을 가로막고, 손을 뗄 때 클릭과 드래그를 구분한다.
+  $("sheet").addEventListener("pointerdown", function (e) {
+    if (!listenSession) return;
+    e.stopPropagation();
+    const from = listenHit(e.target);
+    if (!from || !e.isPrimary || e.button !== 0 || listenSession.drag) return;
+    listenSession.drag = { id: e.pointerId, from, x: e.clientX, y: e.clientY };
+    $("sheet").setPointerCapture(e.pointerId);
+  }, true);
+  $("sheet").addEventListener("pointermove", moveListenDrag);
+  // 일부 브라우저는 SVG 정간의 touch-action을 무시한다. 정간에서 시작한 한 손가락
+  // 드래그만 붙들고, 여백 스크롤과 두 손가락 확대는 브라우저에 맡긴다.
+  function holdListenDrag(e) {
+    if (listenSession?.drag && e.touches.length === 1 && e.cancelable) e.preventDefault();
+  }
+  $("sheet").addEventListener("pointerup", function (e) {
+    const drag = listenSession?.drag;
+    if (!drag || drag.id !== e.pointerId) return;
+    moveListenDrag(e);
+    listenSession.drag = null;
+    if (drag.range) {
+      setListenLoop(drag.range);
+      listenAt(drag.range.first);
+    } else if (listenHit(document.elementFromPoint(e.clientX, e.clientY))) {
+      listenAt(drag.from);
+    }
+  });
+  ["lostpointercapture", "pointercancel"].forEach(function (name) {
+    $("sheet").addEventListener(name, function (e) {
+      if (listenSession?.drag?.id === e.pointerId) cancelListenDrag();
+    });
+  });
+  ["mousedown", "dblclick"].forEach(function (eventName) {
+    $("sheet").addEventListener(eventName, function (e) {
+      if (listenSession) e.stopPropagation();
+    }, true);
+  });
+  $("sheet").addEventListener("click", function (e) {
+    if (!listenSession || e.detail !== 0) return;
+    const pos = listenHit(e.target);
+    if (pos) listenAt(pos);
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    if (!listenSession || e.key !== "Escape" || e.isComposing || e.defaultPrevented) return;
+    if ([...document.querySelectorAll(".modal-overlay")].some(m => m.getClientRects().length)) return;
+    e.preventDefault();
+    if ($("playPop").classList.contains("on")) { $("playSettingsToggle").click(); return; }
+    exitListenMode();
+    $("cursorPlay").focus({ preventScroll: true });
+  });
 
   // ---------- 보기별 레이아웃 (총보/파트보 프로필) ----------
   // 총보는 각이 파트 수만큼 넓어져 한 줄 각 수·배율·간격의 적정값이 파트보와 다르다 —
@@ -7126,10 +7566,12 @@
     setOrnInstrument(p.instrument, { silent: true });
     // 이전 파트를 가리키던 것들 정리 — 정간 선택·시김새 선택은 그 파트의 것이었다
     clearSel(); refreshMelSelBtns();
+    symSearchReturn = null;
     ornSel = null; hideOrnPanel();
     edPage = 0; edRange = null; edLyRange = null;
     reconcileMelody(); reconcileLyrics();
-    refreshEditorSlices(); syncActiveFromCursor();
+    refreshEditorSlices();
+    if (inputMode === "editor") syncActiveFromCursor();
     render();
   }
   function switchPart(idx) {
@@ -9247,7 +9689,7 @@
     "daegang", "noteMode", "sizeScale", "pageFill", "noteScale", "lyricsScale", "cellSize", "gakGap", "bandGap", "header", "frame", "lyricsLane",
     "title", "titleSize", "titleOffset", "titleOffsetX", "titleSpacing",
     "subtitle", "subSize", "subOffset", "subOffsetX", "subSpacing", "titleFont", "titleLayout", "titleGakWidth",
-    "hwangPitch", "tempoBpm", "playJanggu", "playSigimsae", "playFromGak", "tempoBpmGak", "tempoBpmGakMax", "wantJangdan", "wantTempo", "lyricsFont", "palSound", "palInsert", "joPreset", "yulFont", "pageNumPos", "gakNumMode",
+    "hwangPitch", "tempoBpm", "playJanggu", "playSigimsae", "playFromGak", "tempoBpmGak", "tempoBpmGakMax", "wantJangdan", "wantTempo", "lyricsFont", "palSound", "palInsert", "joPreset", "yulFont", "pageNumPos", "gakNumMode", "gakNumPos",
     "gakNameSize", "gakNameGap", "gakNameHanja", "tempoSize", "tempoGap", "tempoSpacing", "tempoOffX", "tempoNumStyle",
     "scoreView", "staffUnit", "staffKey", "staffTime", "staffBar", "staffPerLine", "staffJanggu", "staffPrintSize"];
   const LS_KEY = "jgb_state_v1";
@@ -9300,6 +9742,8 @@
 
   function applyState(s) {
     if (!s || !s.controls) return;
+    if (listenSession) exitListenMode();
+    symSearchReturn = null;
     if (entrySource || s.staffEntry) staffEntryPanel(s.staffEntry);
     // **문서에 없는 칸은 기본값으로 되돌린다**(CTRL_DEFAULTS 주석 참고) — 건너뛰면 앞서 보던
     // 악보의 값이 남아, 다른 악보를 열었을 때 각 길이·조·제목 같은 것이 뒤섞인다.
@@ -9477,7 +9921,7 @@
     buildPalette();
     render();
     refreshEditorSlices();
-    syncActiveFromCursor();
+    if (inputMode === "editor") syncActiveFromCursor();
     renderTextList();
     hideTextPanel();
   }
@@ -9507,7 +9951,7 @@
   }
   document.addEventListener("keydown", function (e) {
     if (e.isComposing || e.keyCode === 229) return;
-    if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+    if (listenSession || !(e.metaKey || e.ctrlKey) || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k === "z") { e.preventDefault(); if (e.shiftKey) redoGlobal(); else undoGlobal(); }
     else if (k === "y") { e.preventDefault(); redoGlobal(); }
@@ -10045,7 +10489,7 @@
           }
           for (let j = 0; j < Math.min(nb, cells.length); j++) {
             const t = cells[j] && cells[j].text;
-            if (t) drawCell(host, x, j * C, C, t, g, j, 0);
+            if (t) drawCell(host, x, j * C, C, t, g, j, 0, INSTRUMENT_PRIORITY[p.instrument] === BELL_SIGNS);
           }
           if (lane) {
             const rail = svgMk("g", { class: "ef-lane", "data-part": pi });
@@ -10527,7 +10971,7 @@
     $(id).addEventListener("change", onFormChange);
   });
   ["sizeScale", "pageFill", "noteScale", "lyricsScale", "subtitle",
-   "titleFont", "lyricsFont", "header", "frame", "lyricsLane", "noteMode", "yulFont", "paperSize", "orientation", "pageNumPos", "gakNumMode",
+   "titleFont", "lyricsFont", "header", "frame", "lyricsLane", "noteMode", "yulFont", "paperSize", "orientation", "pageNumPos", "gakNumMode", "gakNumPos",
    "gakNameHanja", "tempoNumStyle", "scoreView"].forEach(id => {
     $(id).addEventListener("input", render);
     $(id).addEventListener("change", render);
@@ -10542,9 +10986,22 @@
   document.querySelectorAll(".orn-instrument").forEach(function (sel) {
     sel.addEventListener("change", function () { setOrnInstrument(sel.value); });
   });
+  // 공통 기호는 입력 카드의 선택과 한글 조합을 그대로 둔다.
+  document.querySelectorAll("#melMarks button").forEach(function (b) {
+    b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    b.addEventListener("click", function () {
+      disarmOrnAdd();
+      if (palView === "orn" || $("palInsert").checked) insertToken(b.dataset.token);
+    });
+  });
   // 팔레트 보기 전환 (율명 / 시김새)
   document.querySelectorAll(".pal-view").forEach(function (b) {
+    // 버튼에 초점이 가면 blur가 정간 카드를 닫아 글자 사이의 삽입 위치도 잃는다.
+    b.addEventListener("mousedown", function (e) {
+      if (cellEditInput && cellEditDomain === "mel") e.preventDefault();
+    });
     b.addEventListener("click", function () {
+      if (palView !== b.dataset.view) disarmOrnAdd();
       exitOrnEditMode();   // 율명/시김새 보기를 바꾸는 것도 '다른 조작' — 미세조정 끔
       palView = b.getAttribute("data-view");
       document.querySelectorAll(".pal-view").forEach(function (x) { x.classList.toggle("active", x === b); });
@@ -10614,8 +11071,34 @@
   let fitResizeFrame = 0;
   new ResizeObserver(function () {
     cancelAnimationFrame(fitResizeFrame);
-    fitResizeFrame = requestAnimationFrame(function () { if (viewFitMode) fitZoom(viewFitMode); });
+    fitResizeFrame = requestAnimationFrame(function () {
+      if (viewFitMode) fitZoom(viewFitMode);
+      else clampSheetShift();
+      if (listenSession) followListenPosition();
+    });
   }).observe($("sheetArea"));
+  $("sheet").addEventListener("transitionend", function (e) {
+    if (listenSession && e.target === $("sheet") && e.propertyName === "transform") followListenPosition();
+  });
+  // 배율만 바꿔 작은 점과 획을 구별할 수 있게 한다. 페이지 크기·인쇄 설정에는 손대지 않는다.
+  $("zoomCell").addEventListener("click", function () {
+    const pos = currentCellPosition() || { gi: 0, ci: 0 };
+    const cg = cellGeom[pos.gi] && cellGeom[pos.gi][pos.ci];
+    const svg = cg && pageSvgs[cg.page];
+    if (!svg) return;
+    const vb = svg.viewBox.baseVal;
+    const h = parseFloat(getComputedStyle(svg).height) * cg.h / vb.height;
+    if (!(h > 0)) return;
+    const area = $("sheetArea"), sheet = $("sheet");
+    // 트랜지션 중간 좌표로 스크롤하면 목표 지점이 밀린다.
+    const transition = sheet.style.transition;
+    sheet.style.transition = "none";
+    setZoom(Math.max(viewZoom, 60 / h));
+    const sr = svg.getBoundingClientRect(), ar = area.getBoundingClientRect();
+    area.scrollLeft += sr.left - ar.left + (cg.x + cg.w / 2 - vb.x) * sr.width / vb.width - area.clientWidth / 2;
+    area.scrollTop += sr.top - ar.top + (cg.y + cg.h / 2 - vb.y) * sr.height / vb.height - area.clientHeight * 0.35;
+    sheet.style.transition = transition;
+  });
   $("zoomFitH").addEventListener("click", () => { fitZoom("height"); });
   $("zoomFitW").addEventListener("click", () => { fitZoom("width"); });
   $("zoom100").addEventListener("click", () => setZoom(1));
@@ -10736,6 +11219,7 @@
   let lastDirectPanel = "paletteCol";
   let lastInputPanel = "paletteCol";
   function activateDirectPanel(targetId) {
+    if (listenSession && targetId) exitListenMode();
     if (targetId) lastDirectPanel = targetId;
     if (targetId && narrowPanels() && !document.body.classList.contains("sidebar-collapsed")) setSidebarOpen(false, false);
     const openingInput = CURSOR_INPUT_WINS.includes(targetId);
@@ -10960,7 +11444,11 @@
     $("melodyHlBack").scrollLeft = this.scrollLeft;
   });
   ["keyup", "click", "select", "focus"].forEach(function (ev) {
-    $("melody").addEventListener(ev, syncActiveFromCursor);
+    // 직접 입력 중 글상자 내용을 갱신하면 비동기 select가 뒤늦게 발생한다.
+    // 노란 표시와 '현재 각'을 이 글상자의 마지막 칸으로 덮어쓰지 않는다.
+    $("melody").addEventListener(ev, function () {
+      if (inputMode === "editor") syncActiveFromCursor();
+    });
   });
   $("gakInsertBtn").addEventListener("click", function () { insertGakBelow(false); });
   $("gakDeleteBtn").addEventListener("click", function () { deleteGakAtCursor(); });
@@ -11036,9 +11524,18 @@
     if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.keyCode === 229) return;
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
-    if ((ornEditMode && ornSel) || !hasMelSel()) return;
+    if (listenSession || (ornEditMode && ornSel) || !hasMelSel()) return;
     e.preventDefault();
     clearMelodySel();
+  });
+  $("octaveUp").addEventListener("click", () => shiftSelectedOctave(1));
+  $("octaveDown").addEventListener("click", () => shiftSelectedOctave(-1));
+  document.addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing ||
+        !selectModeOn() || !hasMelSel() || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+    if (e.target.closest("input,textarea,select,[contenteditable=true],.modal-overlay")) return;
+    e.preventDefault();
+    if (!e.repeat) shiftSelectedOctave(e.key === "ArrowUp" ? 1 : -1);
   });
   // 구간 복사·오려두기·붙여넣기 (⌘/Ctrl+C·X·V) — 드래그로 고른 구간이 대상이고,
   // 붙여넣기는 **고른 구간의 첫 칸부터** 덮어쓴다. 버튼은 두지 않기로 했다.
@@ -11046,7 +11543,7 @@
   // 글자를 치는 중(input/textarea)이거나 글을 고른 상태면 브라우저 기본 동작에 양보한다 —
   // 도움말·안내문은 user-select가 살아 있어 거기서 ⌘C가 먹어야 한다.
   document.addEventListener("keydown", function (e) {
-    if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+    if (listenSession || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
     const k = (e.key || "").toLowerCase();
     if (k !== "c" && k !== "x" && k !== "v") return;
     const tag = (e.target && e.target.tagName) || "";
@@ -11170,7 +11667,7 @@
   // 대상이 아니다(총보는 네모 선택이 따로 있다).
   let melSelOverTarget = null;   // 같은 칸이면 다시 그리지 않으려고 기억해 둔다
   document.addEventListener("mousemove", function (e) {
-    if (!selectModeOn() || !melSelActive || melSelLane !== "mel" || lyDragFrom || scoreViewOn()) return;
+    if (!selectModeOn() || !melSelActive || melSelLane !== "mel" || lyDragFrom || melSelRectFrom || scoreViewOn()) return;
     // 포인터가 놓인 쪽(page)의 SVG 좌표로 옮긴다
     let svg = null;
     for (let i = 0; i < pageSvgs.length; i++) {
@@ -11215,7 +11712,7 @@
     // 새 요소에 떨어져 편집이 안 열린다). 선택 모드에선 그 한 칸을 고른다.
     if (lyDragFrom && !melSelDidDrag) {
       const from = lyDragFrom; lyDragFrom = null;
-      if (selectModeOn()) { beginLySel(); melSelStart = from; melSelEnd = from; render(); }
+      if (selectModeOn()) { beginLySel(); melSelStart = from; melSelEnd = from; toggleSelectedCell(); render(); }
       return;
     }
     lyDragFrom = null;
@@ -11243,7 +11740,7 @@
       }
       return;
     }
-    // ⌘/Ctrl+클릭은 입력 모드에서도 '하나 더 고르기'다 — 편집칸을 열지 않는다
+    toggleSelectedCell();
     if (!melSelDidDrag && !selectModeOn() && !melSelAdd) {
       const s = melSelStart;
       melSelStart = null; melSelEnd = null;
@@ -11342,7 +11839,10 @@
   });
   $("playSeekRange").addEventListener("change", function () {
     seekDragging = false;
-    seekTo(parseFloat($("playSeekRange").value) || 0);
+    const t = parseFloat($("playSeekRange").value) || 0;
+    const loop = playState?.loop;
+    if (loop && (t < loop.from || t >= loop.end)) setListenLoop(null);
+    seekTo(t);
     $("playSeekRange").blur();
   });
   // 스페이스바 = 재생 버튼과 같다: 멈춰 있으면 재생, 재생 중이면 일시정지 ↔ 이어하기.
@@ -11376,14 +11876,34 @@
   $("playFromGak").addEventListener("change", function () {
     const v = Math.max(1, parseInt($("playFromGak").value, 10) || 1);
     $("playFromGak").value = v;
+    if (listenSession && !listenSession.loop) { listenSession.start = null; updateListenHint(); }
     updatePlayButtons();
     saveState();
   });
   // [현재 각] — 편집 중인(노란 표시) 각을 시작 각으로. 편집 중인 칸이 없으면 처음부터.
   $("playFromHere").addEventListener("click", function () {
-    $("playFromGak").value = activeGak >= 0 ? activeGak + 1 : 1;
+    const position = currentCellPosition();
+    $("playFromGak").value = position ? position.gi + 1 : 1;
     $("playFromGak").dispatchEvent(new Event("change"));
   });
+  function currentCellPosition() {
+    if (listenSession) return listenSession.spot || listenSession.start;
+    if (selectModeOn() && hasSel()) {
+      const ranges = melSelLane === "ly" ? selRangeList() : selByPart().flatMap(g => g.ranges);
+      if (ranges.length) return seqToCell(Math.min(...ranges.map(r => r.lo)));
+    }
+    const g = cellGeom[activeGak];
+    return g && g[activeCellIdx] ? { gi: activeGak, ci: activeCellIdx } : null;
+  }
+  function playCurrentCell() {
+    const position = currentCellPosition();
+    if (!position || playPending) return;
+    if (playing) stopPlayback();
+    playMelody(position);
+  }
+  $("melInputPos").addEventListener("mousedown", e => e.preventDefault());
+  $("melInputPos").addEventListener("click", playCurrentCell);
+  $("rangePlay").addEventListener("click", playCurrentCell);
   // 입력·소리 토글 상태 저장
   $("palSound").addEventListener("change", saveState);
   $("palInsert").addEventListener("change", saveState);
@@ -11484,14 +12004,13 @@
       ld.style.width = leftDockW + "px";
     } else {
       document.body.classList.remove("leftdock-custom");
-      // 기준은 '각 삽입/삭제' 뒤 구분선 — 예전엔 마우스 칸 뒤였는데, [입력 도구] 글자 버튼이
-      // 패널 손잡이로 빠지며(2026-10-02) 그 자리가 110px 당겨져 패널이 최소 폭까지 좁아졌다.
+      // 재생 모드 버튼이 추가돼도 기본 입력 패널 폭은 유지한다.
+      if (listenSession) return;
       const ribbon = $("melodyRibbon"), divider = $("gakToolsDivider") || $("mouseToolsDivider");
       const aligned = document.body.classList.contains("ribbon-left") && window.innerWidth > 900;
       const r = divider.getBoundingClientRect(), main = $("main").getBoundingClientRect();
-      // 8px 너비의 드래그 손잡이 중심을 위쪽 1px 구분선 중심에 맞춘다.
-      // 도구줄을 가로 스크롤해도 기본 폭이 따라 움직이지 않도록 스크롤량을 보정한다.
-      const width = r.left + r.width / 2 + ribbon.scrollLeft - main.left - 4;
+      const listenWidth = $("cursorPlay").getBoundingClientRect().right - $("cursorPan").getBoundingClientRect().right;
+      const width = r.left + r.width / 2 + ribbon.scrollLeft - main.left - 4 - listenWidth;
       ld.style.width = aligned && r.width > 0 ? Math.max(LEFTDOCK_MIN, width) + "px" : "";
     }
   }
@@ -13470,6 +13989,7 @@
     setTimeout(function () { if (tourIdx === my) positionTour(); }, 60);
   }
   function startTour(onEnd) {
+    if (listenSession) exitListenMode();
     if (tourWorkspace) return;
     // 겹침 방지 — 모달(z 500)들이 투어(z 800) 밑에 깔린 채 남지 않게 먼저 닫는다
     $("helpModal").style.display = "none";

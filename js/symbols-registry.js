@@ -49,9 +49,10 @@
 //   없다는 것 하나라, 여기에 snd를 달면 위 기호에서 빠지고 음표로 넘어간다).
 //   '추정'이라 적힌 값은 국악 쪽 확인이 아직 안 된 것이니 고치는 데 거리낌 없을 것.
 //
-// ── 자리(at의 키) 다섯 ─────────────────────────────────────────────────
-//   att    음표 오른쪽에 작게 붙음      값 = 기호별 미세 배율(기본 1)
+// ── 자리(at의 키) 여섯 ─────────────────────────────────────────────────
+//   att    음표 옆에 작게 붙음          값 = 기호별 미세 배율(기본 1)
 //   cell   정간 안에서 한 칸 차지        값 = 기호별 미세 배율(기본 1)
+//   edge   정간 끝의 경계에 표시        값 = 1(박을 나누지 않음)
 //   tempo  정간 바깥 오른쪽에 세로로     값 = 1(자리 표시만)
 //   lyric  가사줄 한 분박               값 = 그리기 배율(대개 0.4, 막대류 0.8)
 //   jd     장단줄 한 분박               값 = 그리기 배율(기본 1)
@@ -231,7 +232,15 @@
     // 이 값이 #jangdanPalette 전용 CSS였는데, 같은 기호가 가사 팔레트에도 나오면서 거기선
     // 큰 원 덩어리로 보였다 — 창이 아니라 기호에 딸린 사실이라 사전으로 옮겼다.
     { id: "다", ko: "다", cat: "장구", box: "square", chip: 0.27, at: { jd: 0.15, lyric: 0.23 } },
-    { id: "더러러러", ko: "더러러러", cat: "장구", box: "square", at: { jd: 1, lyric: 0.65 } }
+    { id: "더러러러", ko: "더러러러", cat: "장구", box: "square", at: { jd: 1, lyric: 0.65 } },
+
+    // 국립국악원 『편종·편경·방향 정악보』 13쪽, 정대업(33쪽)·낙양춘(81쪽).
+    // 두 줄 늘임표와 점 위치는 입력할 때 구별하기 위한 이름이다.
+    // 정간 경계의 반복표는 같은음표(repeat)와 다르며 분박이나 소리를 추가하지 않는다.
+    { id: "fermata-long", ko: "겹늘임표", at: { att: 1.13 }, hint: "가로획이 두 줄인 늘임표" },
+    { id: "length-dot-top", ko: "길이표·점위", at: { att: 1.45 }, hint: "덧길이·반길이표의 점이 위에 있는 모양" },
+    { id: "length-dot-bottom", ko: "길이표·점아래", at: { att: 1.45 }, hint: "덧길이·반길이표의 점이 아래에 있는 모양" },
+    { id: "repeat-section", ko: "반복표", at: { edge: 1 }, hint: "반복 구간 양쪽의 경계 바로 위 정간에 넣습니다. 재생 순서는 그대로입니다." }
   ];
 
   // 가사줄 팔레트에 올릴 기호와 그 차례. 사전 순서와 따로 두는 건 같은 기호가 선율
@@ -264,9 +273,9 @@
 
   // 선율 자리에 놓이는 기호 = 예전 ORN_LIST. c는 자리 조합에서 나온다.
   const ornList = LIST
-    .filter(function (s) { return has(s.at, "att") || has(s.at, "cell") || has(s.at, "tempo"); })
+    .filter(function (s) { return has(s.at, "att") || has(s.at, "cell") || has(s.at, "tempo") || has(s.at, "edge"); })
     .map(function (s) {
-      const c = has(s.at, "tempo") ? "tempo"
+      const c = has(s.at, "edge") ? "edge" : has(s.at, "tempo") ? "tempo"
         : (has(s.at, "att") && has(s.at, "cell")) ? "both"
         : has(s.at, "cell") ? "with" : "wo";
       return { s: s.id, k: s.ko, c: c };

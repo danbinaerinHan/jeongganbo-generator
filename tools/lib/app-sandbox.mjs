@@ -78,6 +78,8 @@ export async function loadApp(names, fields, prelude) {
   await import("../../js/symbols-registry.js");
   const SYM_REG = globalThis.JGB_SYM;
 
+  // 악보와 재생에서 공통으로 쓰는 토큰 분류. 경계 기호는 박을 나누지 않는다.
+  if (!names.includes("occupiesBeat")) names = [...names, "occupiesBeat"];
   const parts = names.map(function (n) {
     return n.startsWith("const:") ? takeConst(n.slice(6)) : takeFn(n);
   });

@@ -417,7 +417,7 @@
   .palette .prow { display: flex; align-items: center; gap: 1px; margin-bottom: 3px; }
   .palette .prow:last-child { margin-bottom: 0; }
   .palette .prow.headrow { margin-bottom: 4px; }
-  /* '특수' 줄(쉼표·이음·숨표·하하배임)은 음계 표 맨 위라 구분선을 위가 아닌 아래로 둔다 */
+  /* '특수' 줄(하하배임)은 음계 표 맨 위라 구분선을 위가 아닌 아래로 둔다 */
   .palette .prow.symrow { border-bottom: 1px dashed var(--line);
                           padding-bottom: 6px; margin-bottom: 6px; }
   .palette .plabel { flex: 0 0 32px; font-size: 10px; font-weight: 700; color: var(--accent);
@@ -964,26 +964,9 @@
   .rb-cap label { cursor: inherit; }
   .rb-items { display: flex; align-items: center; justify-content: center; gap: 3px;
               flex: 1 1 auto; }
-  /* 고른 구간이 있을 때만 뜨는 안내 한 줄('정간 편집' 그룹 아래) — [선택] 모드가 무엇을
-     위한 것인지 그 자리에서 말해 주는 글줄이다(2026-08-26).
-     ★ **왼쪽 도킹에서만 뜬다.** 가로 배치(위쪽·에디터 독)에서는 기능바 바로 옆이 아니라
-       바로 위/아래가 악보라, 이 줄이 나타나는 순간 기능바가 44px 높아지며 **악보가
-       내려앉는다** — 그 일이 드래그 도중(둘째 칸으로 번질 때)에 일어나므로 손끝 아래의
-       칸이 어긋나 구간이 엉뚱하게 잡힌다(실측: 72 → 116px). 왼쪽 도킹은 악보가 옆에 있어
-       열이 높아져도 악보가 안 움직이므로 이 문제가 없다. 가로 배치에서는 [선택] 툴팁이
-       같은 말을 진다.
-     · 폭은 그룹 버튼 두 개(58×2+gap)에 맞춰 묶는다 — 이 줄 때문에 그룹이 넓어지면
-       기능바 한 줄 폭이 달라져 .rb-break 문턱(1010px)을 다시 재야 한다. */
-  .rb-selhint { display: none; max-width: 122px; margin: 4px auto 0;
-                font-size: 9.5px; line-height: 1.35; color: var(--muted);
-                text-align: center; white-space: normal; word-break: keep-all; }
-  body.ribbon-left .rb-selhint.on { display: block; }
+  /* 선택 수는 기능바에서 읽고, 좁은 화면과 긴 안내는 악보를 밀지 않도록 띄운다. */
+  .rb-selhint { display: none; }
   .rb-selhint b { color: var(--accent); font-weight: 700; }
-  /* 위쪽 한 줄 기능바(지금 직접 입력의 기본)에서는 이 줄을 **말풍선으로 띄운다**(2026-10-02).
-     글줄로 붙이면 기능바가 높아져 드래그 도중 악보가 내려앉으므로(위 주석) 한동안 아예 숨겨져
-     있었다 — 그래서 구간을 골라도 무엇을 할 수 있는지가 어디에도 안 떴다. absolute라 자리를
-     안 먹고, pointer-events:none이라 그 밑 악보를 가리지도 않는다. 선택자에 #melodyRibbon을
-     넣은 건 아래 '숨김' 규칙(ID 하나 + 클래스 둘)을 이기려는 것. */
   body.ribbon-left #melodyRibbon .ribbon-group:has(#melSelHint) { position: relative; }
   body.ribbon-left #melodyRibbon .rb-selhint.on {
     display: block; position: absolute; top: calc(100% + 8px); left: 0; z-index: 30;
@@ -991,6 +974,12 @@
     font-size: 11.5px; line-height: 1.45; text-align: left; color: var(--ink);
     background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
     box-shadow: var(--ui-shadow); pointer-events: none;
+  }
+  @media (min-width: 1040px) {
+    body.ribbon-left #melodyRibbon .rb-selhint.on.count {
+      position: static; align-self: center; background: var(--accent-soft); font-size: 12px;
+      font-variant-numeric: tabular-nums; padding: 5px 8px; border: 0; box-shadow: none; pointer-events: auto;
+    }
   }
   /* [선택]이 저절로 켜질 때 한 번 번진다(app.js refreshCursorBtns) — 되풀이하지 않는다 */
   .cursor-btn.mode-ping { animation: modePing .9s ease-out 1; }
@@ -1218,12 +1207,45 @@
   body.ribbon-left #paletteDockBody #paletteWrap { overflow-x: auto; }
   /* 팔레트 외곽과 기호 칸은 같은 규격을 사용한다. 음계 표의 열 관계는 유지한다. */
   body.ribbon-left #paletteDockBody .palette { box-sizing: border-box; width: 100%; min-width: 0; padding: 8px; border-radius: 6px; }
-  body.ribbon-left #paletteDockBody #notePalette:not(.orn-view) { width: max-content; min-width: 100%; }
-  body.ribbon-left #paletteDockBody .ornrow {
-    grid-template-columns: repeat(auto-fill, 66px); justify-content: center; gap: 4px;
+  body.ribbon-left #paletteDockBody #notePalette:has(.piano-kb) { width: max-content; min-width: 100%; }
+  /* 12율의 마지막 세 음도 기본 폭 안에 둔다. 표를 확대했을 때는 가로 스크롤을 허용한다. */
+  body.ribbon-left #notePalette.yul-grid { container: pitches / inline-size; }
+  body.ribbon-left .yul-grid .prow:not(.symrow) {
+    display: grid; grid-template-columns: 32px repeat(var(--pitch-count), minmax(21px, 1fr));
+    gap: 1px; margin-bottom: 0;
   }
-  body.ribbon-left #paletteDockBody .ornchip { width: 66px; height: 54px; }
-  body.ribbon-left #paletteDockBody .ornchip .ocap { font-size: 10px; line-height: 1.2; }
+  body.ribbon-left .yul-grid .prow + .prow:not(.headrow) { border-top: 1px solid var(--line); }
+  body.ribbon-left .yul-grid .phead { padding: 4px 0 8px; font: inherit; font-size: 12px; font-weight: 600; }
+  body.ribbon-left .yul-grid .plabel { font-size: 11px; letter-spacing: 0; }
+  body.ribbon-left .yul-grid .symrow .pi.has-cap { flex: 0 0 auto; flex-direction: row; height: 32px; gap: 6px; padding: 0 6px; }
+  body.ribbon-left #paletteDockBody .yul-grid .symrow .pch-cap { font: inherit; font-size: 12px; }
+  body.ribbon-left .yul-grid .pi.has-cap { height: 44px; min-width: 0; }
+  body.ribbon-left .yul-grid .pi .pch-ko { font-family: inherit; }
+  @container pitches (max-width: 436px) {
+    body.ribbon-left .yul-grid .pi .pch-ko, body.ribbon-left .yul-grid .pi .pch-prefix { display: none; }
+    body.ribbon-left .yul-grid .pi .pch { font-size: 18px !important; }
+  }
+  body.ribbon-left #paletteDockBody .ornrow {
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 4px;
+  }
+  body.ribbon-left #paletteDockBody .ornchip {
+    width: 100%; height: auto; min-height: 59px; padding: 5px 2px; gap: 4px;
+    border: 1px solid transparent; border-radius: 6px;
+  }
+  body.ribbon-left #paletteDockBody .ornchip:hover { border-color: var(--line); }
+  body.ribbon-left #paletteDockBody .ornchip .ocap {
+    font-size: 12px; line-height: 1.3; color: var(--ink); letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+  }
+  body.ribbon-left #paletteDockBody .orn-sec b { font-family: inherit; line-height: 1.4; font-size: 13px; letter-spacing: 0; }
+  body.ribbon-left #paletteDockBody .orn-sec span { font-size: 11px; white-space: normal; }
+  body.ribbon-left #paletteDockBody .sym-search { margin: 0 0 12px; gap: 6px; }
+  body.ribbon-left #paletteDockBody .sym-search input,
+  body.ribbon-left #paletteDockBody .sym-search select { height: 32px; padding: 4px 7px; font-size: 12px; }
+  body.ribbon-left #paletteDockBody .sym-category { flex: 0 0 88px; width: 88px; }
+  body.ribbon-left #paletteDockBody .sym-search-x { display: none; }
+  body.ribbon-left #paletteDockBody .sym-search-input:not(:placeholder-shown) + .sym-search-x { display: block; }
+  body.ribbon-left #paletteDockBody .pi .pch-cap { font-size: 10px; }
   body.ribbon-left #paletteDockBody #jangdanRow { height: auto; }
   body.ribbon-left #paletteDockBody #jangdanPaletteWrap { min-width: 0; overflow: visible; }
   body.ribbon-left #paletteDockBody #jangdanPalette { height: auto; }
@@ -1246,7 +1268,24 @@
     border: none; border-bottom: 2px solid transparent; border-radius: 0;
     background: none; transform: none; box-shadow: none;
   }
-  body.ribbon-left #paletteDockBody .pal-view.active { color: var(--ink); border-bottom-color: var(--accent); }
+  body.ribbon-left #paletteDockBody .pal-view.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+  #melInputPos { margin-left: auto; align-self: center; color: var(--accent); font: inherit; font-size: 12px;
+    background: transparent; border: 0; border-radius: 5px; padding: 5px; cursor: pointer;
+    font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #melInputPos:disabled { color: var(--muted); cursor: default; font-weight: 400; }
+  #melInputPos:enabled:hover, #rangePitch button:hover { background: var(--hover); }
+  #rangePitch:not([hidden]) { display: flex; align-items: center; gap: 4px; font-size: 12px;
+    padding-left: 8px; border-left: 1px solid var(--line); }
+  #rangePitch button { padding: 0 6px; min-width: 28px; height: 29px; font: inherit; font-size: 16px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 5px; cursor: pointer; }
+  #rangePitch #rangePlay { font-size: 12px; color: var(--accent); font-weight: 600; margin-right: 6px; }
+  #melMarks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+  #melMarks button { display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    font: inherit; font-size: 12px; font-weight: 500; height: 34px; padding: 0 3px;
+    border: 1px solid var(--line); border-radius: 6px; background: var(--soft); color: var(--ink);
+    cursor: pointer; white-space: nowrap; }
+  #melMarks button:hover { background: var(--hover); border-color: var(--accent); }
+  #melMarks b { font: 500 17px/1 sans-serif; }
   body.ribbon-left #paletteDockBody .pal-view:hover { background: var(--hover); }
   body.ribbon-left #paletteDockBody .pal-tools { margin: 0 0 8px; }
   body.ribbon-left #paletteDockBody .yul-tools { width: 100%; gap: 8px 10px; }
@@ -2168,6 +2207,7 @@
      팔레트 안에서만 반전해 흰 선으로 그린다. 악보(흰 종이)의 기호는 #sheet svg image라
      이 규칙에 안 걸려 그대로 검정으로 남는다(인쇄·PNG도 안 바뀜). */
   body.dark .palette img { filter: invert(1); }
+  body.dark .palette .symrow img { mix-blend-mode: screen; }
   /* 가사 기호 팔레트(#lyricsSymRow)도 같은 검은 선 그림 — .palette 밖이라 따로 걸어야 한다 */
   body.dark .lyric-sym-pal img { filter: invert(1); }
   /* 도움말 도해의 시김새 이미지도 같은 이유로 다크에선 흰 선으로 반전 */
@@ -2190,7 +2230,7 @@
     #topBar, #sidebar, #editorDock, #leftDock, #leftDockResizer, #melodyRibbon, .direct-win,
     .float-bar, .side-open, #helpModal, #welcomeModal, #tourLayer { display: none !important; }
     #main, #sheetArea { display: block; padding: 0; overflow: visible; background: #fff; }
-    #sheet { transform: none !important; display: block; gap: 0; }
+    #sheet { transform: none !important; translate: none !important; display: block; gap: 0; }
     .page { box-shadow: none; page-break-after: always; }
     .page:last-child { page-break-after: auto; }
     /* 인쇄 크기는 여기서 정하지 않는다 — 종이 크기를 고를 수 있게 되면서 app.js의 render()가
@@ -2710,6 +2750,78 @@
     body.ribbon-left #melodyRibbon .ribbon-btn { padding: 4px 3px; gap: 2px; }
     body.ribbon-left #melodyRibbon .ribbon-btn span { font-size: 11px; }
     #melodyRibbon #gakInsertN { width: 34px; }
+  }
+
+  /* 재생 모드에서는 입력 도구와 선택을 잠시 가린다. 돌아가면 이전 편집 상태가 그대로 보인다. */
+  body.ribbon-left.listen-mode #main { grid-template-columns: 0 0 minmax(0, 1fr); }
+  body.ribbon-left.listen-mode :is(#leftDock, #leftDockResizer, #paletteToggle, #sidebar, #sidebarOpen),
+  body.ribbon-left.listen-mode #melodyRibbon > :not(:has(.mouse-mode-tabs), #listenTools) { display: none; }
+  body.listen-mode #sheet { user-select: none; -webkit-user-select: none; }
+  body.listen-mode #sheet svg * { pointer-events: none; }
+  body.listen-mode #sheet rect.no-print:not(.play-hi, [data-play-gak]) { display: none; }
+  body.listen-mode #sheet [data-play-gak] { pointer-events: all; cursor: pointer !important; }
+  body.listen-mode #sheet rect[data-play-gak]:not(.play-from-number) { touch-action: pinch-zoom; }
+  @media screen {
+    body.listen-mode #sheet .gak-num[data-play-gak] { fill: #8a4d34; font-weight: 600; }
+    body.listen-mode #sheet rect.listen-loop-cell {
+      fill: #219776; fill-opacity: .16; stroke: #147d67; stroke-width: .24; stroke-opacity: .85;
+    }
+  }
+  @media screen and (hover: hover) {
+    body.listen-mode #sheet rect[data-play-gak]:not(.listen-loop-cell):hover {
+      fill: var(--play-now); fill-opacity: .12; stroke: var(--play-now); stroke-width: .22;
+    }
+  }
+  body.listen-mode #sheet .play-hi { fill: #e75c40; fill-opacity: .25; }
+  body.listen-mode:has(#listenLoop:not([hidden])) #sheet .play-hi {
+    fill: #ff714d; fill-opacity: .44; stroke: #c03a20; stroke-width: .5;
+  }
+  #listenTools:not([hidden]) {
+    display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 auto;
+    font-size: 12px; color: var(--ink); padding-left: 10px; border-left: 1px solid var(--line);
+  }
+  #listenTools button, #listenTools label {
+    display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: 500;
+    white-space: nowrap; cursor: pointer; color: inherit;
+  }
+  #listenTools button { padding: 5px 8px; min-height: 30px; background: transparent;
+    border-radius: 5px; border: 1px solid var(--line); }
+  #listenTools button:hover { background: var(--hover); }
+  #listenLoop:not([hidden]) {
+    display: inline-flex; align-items: center; gap: 7px; padding-left: 8px;
+    color: #11654f; border-radius: 6px; background: #e6f4ee;
+    white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  body.dark #listenLoop { color: #a1ebd1; background: #173c35; }
+  #listenTools #listenLoopClear {
+    border-color: currentColor; border-color: color-mix(in srgb, currentColor 38%, transparent);
+    font-weight: 600;
+  }
+  #listenTools #listenLoopClear:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+  #listenTools label input { margin: 0; accent-color: var(--accent); }
+  #listenExit kbd { font: 11px var(--mono); color: var(--muted); }
+  #listenProgress { min-width: 0; flex: 1 1 0; }
+  #listenHint { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  body.play-on #listenHint { display: none; }
+  #listenProgress #playSeek { background: transparent; padding: 0; border: 0; gap: 8px; }
+  #listenProgress #playSeekGak { min-width: 7.4em; text-align: center; white-space: nowrap; font-weight: 650; font-variant-numeric: tabular-nums; }
+  #listenProgress #playSeekRange { min-width: 42px; accent-color: var(--play-now); }
+  @media (max-width: 1260px) {
+    #listenTools:has(#listenLoop:not([hidden])) { flex: 1 1 100%; border: 0; padding: 0 3px; gap: 8px; }
+  }
+  @media (max-width: 1010px) {
+    #listenTools:not([hidden]) { flex: 1 1 100%; border: 0; padding: 0 3px; gap: 8px; }
+  }
+  @media (max-width: 885px) {
+    #listenTools:has(#listenLoop:not([hidden])) { flex-wrap: wrap; justify-content: center; gap: 5px 10px; }
+    #listenTools:has(#listenLoop:not([hidden])) #listenProgress { order: 1; flex: 1 1 100%; text-align: center; }
+  }
+  @media (max-width: 650px) {
+    #listenTools:not([hidden]) { flex-wrap: wrap; justify-content: center; gap: 5px 10px; }
+    #listenLoop { order: 1; }
+    #listenTools button { padding: 4px 6px; }
+    #listenProgress { order: 1; flex: 1 1 100%; text-align: center; }
+    #listenHint { font-size: 12px; }
   }
 
   /* ---------- 끼워 보기(editor.html?embed=1, app.js startEmbed) ----------

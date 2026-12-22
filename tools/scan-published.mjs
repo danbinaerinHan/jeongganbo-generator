@@ -152,8 +152,7 @@ const parseMelodyOffsets = app.fn("parseMelodyOffsets");
 // **같은 사전에서 같은 방식으로** 다시 만든다 — 사본을 적는 것이 아니다.
 const ORN_CAT = {};
 (globalThis.JGB_SYM.ornList || []).forEach((o) => { ORN_CAT[o.s] = o.c; });
-const liveToks = (row) => tokenizeNotes(row).filter((tk) =>
-  !tk.breath && !(tk.sym && ORN_CAT[tk.sym] === "tempo"));
+const liveToks = (row) => tokenizeNotes(row).filter(app.fn("occupiesBeat"));
 const groupsOf = (row) => groupRowTokens(liveToks(row));
 // 붙임 시김새가 낀 그룹이 있으면 손대지 않는다(위 ★). 쉼표·이음은 ORN_CAT에 없어 그대로 다룬다.
 const hasOrn = (row) => groupsOf(row).some((g) => g.main.sym != null && ORN_CAT[g.main.sym]);
