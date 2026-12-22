@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/styles.css?v=stage1">
 <link rel="stylesheet" href="css/listen.css?v=stage1">
 <link rel="stylesheet" href="css/brand-title.css?v=1">
-<link rel="stylesheet" href="css/listen-choose.css?v=valley2">
+<link rel="stylesheet" href="css/listen-choose.css?v=giyeong1">
 </head>
 <body class="listen choose">
 <header id="topBar">
@@ -31,11 +31,23 @@
   <nav aria-label="우물사이"><a href="index.html">첫 화면</a><a href="index.html#edit">정간보 편집</a><a href="browse.html">공유마당</a></nav>
 </header>
 <main>
+  <!-- 〈기영회도〉의 비단 바탕을 밝히고 난간 주변 악사들의 옷과 악기에 남은 담채를 살린다. -->
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <filter id="ensembleWash" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+        <feComponentTransfer>
+          <feFuncR type="linear" slope="1.355" intercept="-.10"/>
+          <feFuncG type="linear" slope="1.645" intercept="-.10"/>
+          <feFuncB type="linear" slope="2.08" intercept="-.10"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
   <h1><span class="brand-title"><span>합주 감상</span><svg aria-hidden="true" width="4.1610em" height="0.8240em" viewBox="0 0 4161 824"><path fill="currentColor" d="M142 645V703H673V645ZM39 795V504H142V553H673V504H776V795ZM896 250C896 269 890 286 877 300C863 313 847 320 827 320C805 320 789 313 776 300C763 286 757 269 757 250C757 231 763 214 776 201C789 187 805 180 827 180C847 180 863 187 877 201C890 214 896 231 896 250ZM718 456H615V29H718ZM293 73H485V170H0V73H190V0H293ZM243 393C262 393 279 389 296 379C311 370 319 356 319 335C319 317 311 302 296 293C279 284 262 279 243 279C223 279 206 284 190 293C174 302 166 317 166 335C166 356 174 370 190 379C206 389 223 393 243 393ZM68 334C68 315 72 296 80 277C87 260 98 245 114 232C128 219 147 208 169 201C190 193 214 189 243 189C270 189 295 193 317 201C339 208 356 219 372 232C386 245 398 260 406 277C413 296 417 315 417 334C417 355 413 373 406 391C398 409 386 425 372 437C356 451 339 461 317 468C295 476 270 480 243 480C214 480 190 476 169 468C147 461 128 451 114 437C98 425 87 409 80 391C72 373 68 355 68 334ZM1717 174H1424L1746 362L1683 436L1383 262L1082 436L1019 362L1341 174H1048V77H1717ZM965 582V485H1800V582ZM1454 679C1454 698 1447 716 1434 729C1420 744 1403 751 1383 751C1361 751 1345 744 1331 729C1318 716 1311 698 1311 679C1311 659 1318 643 1331 628C1345 615 1361 607 1383 607C1403 607 1420 615 1434 628C1447 643 1454 659 1454 679ZM1873 708ZM2998 436H2895V29H2998ZM2329 795V494H3066V795ZM2432 591V698H2963V591ZM3177 240C3177 260 3170 276 3157 290C3144 303 3127 310 3107 310C3086 310 3069 303 3056 290C3043 276 3037 260 3037 240C3037 221 3043 204 3056 191C3069 177 3086 171 3107 171C3127 171 3144 177 3157 191C3170 204 3177 221 3177 240ZM2717 68V417H2614V165H2280V68ZM3558 640C3558 654 3561 666 3568 677C3574 688 3581 698 3592 706C3602 715 3614 721 3629 725C3642 730 3657 732 3673 732C3688 732 3703 730 3717 725C3731 721 3742 715 3753 706C3763 698 3771 688 3778 677C3784 666 3787 654 3787 640C3787 626 3784 615 3778 603C3771 592 3763 583 3753 574C3742 566 3731 559 3717 555C3703 551 3688 548 3673 548C3657 548 3642 551 3629 555C3614 559 3602 566 3592 574C3581 583 3574 592 3568 603C3561 615 3558 626 3558 640ZM3459 640C3459 614 3465 590 3477 566C3487 544 3503 525 3522 507C3542 492 3564 479 3590 469C3615 461 3643 456 3673 456C3702 456 3729 461 3755 469C3780 479 3803 492 3823 507C3842 525 3858 544 3869 566C3880 590 3886 614 3886 640C3886 667 3880 691 3869 714C3858 737 3842 756 3823 773C3803 789 3780 802 3755 811C3729 820 3702 824 3673 824C3643 824 3615 820 3590 811C3564 802 3542 789 3522 773C3503 756 3487 737 3477 714C3465 691 3459 667 3459 640ZM4161 245C4161 265 4155 281 4142 295C4128 308 4112 315 4092 315C4070 315 4054 308 4041 295C4028 281 4022 265 4022 245C4022 226 4028 209 4041 196C4054 182 4070 175 4092 175C4112 175 4128 182 4142 196C4155 209 4161 226 4161 245ZM3983 494H3880V29H3983ZM3508 48 3789 349 3716 422 3508 199 3309 422 3236 349Z"/></svg></span></h1>
   <div class="choices">
     <a class="choice concert" href="concert.html" aria-labelledby="concertAction" aria-describedby="concertWhen concertDesc">
       <picture class="preview" aria-hidden="true">
-        <source media="(max-width:700px), (max-height:500px)" srcset="assets/brand/listen/concert-mark.svg?v=2">
+        <source media="(max-width:700px), (max-height:560px)" srcset="assets/brand/listen/concert-mark.svg?v=2">
         <img src="assets/brand/listen/concert-scene.svg?v=2" width="300" height="144" alt="">
       </picture>
       <div class="details">
@@ -47,7 +59,7 @@
     </a>
     <a class="choice stems" href="listen-audio.html?mix=stems" aria-labelledby="stemTitle stemAction" aria-describedby="stemWhen stemDesc">
       <picture class="preview" aria-hidden="true">
-        <source media="(max-width:700px), (max-height:500px)" srcset="assets/brand/listen/tempo-mark.svg?v=2">
+        <source media="(max-width:700px), (max-height:560px)" srcset="assets/brand/listen/tempo-mark.svg?v=2">
         <img src="assets/brand/listen/tempo-scene.svg?v=2" width="300" height="144" alt="">
       </picture>
       <div class="details">
@@ -59,6 +71,9 @@
     </a>
   </div>
 </main>
+<footer class="listen-credit">
+  <a href="https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=2371&amp;schM=view&amp;searchId=search" target="_blank" rel="noopener noreferrer">국립중앙박물관 · 〈기영회도〉</a> 부분 · <a href="https://www.kogl.or.kr/info/licenseType1.do" target="_blank" rel="noopener noreferrer">공공누리 제1유형</a>
+</footer>
 <script src="js/doc-brand.js"></script>
 </body>
 </html>
