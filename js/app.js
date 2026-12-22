@@ -1,5 +1,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
+  const notifyEditor = msg => window.alert(window.JGB_EDITOR_EN.text(msg));
+  const confirmEditor = msg => window.confirm(window.JGB_EDITOR_EN.text(msg));
   const NS = "http://www.w3.org/2000/svg";
   const CJK = "'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 
@@ -1669,7 +1671,7 @@
   // 곡마다 달라지는 '내용'만 지운다. 앱 전체 되돌리기(Cmd/Ctrl+Z)가 render()마다 스냅샷을
   // 찍어두므로 이 초기화도 그걸로 되돌릴 수 있다.
   function resetAllContent() {
-    if (!confirm("선율·장단·곁줄·텍스트·정간 서식을 모두 삭제하시겠습니까? 용지와 배치 설정은 유지됩니다.")) return;
+    if (!confirmEditor("선율·장단·곁줄·텍스트·정간 서식을 모두 삭제하시겠습니까? 용지와 배치 설정은 유지됩니다.")) return;
     // 모든 파트의 내용을 지운다(악기 편성 자체는 레이아웃처럼 남긴다) — 전역 작업 사본은
     // hydrate가 빈 활성 파트를 따라간다. 먼저 stash: 지우지 않는 것(악기)까지 낡은 값으로
     // 되돌리지 않게 사본을 목록에 한 번 맞춰 두고 지운다.
@@ -1789,7 +1791,7 @@
     modal.style.display = "flex";
     $("ndCreate").onclick = function () {
       if ($("ndStaffForm").hidden && !dgWizard.refresh(true)) { $("ndDaegang").focus(); return; }
-      if (fromNewDoc && !confirm("새 문서를 만드시겠습니까? 현재 문서의 제목, 배치 설정 및 악보 내용이 모두 초기화됩니다.")) return;
+      if (fromNewDoc && !confirmEditor("새 문서를 만드시겠습니까? 현재 문서의 제목, 배치 설정 및 악보 내용이 모두 초기화됩니다.")) return;
       const answers = {
         beats: Math.max(1, parseInt($("ndBeats").value) || 12),
         daegang: $("ndDaegang").value.trim() || DAEGANG_PRESET[+$("ndBeats").value] || "",
@@ -1876,7 +1878,7 @@
   // 제목·레이아웃까지 포함해 모두 처음 상태(localStorage 없는 첫 실행과 동일)로 되돌린다.
   function startNewDocument() {
     openNewDocWizard(function (answers) {
-      if (confirm("현재 악보를 임시 저장하시겠습니까?")) snapSave();
+      if (confirmEditor("현재 악보를 임시 저장하시겠습니까?")) snapSave();
       localStorage.setItem(NEWDOC_PENDING_KEY, JSON.stringify(answers));
       localStorage.removeItem(LS_KEY);
       location.reload();
@@ -2236,7 +2238,7 @@
     });
     if (hasNotes && defBeats() !== p.beats) {
       const label = (p.group ? p.group + " " : "") + p.name;
-      if (!confirm("‘" + label + "’은 한 각이 " + p.beats + "정간입니다.\n" +
+      if (!confirmEditor("‘" + label + "’은 한 각이 " + p.beats + "정간입니다.\n" +
                    "현재 악보의 정간 수(" + defBeats() + "정간)를 변경하면 입력한 선율의 정간 배치가 달라집니다.\n" +
                    "정간 수를 변경하시겠습니까?")) {
         return;
@@ -2458,6 +2460,7 @@
       "font-family:inherit;line-height:1;font-size:" + (h * 0.36) + "px;";
     card.appendChild(cap); card.appendChild(inp);
     area.appendChild(card);
+    window.JGB_EDITOR_EN?.watch?.(card);
     if (domain === "mel") wireHanjaPaste(inp);
     cellEditor = card; cellEditInput = inp; cellEditDomain = domain;
     cellEditGi = gi; cellEditCi = ci;
@@ -2822,7 +2825,7 @@
       sel.appendChild(noneOpt);
       ORN_ADD_ALL.forEach(function (o) {
         const opt = document.createElement("option");
-        opt.value = o.s; opt.textContent = o.k;
+        opt.value = o.s; window.JGB_PAL_EN.shortcut(opt, o.k);
         if (ornAddMap[i] === o.s) opt.selected = true;
         sel.appendChild(opt);
       });
@@ -3423,6 +3426,7 @@
       // 캡션이 '입력 글자'만 지고 있으므로 뜻·쓰는 법은 툴팁이 진다(s.tip). paletteChip에
       // 인자를 하나 더 붙이는 대신 여기서 갈아끼운다 — 이 줄 칩만 쓰는 규칙이라서.
       if (s.tip) chip.title = s.tip;
+      if (s.ins === "하하배임") window.JGB_PAL_EN.note(chip, "임", -3, s.ins);
       rowEl.appendChild(chip);
     });
     wrap.appendChild(rowEl);
@@ -3460,7 +3464,9 @@
       "낮게": "한음내려", "겹요성표": "요성표", "반복표": "도돌이표 낙양춘",
       "길이표·점위": "덧길이표 반길이표 점위", "길이표·점아래": "덧길이표 반길이표 점아래" };
   function symSearchHay(ch) {
-    return [ch.ko, ch.id, toChoseong(ch.ko), SYM_SEARCH_ALIASES[ch.ko], (SYM_INSTRUMENTS[ch.ko] || []).join(" ")]
+    const instruments = SYM_INSTRUMENTS[ch.ko] || [];
+    return [ch.ko, ch.id, toChoseong(ch.ko), SYM_SEARCH_ALIASES[ch.ko], instruments.join(" "),
+            window.JGB_PAL_EN.search(ch), instruments.map(window.JGB_LANG.name).join(" ")]
       .join(" ").toLowerCase();
   }
 
@@ -3638,6 +3644,7 @@
     const cap = document.createElement("span");
     cap.className = "ocap"; cap.textContent = ch.ko;
     item.appendChild(cap);
+    window.JGB_PAL_EN.symbol(item, ch, lane.token(ch));
     item.addEventListener("mousedown", function (e) { e.preventDefault(); });   // 편집 중인 칸의 포커스 유지
     item.addEventListener("click", function () {
       restoreCellFromSearch(lane.domain);
@@ -3945,6 +3952,7 @@
         west.textContent = westName(midi);
         key.appendChild(west);
         key.title = "‘" + label + "’ 입력 (" + westName(midi) + ")";
+        window.JGB_PAL_EN.note(key, base, oct, label);
         (function (txt, m) {
           key.addEventListener("mousedown", function (e) { e.preventDefault(); });
           key.addEventListener("click", function () {
@@ -3996,6 +4004,7 @@
     const jo = JO_PRESETS[$("joPreset").value];
     const cols = jo ? jo.notes : SCALE;
     wrap.style.setProperty("--pitch-count", cols.length);
+    window.JGB_PAL_EN.registerBar(wrap);
 
     // 열 머리글 (음계: 황~응 또는 조 구성음)
     const head = document.createElement("div");
@@ -4016,6 +4025,7 @@
     OCT_ROWS.forEach(function (row) {
       const rowEl = document.createElement("div");
       rowEl.className = "prow";
+      window.JGB_PAL_EN.registerRow(rowEl, row.oct);
       const lab = document.createElement("span");
       lab.className = "plabel";
       lab.textContent = row.label;
@@ -4031,6 +4041,7 @@
         const semis = SCALE.indexOf(base) + row.oct * 12;
         const chip = paletteChip(label, null, label, fallback, dim, caption, semis);
         chip.setAttribute("aria-label", label);
+        window.JGB_PAL_EN.note(chip, base, row.oct, label);
         // 좁은 패널에서는 음역은 행 머리에 한 번만, 각 칸에는 율명만 쓴다.
         if (mode === "hangul") {
           const ch = chip.querySelector(".pch");
@@ -7787,7 +7798,7 @@
   }
   function removePart(i) {
     if (parts.length <= 1) return;   // 마지막 하나는 못 지운다(문서는 늘 파트 1개 이상)
-    if (!confirm("'" + partLabel(parts[i], i) + "' 파트를 삭제하시겠습니까? 해당 파트의 선율·곁줄·정간 서식도 삭제됩니다. ⌘/Ctrl+Z로 복원할 수 있습니다.")) return;
+    if (!confirmEditor("'" + partLabel(parts[i], i) + "' 파트를 삭제하시겠습니까? 해당 파트의 선율·곁줄·정간 서식도 삭제됩니다. ⌘/Ctrl+Z로 복원할 수 있습니다.")) return;
     if (cellEditInput) commitCellEditor(false);
     stashActivePart();
     const wasActive = (i === activePart);
@@ -7896,18 +7907,21 @@
     box.style.display = many ? "" : "none";
     if (!many) return;
     const scoreOn = $("scoreView").checked;
-    $("viewLbl").textContent = scoreOn ? "총보" : partLabel(parts[activePart], activePart);
+    const partName = (part, i) => part.name?.trim() || !window.JGB_LANG.en
+      ? partLabel(part, i) : window.JGB_LANG.name(partLabel(part, i)).replace(/^파트 /, "Part ");
+    const full = window.JGB_LANG.text("총보", "Full score");
+    $("viewLbl").textContent = scoreOn ? full : partName(parts[activePart], activePart);
     const pop = $("viewPop");
     pop.innerHTML = "";
     const bt = document.createElement("button");
-    bt.type = "button"; bt.textContent = "총보";
+    bt.type = "button"; bt.textContent = full;
     bt.className = scoreOn ? "sel" : "";
     bt.addEventListener("click", function () { setScoreView(true); });
     pop.appendChild(bt);
     pop.appendChild(document.createElement("hr"));
     parts.forEach(function (p, i) {
       const b = document.createElement("button");
-      b.type = "button"; b.textContent = partLabel(p, i);
+      b.type = "button"; b.textContent = partName(p, i);
       b.className = (!scoreOn && i === activePart) ? "sel" : "";
       b.addEventListener("click", function () {
         setScoreView(false);
@@ -8490,13 +8504,13 @@
     if (btn) { btn.disabled = true; btn.textContent = "MEI 만드는 중…"; }
     vrvReady().then(function (tk) {
       if (btn) { btn.disabled = false; btn.textContent = "MEI 파일"; }
-      if (!tk) { alert("MEI로 내보내려면 오선보 조판기가 있어야 하는데 불러오지 못했습니다."); return; }
+      if (!tk) { notifyEditor("MEI로 내보내려면 오선보 조판기가 있어야 하는데 불러오지 못했습니다."); return; }
       let mei = "";
       try {
         if (!tk.loadData(buildMusicXml())) throw new Error("조판기가 이 악보를 읽지 못했습니다");
         mei = tk.getMEI({});
       } catch (err) {
-        alert("MEI로 내보내지 못했습니다 — " + ((err && err.message) || err));
+        notifyEditor("MEI로 내보내지 못했습니다 — " + ((err && err.message) || err));
         return;
       }
       track("export_mei");
@@ -9165,7 +9179,7 @@
     entrySource = source;
     const frame = document.createElement("iframe");
     frame.title = "오선보 음표와 가사 입력";
-    frame.src = "staff-input.html?dock=1";
+    frame.src = window.JGB_LANG.url("staff-input.html?dock=1");
     entryFrame = frame;
     $("entryFrameInfo").textContent = "준비 중…";
     $("entryDone").disabled = true;
@@ -9532,11 +9546,11 @@
           return b + m.filter(function (n) { return !n.rest; }).length;
         }, 0);
       }, 0);
-      if (!notes) { alert("정간에 율명을 적으면 오선보를 뽑을 수 있습니다."); return null; }
+      if (!notes) { notifyEditor("정간에 율명을 적으면 오선보를 뽑을 수 있습니다."); return null; }
       return sc;
     } catch (err) {
       console.error("오선보를 만들지 못했습니다:", err);
-      alert("이 악보를 오선보로 변환할 수 없습니다.");
+      notifyEditor("이 악보를 오선보로 변환할 수 없습니다.");
       return null;
     }
   }
@@ -9708,7 +9722,7 @@
     // 사용자 지정 종이는 60mm가 아래끝이다(그보다 좁으면 배치가 터져 기본값으로 되돌려진다).
     // 반으로 갈라 그 아래로 내려가면 나란히는 애초에 될 일이 아니다.
     if (Math.min(half.w, half.h) < 60) {
-      alert("용지가 좁아 나란히 출력할 수 없습니다.\n용지 크기를 늘린 뒤 다시 시도하십시오.");
+      notifyEditor("용지가 좁아 나란히 출력할 수 없습니다.\n용지 크기를 늘린 뒤 다시 시도하십시오.");
       return Promise.resolve([]);
     }
 
@@ -10166,7 +10180,7 @@
       try {
         restoreFromState(JSON.parse(fr.result));   // 불러오기도 한 단계로 쌓여 되돌릴 수 있음
         track("import_file");
-      } catch (e) { alert("불러오기 실패: 올바른 정간보 파일이 아닙니다."); }
+      } catch (e) { notifyEditor("불러오기 실패: 올바른 정간보 파일이 아닙니다."); }
     };
     fr.readAsText(file);
   }
@@ -10180,7 +10194,7 @@
   }
   function saveSnaps(list) {
     try { localStorage.setItem(SNAP_KEY, JSON.stringify(list)); return true; }
-    catch (e) { alert("임시 저장 실패: 브라우저 저장 공간이 가득 찼습니다. 오래된 임시 저장을 삭제하십시오."); return false; }
+    catch (e) { notifyEditor("임시 저장 실패: 브라우저 저장 공간이 가득 찼습니다. 오래된 임시 저장을 삭제하십시오."); return false; }
   }
   function fmtSnapTime(iso) {
     const d = new Date(iso), p = function (n) { return String(n).padStart(2, "0"); };
@@ -10223,7 +10237,7 @@
       del.type = "button"; del.className = "snap-del"; del.textContent = "×"; del.title = "삭제";
       del.setAttribute("data-keep", "");
       del.addEventListener("click", function () {
-        if (!confirm("‘" + s.name + "’ 임시 저장본을 삭제하시겠습니까?")) return;
+        if (!confirmEditor("‘" + s.name + "’ 임시 저장본을 삭제하시겠습니까?")) return;
         saveSnaps(loadSnaps().filter(function (x) { return x.id !== s.id; }));
         renderSnapList();
         if (!loadSnaps().length) { $("importPop").classList.remove("on"); $("btnImport").classList.remove("on"); }
@@ -10367,7 +10381,7 @@
     if (!m) return;
     const strip = function () { history.replaceState(null, "", location.pathname + location.search); };
     if (m[1] !== "1" || typeof DecompressionStream === "undefined") {
-      strip(); alert("이 링크의 악보를 이 브라우저에서는 읽을 수 없습니다."); return;
+      strip(); notifyEditor("이 링크의 악보를 이 브라우저에서는 읽을 수 없습니다."); return;
     }
     try {
       const raw = await bytesThroughStream(bytesFromB64url(m[2]), new DecompressionStream("deflate-raw"));
@@ -10378,7 +10392,7 @@
       track("share_open");
     } catch (e) {
       strip();
-      alert("악보를 불러오지 못했습니다. 공유 주소가 모두 복사되었는지 확인하세요.");
+      notifyEditor("악보를 불러오지 못했습니다. 공유 주소가 모두 복사되었는지 확인하세요.");
     }
   }
 
@@ -10396,7 +10410,7 @@
       state = raw ? JSON.parse(raw) : null;
     } catch (e) { state = null; }
     if (!state || typeof state !== "object") {
-      alert("전달된 악보가 없습니다. 오선보 입력 화면에서 다시 여세요.");
+      notifyEditor("전달된 악보가 없습니다. 오선보 입력 화면에서 다시 여세요.");
       if (!hadWork) openNewDocWizard(applyNewDocAnswers);
       return;
     }
@@ -13258,7 +13272,7 @@
     const openEl = tourOpener && document.querySelector(tourOpener);
     if (openEl) {
       specs.push({ union: tourOpener, _opener: true,
-        label: /pal-view/.test(tourOpener) ? "눌러서 바꾸기" : "눌러서 열기",
+        label: window.JGB_EDITOR_EN.text(/pal-view/.test(tourOpener) ? "눌러서 바꾸기" : "눌러서 열기"),
         labelPos: "below" });   // 옆에 두면 이웃 탭(곁줄·장단…)을 덮는다
     }
     (step.also || []).forEach(function (sel) {
@@ -13621,7 +13635,7 @@
     const more = $("tourMore");
     if (more) {
       more.style.display = left > 0 ? "" : "none";
-      more.textContent = "다음 줄 ▸  " + (tourBeat + 1) + " / " + tourBeats.length;
+      more.textContent = window.JGB_LANG.text("다음 줄 ▸  ", "Next line ▸  ") + (tourBeat + 1) + " / " + tourBeats.length;
     }
     const i = tourIdx, n = TOUR_STEPS.length;
     if ($("tourProgressFill")) $("tourProgressFill").style.width =
@@ -13684,7 +13698,7 @@
       b.querySelector(".to-num").textContent = ch + 1;
       b.querySelector("b").textContent = TOUR_CHAPTERS[ch];
       b.querySelector("small").textContent = (T.desc || [])[ch] || "";
-      b.querySelector(".to-n").textContent = (r.last - r.first + 1) + "단계";
+      b.querySelector(".to-n").textContent = (r.last - r.first + 1) + window.JGB_LANG.text("단계", " steps");
       // 본문(#tourBody) 클릭은 '남은 줄 다 펴기'라, 거기까지 올라가면 고른 장이 끝 줄에서 열린다
       b.addEventListener("click", function (e) { e.stopPropagation(); onClick(); });
       return b;
@@ -14021,7 +14035,7 @@
     const notes = cells.map((c, i) => tourFxNote(fx, c, "黃太仲"[i]));
     const boxes = cells.map(c => tourFxSelBox(fx, c));
     const last = cells.length - 1;
-    const label = play ? (tourBeat === 1 ? "여기부터" : "구간 반복")
+    const label = play ? window.JGB_EDITOR_EN.text(tourBeat === 1 ? "여기부터" : "구간 반복")
       : horizontal ? "Shift" : tourBeat === 2 ? "⌘ / Ctrl" : "Shift + ↑";
     const loop = play && tourBeat === 2;
     const anchor = horizontal ? last : play && !loop ? 0 : 1;
@@ -14415,7 +14429,7 @@
         const item = document.createElement("div");
         const t = document.createElement("span"); t.className = "tf-in"; t.textContent = ex.t;
         const a = document.createElement("span"); a.className = "tf-arrow"; a.textContent = "↓";
-        const im = document.createElement("img"); im.src = ex.img; im.alt = ex.t + " 입력 결과";
+        const im = document.createElement("img"); im.src = ex.img; im.alt = ex.t + window.JGB_LANG.text(" 입력 결과", " on the score");
         item.appendChild(t); item.appendChild(a); item.appendChild(im);
         if (ex.cap) {   // 캡션은 있을 때만 — 입력 칩만으로 설명이 끝나는 예시(장단 등)는 생략
           const c = document.createElement("span"); c.className = "tf-cap"; c.textContent = ex.cap;
@@ -14606,6 +14620,13 @@
     bar.style.width = b.offsetWidth + "px";
     if (first) { void bar.offsetWidth; bar.style.transition = ""; }
   }
+  window.JGB_HELP_EN?.bind(TOUR_CHAPTERS, TOUR_STEPS, function () {
+    if (tourPanel) tourShowPanel(tourPanel);
+    else if (tourIdx >= 0) {
+      const beat = tourBeat;
+      tourGo(tourIdx, 1); tourTypeFinish(); showTourBeat(beat, false); tourDemoSync(true); positionTour();
+    }
+  });
   $("tourSkip").addEventListener("click", endTour);
   if ($("tourFinaleBtn")) $("tourFinaleBtn").addEventListener("click", endTour);   // 축하 카드 '시작하기'
   // 화살표로도 넘긴다(→ 다음 줄 · ← 이전 줄). 스페이스·엔터는 포커스가 가 있는 [다음] 버튼이 받는다.
@@ -14662,8 +14683,12 @@
     let on = false;
     try { on = new URLSearchParams(location.search).has("first"); } catch (e) { return; }
     if (!on) return;
-    try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
-    if (!confirm("첫 방문 안내를 다시 표시합니다.\n\n" +
+    try {
+      const current = new URL(location.href);
+      current.searchParams.delete("first");
+      history.replaceState(history.state, "", current.href);
+    } catch (e) {}
+    if (!confirmEditor("첫 방문 안내를 다시 표시합니다.\n\n" +
                  "• 편집 중인 악보는 삭제됩니다.\n" +
                  "• 임시 저장본과 테마 설정은 유지됩니다.\n\n계속하시겠습니까?")) return;
     try {
@@ -14732,6 +14757,7 @@
   // 새 문서 마법사로 수렴해 방금 받은 악보를 덮기 때문이다. 카드는 다음에 그냥 들어올 때 뜬다.
   if (firstVisit && !incomingDoc) showWelcome();
   if (EMBED) startEmbed();
+  else window.JGB_LANG.onChange(updateViewMenu);
   // 이제 지금 모양이 다 섰다 — editor.html head가 감춰 둔 #appRow를 보인다(jgb-boot).
   document.documentElement.classList.remove("jgb-boot");
 })();

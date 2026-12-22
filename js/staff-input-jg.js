@@ -17,6 +17,7 @@
 // (칸이 숨어 있으면—display:none 등—미뤄 두었다가 다시 보일 때 옮긴다).
 (function (root) {
   "use strict";
+  const lang = root.JGB_LANG, L = root.JGB_STAFF_LANG;
 
   const I = root.JGB_MXL_IMPORT, O = root.JGB_MXL_OPTIONS, UI = root.JGB_MXL_OPTIONS_UI;
   const THROTTLE_MS = 30;
@@ -67,6 +68,7 @@
     box.appendChild(field(O.LABELS.mode, seg, "siJgModeHint"));
     const scaleBox = field(O.LABELS.scale, el("select", { id: "siJgScale" }), null, "siJgScale");
     scaleBox.id = "siJgScaleBox";
+    scaleBox.appendChild(el("p", { id: "siScaleDetails", class: "si-jg-hint" }));
     box.appendChild(scaleBox);
     const hwangBox = field(O.LABELS.hwang, selectOf("siJgHwang", O.HWANG), null, "siJgHwang");
     hwangBox.id = "siJgHwangBox";
@@ -107,6 +109,9 @@
         sel.appendChild(o);
       });
       sel.selectedIndex = si;
+      const selected = info.scaleFits[si];
+      $("siScaleDetails").textContent = selected ?
+        [selected.scale.join(" "), L.shiftLabel(selected.transpose), si === best ? "Best fit" : ""].filter(Boolean).join(" · ") : "";
     }
 
     function syncControls(info, r) {
@@ -126,28 +131,41 @@
       const tbl = $("siJgWarns"), tb = tbl.querySelector("tbody");
       tb.textContent = "";
       $("siWarnings").hidden = !list.length;
-      $("siJgWarnHead").textContent = "변환 중 변경 · 생략 " + list.length + "건" +
-        (list.length > WARN_SHOW ? " (처음 " + WARN_SHOW + "건 표시)" : "");
+      $("siJgWarnHead").textContent = L.warnings(list, WARN_SHOW, "변환 중 변경 · 생략 " + list.length + "건" +
+        (list.length > WARN_SHOW ? " (처음 " + WARN_SHOW + "건 표시)" : ""));
       list.slice(0, WARN_SHOW).forEach(function (w) {
         const tr = el("tr");
-        [el("td", { class: "num" }, String(w.measure)), el("td", null, w.msg)].forEach(function (td) { tr.appendChild(td); });
+        [el("td", { class: "num" }, String(w.measure)), el("td", null, L.ui(w.msg))].forEach(function (td) { tr.appendChild(td); });
         tb.appendChild(tr);
       });
       tbl.hidden = !list.length;
     }
 
+    let errorMessage = "", lastOptions;
     function showError(msg) {
+      errorMessage = msg;
       result = null;
       $("siWarnings").hidden = false;
-      $("siJgWarnHead").textContent = msg;
+      $("siJgWarnHead").textContent = L.ui(msg);
       $("siJgWarns").hidden = true;
       $("siOpenEditor").disabled = true;
     }
 
-    function summary(doc, r) {
-      return O.summaryText(doc) + (r.opts.pitchMode === "scale" ? " · 반음 " + O.signed(result.transpose || 0) + " 옮김" : "");
+    function describeResult() {
+      if (!result) {
+        if (errorMessage) $("siJgWarnHead").textContent = L.ui(errorMessage);
+        return;
+      }
+      const doc = result.doc, n = doc.parts[0].melody.split("\n").length;
+      const shift = O.signed(result.transpose || 0);
+      renderWarnings(result.warnings);
+      $("siJgSum").title = L.summary(doc, O.summaryText(doc)) + (lastOptions.pitchMode === "scale" ?
+        lang.text(" · 반음 " + shift + " 옮김", " · " + L.shiftLabel(result.transpose)) : "");
+      $("siJgSum").dataset.brief = n + " gak · " + doc.controls.beats + " cells";
+      $("siJgSum").textContent = lang.text(n + "각 · 한 각 " + doc.controls.beats + "정간", n + " gak · " + doc.controls.beats + " cells each") +
+        (result.transpose ? lang.text(" · 이조 ", " · Shift ") + shift : "");
     }
-
+    lang.onChange(describeResult);
     function convertNow() {
       if (xml == null) return;
       let info, r;
@@ -160,10 +178,8 @@
         return;
       }
       syncControls(info, r);
-      renderWarnings(result.warnings);
-      $("siJgSum").title = summary(result.doc, r);
-      $("siJgSum").textContent = result.doc.parts[0].melody.split("\n").length + "각 · 한 각 " +
-        result.doc.controls.beats + "정간" + (result.transpose ? " · 이조 " + O.signed(result.transpose) : "");
+      lastOptions = r.opts;
+      describeResult();
       $("siOpenEditor").disabled = false;
       sentXml = xml;
       sentChoice = choice;
@@ -218,7 +234,7 @@
         else if (d.type === "jgb-embed-playing") { if (opts.onPlaying) opts.onPlaying(!!d.on); }
         else if (d.type === "jgb-embed-drawn") {
           drawing = false;
-          if (d.error) $("siJgSum").textContent = "정간보를 그리지 못했습니다. " + d.error;
+          if (d.error) $("siJgSum").textContent = L.ui("정간보를 그리지 못했습니다. " + d.error);
           post();   // 그리는 동안 새 문서가 생겼으면 이어서
         }
       });
@@ -234,7 +250,7 @@
         showError("브라우저 저장 공간에 접근할 수 없어 편집기에서 악보를 열지 못했습니다.");
         return;
       }
-      location.href = EDITOR_URL;
+      location.href = lang.url(EDITOR_URL);
     }
 
     // 듣기 — 끼워 넣은 편집기의 재생을 그대로 빌린다(시김새·빠르기가 편집기와 같다).

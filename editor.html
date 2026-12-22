@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<script src="js/language.js?v=en2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- ★ 준비되기 전의 편집기를 감춘다(2026-10-02 사용자 제보: 새로 켠 크롬에서 '옛 편집기'가
      잠깐 보였다가 바뀐다). 지금 모양(직접 입력·왼쪽 패널·접힌 설명)은 HTML이 아니라 app.js가
@@ -40,6 +41,9 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
      데이터 URL로 인라인. 원본 로고: assets/Gemini_Generated_Logo.png -->
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <link rel="stylesheet" href="css/styles.css?v=guide2-en1-voice1">
+<link rel="stylesheet" href="css/language.css?v=en2">
+<link rel="stylesheet" href="css/editor-en.css?v=en2">
+<link rel="stylesheet" href="css/editor-help-en.css?v=en2">
 <style id="pageStyle">@page { size: A4 portrait; margin: 0; }</style>
 </head>
 <body>
@@ -263,6 +267,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
       <span class="lbl">설정</span>
     </button>
+    <button type="button" data-language-switch>EN</button>
   </div>
   <!-- 게시된 악보를 주소(#v=…)로 열었을 때 뜨는 알림 줄 — '지금 보고 있는 것이 누구의 것이고,
        여기서 고치면 어떻게 되는지'를 말한다. 읽기 전용으로 잠그는 대신 이 한 줄을 택했다:
@@ -1368,7 +1373,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
           </div>
           <div id="melodyHlWrap">
             <div id="melodyHlBack" aria-hidden="true"></div>
-            <textarea id="melody" spellcheck="false"
+            <textarea id="melody" spellcheck="false" data-en-placeholder="One gak per line. Separate cells with | as in 황 | 임 | 남 | 고 | 태 | 황"
               placeholder="한 줄에 한 각 · | 로 정간 구분.  예)  황 | 임 | 남 | 고 | 태 | 황"></textarea>
             <div class="size-ctl ed-font-ctl" title="에디터 글자 크기">
               <span class="stepper-buttons"><button type="button" id="edFontDown">−</button>
@@ -1561,7 +1566,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
       <div id="jangdanRow">
         <div id="jangdanPaletteWrap"><div id="jangdanPalette" class="palette"></div></div>
         <div id="jangdanEditorCol">
-          <textarea id="jangdan" spellcheck="false"
+          <textarea id="jangdan" spellcheck="false" data-en-placeholder="Separate cells with | as in 덩 | 기덕 | 궁 | 덕. Shown beside the first gak only."
             placeholder="| 로 정간 구분(맨 처음 각 옆에만 표시).  예)  덩 | 기덕 | 궁 | 덕"></textarea>
         </div>
       </div>
@@ -1624,7 +1629,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
             <span class="ed-plabel">1 / 1 페이지</span>
             <button type="button" class="ed-next mel-btn" title="다음 페이지 편집">▶</button>
           </div>
-          <textarea id="lyrics" spellcheck="false"
+          <textarea id="lyrics" spellcheck="false" data-en-placeholder="One gak per line. Separate cells with | as in 창 | 밖 | 이 | 어 | 른 | 어"
             placeholder="한 줄에 한 각 · | 로 정간 구분.  예)  창 | 밖 | 이 | 어 | 른 | 어"></textarea>
         </div>
       </div>
@@ -1769,7 +1774,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
              간격(#tempoGap)도 마찬가지로 따로 — 높이 예약과 그리기가 이 한 값을 같이 쓴다. -->
         <div id="tempoItem" class="tx-item">
           <span class="gn-gak">빠르기</span>
-          <span id="tempoPreview" class="gn-preview" title="아래 두 칸으로 만들어지는 실제 표기">一分・六十井</span>
+          <span id="tempoPreview" class="gn-preview" data-en-title="Preview of the two values below" title="아래 두 칸으로 만들어지는 실제 표기">一分・六十井</span>
           <!-- 악보에 적는 빠르기 — 이 두 칸이 **표기의 정본**이다(재생 BPM은 아래 규칙으로 따로 논다).
                최대를 비우면 예전처럼 한 값만 적힌다: 一分・六十井 / 채우면 一分・六十~八十井.
                실제 악보가 최소~최대로 적는 일이 흔해 범위를 받는다. -->
@@ -1825,6 +1830,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="ndHeading">
       <div class="nd-heading">
         <h3 id="ndHeading">새 문서 만들기</h3>
+        <button type="button" data-language-switch>EN</button>
         <button id="ndStaff" type="button" aria-controls="ndStaffForm" aria-describedby="ndStaffHelp"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>
         <line x1="3" y1="14" x2="21" y2="14"></line><line x1="3" y1="18" x2="21" y2="18"></line>
@@ -2031,6 +2037,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
     <div class="modal-box help-box">
       <div class="help-head">
         <h3>도움말</h3>
+      <button type="button" data-language-switch>EN</button>
         <button type="button" id="helpClose" class="icon-btn" title="닫기">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
@@ -2313,6 +2320,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
        (app.js firstVisit 판정). 어떤 버튼을 눌러도 결국 새 문서 마법사로 이어진다. -->
   <div id="welcomeModal" class="modal-overlay" style="display:none;">
     <div class="modal-box welcome-box">
+      <button type="button" data-language-switch>EN</button>
       <h3>우물사이</h3>
       <p class="welcome-sub">정간보 작성·재생·인쇄를 지원합니다. [바로 시작]을 선택하면 새 문서 설정이 열립니다.</p>
       <!-- 좁은 화면(휴대전화)에서만 보인다(styles.css .welcome-mobile-note) — 편집기는 PC 기준으로 짜여 있다 -->
@@ -2346,6 +2354,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
            첫 단계로 건너뛴다(app.js가 TOUR_CHAPTERS로 생성). 아래 얇은 줄이 전체 진행도. -->
       <div id="tourChips"></div>
       <div id="tourProgress"><i id="tourProgressFill"></i></div>
+      <button type="button" data-language-switch>EN</button>
       <div id="tourStepNum"></div>
       <h4 id="tourTitle"></h4>
       <div id="tourContent">
@@ -2380,7 +2389,11 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
      위 그림 데이터에 이름을 붙이는 표라 그 뒤, app.js보다는 먼저 로드해야 한다 -->
 <script src="js/symbols-registry.js?v=signs1"></script>
 <!-- 둘러보기 문구 — 사람이 직접 고치는 파일. app.js보다 먼저 로드해야 한다 -->
+<script src="js/editor-ui.js?v=en2"></script>
+<script src="js/editor-en.js?v=en2-voice1"></script>
+<script src="js/editor-palette-en.js?v=en2"></script>
 <script src="js/tour-text.js?v=voices2"></script>
+<script src="js/editor-help-en.js?v=en2-guide2"></script>
 <!-- 정악 장단 모음 — 사람이 직접 고치는 파일. 장단 창의 [장단] 칸이 이걸 읽어 목록을
      만드므로 app.js보다 먼저 로드해야 한다(기호 사전과 같은 성격). -->
 <script src="js/jangdan-presets.js"></script>
@@ -2414,7 +2427,7 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
 <script src="js/jeongak-fallback.js?v=bow1"></script>
 <script src="js/jeongak-web.js?v=20261223a"></script>
 <script src="js/jeongak-audio.js?v=20261223c"></script>
-<script src="js/app.js?v=20261223c"></script>
+<script src="js/app.js?v=20261223c-en2"></script>
 <!-- 악보 게시 — app.js가 내놓는 window.jgbDoc을 쓰므로 반드시 뒤에. 설정(cloud-config.js)이
      비어 있으면 cloud.js가 스스로 물러나므로 서버 없이도 앱은 예전 그대로 돈다. -->
 <script src="js/cloud-config.js"></script>
@@ -2424,8 +2437,8 @@ setTimeout(function () { document.documentElement.classList.remove("jgb-boot"); 
 <!-- 이용자 세션(window.jgbUser) — 관리 세션과 짜임은 닮았지만 사는 곳(localStorage)과
      드는 길(비밀번호 없는 매직 링크)이 달라 일부러 따로 선다. 까닭은 그 파일 머리말 참고.
      cloud.js보다 **먼저** — 레일의 [계정] 버튼을 cloud.js가 이 값을 보고 여닫는다. -->
-<script src="js/user-session.js?v=copy1"></script>
+<script src="js/user-session.js?v=en2"></script>
 <script src="js/admin-session.js?v=copy1"></script>
-<script src="js/cloud.js?v=preview2"></script>
+<script src="js/cloud.js?v=en2"></script>
 </body>
 </html>

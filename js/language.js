@@ -15,6 +15,7 @@
   // Display names of the catalog, never a transliteration pass over user content.
   const names = {
     가야금:"Gayageum", 거문고:"Geomungo", 해금:"Haegeum", 아쟁:"Ajaeng", 양금:"Yanggeum",
+    편종:"Pyeonjong", 편경:"Pyeongyeong", 방향:"Banghyang", 태평소:"Taepyeongso",
     대금:"Daegeum", 피리:"Piri", 단소:"Danso", 소금:"Sogeum", 장구:"Janggu", 좌고:"Jwago",
     생황:"Saenghwang", 박:"Bak", 장단:"Jangdan", 징:"Jing", 북:"Buk", 꽹과리:"Kkwaenggwari",
     풍류가야금:"Pungnyu gayageum", 정악대금:"Jeongak daegeum", 정악장구:"Jeongak janggu",
@@ -98,7 +99,7 @@
       fold(value).includes(fold(koreanQuery(query)));
   }
 
-  const pages = /\/(?:index|browse|listen|concert|listen-audio|instruments)\.html$/;
+  const pages = /\/(?:index|browse|listen|concert|listen-audio|instruments|editor|percussion|staff-import|staff-input)\.html$/;
   function url(href) {
     if (!href || href[0] === "#" || !/^(?:https?:|file:|\.?\.?\/|[a-z-]+\.html|[?])/i.test(href)) return href;
     const target = new URL(href, location.href);
@@ -147,10 +148,10 @@
   function syncFrame(frame) {
     if (!(frame instanceof HTMLIFrameElement)) return;
     const doc = frame.contentDocument;
-    if (doc?.body?.classList.contains("embed")) {
-      doc.documentElement.lang = lang;
-      doc.dispatchEvent(new CustomEvent("jgb-language", {detail: window.JGB_LANG}));
-    }
+    if (!doc?.body) return;
+    if (doc.body.classList.contains("embed")) doc.documentElement.lang = lang;
+    else if (!frame.closest("#staffEntry")) return;
+    doc.dispatchEvent(new CustomEvent("jgb-language", {detail: window.JGB_LANG}));
   }
   function change(next, remember) {
     if (!valid(next) || lang === next) return;
@@ -177,6 +178,11 @@
   document.addEventListener("click", e => {
     if (e.target.closest("[data-language-switch]")) change(text("en", "ko"), true);
   });
+  // A direct ?lang=en visit can override a saved Korean preference. Switching back
+  // writes the same value, so storage events alone cannot keep the staff dock in sync.
+  if (window.parent !== window && new URLSearchParams(location.search).get("dock") === "1") {
+    document.addEventListener("jgb-language", e => change(e.detail.en ? "en" : "ko", false));
+  }
   document.addEventListener("load", e => syncFrame(e.target), true);
   window.addEventListener("storage", e => { if (e.key === key) change(e.newValue, false); });
   window.addEventListener("pageshow", e => { if (e.persisted) change(preferred(), false); });

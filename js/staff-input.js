@@ -6,6 +6,7 @@
 // 여기서는 상태 하나(st)를 들고, 명령이 돌려준 새 상태로 갈아 끼운 뒤 화면을 맞추기만 한다.
 (function () {
   "use strict";
+  const lang = window.JGB_LANG, L = window.JGB_STAFF_LANG;
   const M = window.JGB_SI_MODEL, LY = window.JGB_SI_LAYOUT, X = window.JGB_SI_MUSICXML;
   const C = window.JGB_SI_COMMANDS, CU = window.JGB_SI_CURSOR, K = window.JGB_SI_KEYS;
   const S = window.JGB_SI_STORE, R = window.JGB_SI_RENDER, MIDI = window.JGB_SI_MIDI, HOT = window.JGB_SI_HOT;
@@ -150,15 +151,22 @@
     $("siTime").value = d.time.beats + "/" + d.time.beatType;
     $("siKey").value = String(d.key);
     $("siClef").value = d.parts[st.part].clef;
-    $("siMeta").textContent = [$("siTime").value, M.keyOptions().find(k => k.value === d.key).name, d.tempo || "♩ = 60"].join("   ·   ");
+    describeMeta();
     bars.sync(st);
   }
 
+  function describeMeta() {
+    const d = st.doc, time = d.time.beats + "/" + d.time.beatType;
+    const key = L.ui(M.keyOptions().find(k => k.value === d.key).name);
+    const briefKey = key.replace(" major · ", "/").replace(" minor", "m");
+    $("siMeta").textContent = [time, key, d.tempo || "♩ = 60"].join("   ·   ");
+    $("siMeta").dataset.brief = time + " · " + briefKey;
+  }
   function syncMode() {
     $("siMode").value = st.mode;
     document.body.classList.toggle("si-mode-cursor", st.mode === "cursor");
     document.querySelectorAll(".si-key[data-code]").forEach(b => {
-      b.title = b.getAttribute("aria-label") + " · " + K.tip(b.dataset.code, st.mode);
+      b.title = b.getAttribute("aria-label") + " · " + L.ui(K.tip(b.dataset.code, st.mode));
     });
   }
 
@@ -181,12 +189,12 @@
     const target = st.mode === "cursor" && !C.onNote(st) ? st.pitch : ev;
     const label = !target || target.rest || st.gap ? "" : pitchLabel(target);
     const duration = st.mode === "cursor" && !C.onNote(st) ? st.entry : ev;
-    const length = !duration || st.gap ? "" : (duration.dots ? "점" : "") +
-      K.DUR_LABEL[duration.dur].replace("음표", duration.rest ? "쉼표" : "음표");
+    const length = !duration || st.gap ? "" : (duration.dots ? lang.text("점", "Dotted ") : "") +
+      L.ui(K.DUR_LABEL[duration.dur].replace("음표", duration.rest ? "쉼표" : "음표"));
     const mi = st.mode === "name" && st.cursor > 0 && !st.gap ? MS.cursorMeasure(C.setCursor(st, st.cursor - 1)) : MS.cursorMeasure(st);
-    $("siInfo").textContent = [picked() ? "선택한 음표" : "", (mi + 1) + "마디", [label, length].filter(Boolean).join(" ")]
+    $("siInfo").textContent = [picked() ? L.ui("선택한 음표") : "", lang.text((mi + 1) + "마디", "Measure " + (mi + 1)), [label, length].filter(Boolean).join(" ")]
       .filter(Boolean).join("  ·  ");
-    $("siModeHint").textContent = lyrics.active() ? "Space 다음 음 · Esc 취소" : K.hint(st.mode, picked());
+    $("siModeHint").textContent = L.ui(lyrics.active() ? "Space 다음 음 · Esc 취소" : K.hint(st.mode, picked()));
   }
   function pitchName(p) {
     const a = p.alter == null ? M.keyAlter(p.step, st.doc.key) : p.alter;
@@ -195,6 +203,7 @@
   // 계이름을 앞에 붙인다(건반 글자와 같은 말) — '라 A4', '파♯ F♯4'
   function pitchLabel(p) {
     const a = p.alter == null ? M.keyAlter(p.step, st.doc.key) : p.alter;
+    if (lang.en) return pitchName(p);
     return SOLFA[p.step] + ALTER_SIGN[String(a)] + " " + pitchName(p);
   }
 
@@ -469,7 +478,7 @@
   function wireActions() {
     $("siNew").addEventListener("click", function () {
       $("siFiles").close();
-      if ((hasNotes() || st.doc.title) && !window.confirm("새 악보를 만드시겠습니까? 현재 악보와 설정은 ⌘/Ctrl+Z로 복원할 수 있습니다.")) return;
+      if ((hasNotes() || st.doc.title) && !window.confirm(L.ui("새 악보를 만드시겠습니까? 현재 악보와 설정은 ⌘/Ctrl+Z로 복원할 수 있습니다."))) return;
       const fresh = C.createState(undefined, { mode: st.mode });
       dispatch(Object.assign(C.commit(st, fresh.doc, 0), { entry: fresh.entry, pitch: fresh.pitch }));
     });
@@ -578,6 +587,20 @@
     st = Object.assign({}, st, { cursor: st.doc.parts[st.part].events.length });
     syncMode();
     refresh(true);
+    L.bindGeneratedLabels();
+    function localize() {
+      for (const b of document.querySelectorAll("#siDurs [data-dur]")) {
+        b.setAttribute("aria-label", L.ui(K.DUR_LABEL[b.dataset.dur]));
+      }
+      for (const b of document.querySelectorAll("button[data-en-title]")) {
+        if (!b.textContent.trim() || b.classList.contains("si-listen") || b.id === "siScoreBtn") b.setAttribute("aria-label", b.title);
+      }
+      if (dock) $("siEmptyHint").firstElementChild.textContent = L.ui("오선 선택 또는 A–G로 음표 입력 · 음표 더블클릭으로 가사 입력");
+      describeMeta();
+      syncMode(); syncTools(); placeEmptyHint();
+    }
+    lang.onChange(localize);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", localize, {once:true});
     focusStaff();
     window.addEventListener("pagehide", () => {
       lyrics.commit();
@@ -605,7 +628,7 @@
         measuresPerGak: +jg.perGak, barMode: jg.bar, lyricsToGyeotjul: true
       });
       send({ type: "staff-entry-score", doc: st.doc, score: result.doc, initial,
-             ...entryPosition(), warning: result.warnings[0]?.msg });
+             ...entryPosition(), warning: L.ui(result.warnings[0]?.msg) });
       sentDoc = st.doc;
       initial = false;
     } catch (err) {

@@ -276,3 +276,66 @@ body.perc #staffBody .staff-empty { margin: 0; }
 @media print {
   body.perc #staffPane, body.perc #staffBox { display: none !important; }
 }
+
+/* A compact English action rail keeps room for the same score and settings. */
+html[lang="en"] body.perc #brandBox .brand-txt span { letter-spacing:.19em; margin-right:0; font-size:11px }
+html[lang="en"] body.perc #appRail .topbar-cmd { width:54px; padding-inline:2px }
+html[lang="en"] body.perc #appRail .lbl { white-space:normal; line-height:1.15; text-align:center }
+html[lang="en"] .side-title { letter-spacing:0 }
+html[lang="en"] #pcRibbon .rb-cap { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html[lang="en"] #pcRibbon .pc-gu button[data-reading] {
+  display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+  font-size:14px; min-width:42px; height:39px; line-height:1.15; gap:2px;
+}
+.pc-gu button[data-reading]::after { content:attr(data-reading); font-size:10px; color:var(--muted); font-weight:500 }
+html[lang="en"] .pc-alias { flex:0 0 79px; font-size:12px; font-weight:600 }
+html[lang="en"] .pc-inst.off .pc-alias { color:var(--muted) }
+html[lang="en"] .pc-slider { grid-template-columns:72px minmax(0,1fr) 67px }
+html[lang="en"] #playPop { width:min(282px,100vw - 16px) }
+html[lang="en"] #ntPop { width:min(330px,100vw - 16px) }
+html[lang="en"] #playPop .pc-vol { grid-template-columns:85px minmax(0,1fr) 38px }
+html[lang="en"] #playPop .pc-vol label { overflow:hidden; text-overflow:ellipsis }
+html[lang="en"] #sizePop .sp-row { grid-template-columns:74px minmax(0,1fr) 36px }
+html[lang="en"] .pc-empty { max-width:min(420px,100vw - 112px); line-height:1.6 }
+html[lang="en"] #pubModal .modal-box { overflow-wrap:anywhere }
+body.perc .pc-check { box-sizing:border-box; overflow-wrap:anywhere }
+@media (max-width:1024px) and (min-width:791px) {
+  body.perc #topBar { column-gap:7px; padding-inline:9px }
+  body.perc #brandBox { margin-right:0 }
+  body.perc #topBar .topbar-cmd { min-width:39px; padding-inline:3px }
+  body.perc #topBar .topbar-cmd .lbl { font-size:10px }
+}
+@media (max-width:790px) {
+  body.perc #topBar [data-language-switch] { order:2 }
+  body.perc #brandBox { margin-right:0 }
+}
+@media (max-width:500px) {
+  body.perc #topBar { column-gap:4px; padding-inline:5px }
+  body.perc #topBar .topbar-cmd { padding-inline:2px; min-width:36px }
+  body.perc #brandBox img { height:23px }
+  body.perc #brandBox .brand-home { gap:5px }
+  body.perc #brandBox h1 svg { height:15px }
+  html[lang="en"] body.perc #brandBox .brand-txt span { font-size:10px; letter-spacing:.12em }
+  html[lang="en"] #pcRibbon .pc-gu button[data-reading] { min-width:36px; padding-inline:5px; height:36px }
+  html[lang="en"] #pcGuCap { display:block; text-overflow:ellipsis; overflow:hidden }
+}
+@media (max-width:400px) {
+  html[lang="en"] #pcInsts .pc-inst { display:grid; grid-template-columns:auto minmax(0,1fr) 26px 26px; gap:3px 6px }
+  html[lang="en"] .pc-inst .pc-alias { grid-column:2/-1; grid-row:1 }
+  html[lang="en"] .pc-inst input[type=text] { width:100%; grid-column:2; grid-row:2 }
+  html[lang="en"] .pc-inst input[type=checkbox],html[lang="en"] .pc-inst button { grid-row:2 }
+  html[lang="en"] body.perc #sidebar { padding-inline:13px }
+}
+@media (max-width:368px) {
+  body.perc #brandBox .brand-txt { display:none }
+  body.perc #brandBox img { height:26px }
+  body.perc #topBar { column-gap:2px; padding-inline:3px }
+  body.perc #zoomBar { gap:0 }
+  body.perc #zoomBar > .zval { padding-inline:2px }
+  html[lang="en"] #pcRibbon .pc-gu button[data-reading] { padding-inline:3px }
+}
+body.perc #sizePop { overflow-y:auto }
+@media (min-width:791px) and (max-width:820px) {
+  body.perc #topBar { column-gap:4px; padding-inline:6px }
+  body.perc #brandBox img { height:29px }
+}

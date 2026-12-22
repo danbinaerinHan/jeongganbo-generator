@@ -1,0 +1,46 @@
+/* Language controls sit in the open dialog, including during a guided tour. */
+.welcome-box { position:relative }
+.welcome-box > [data-language-switch] { position:absolute; top:10px; right:14px; z-index:1 }
+#helpModal .help-head { padding-block:7px }
+#helpModal .help-head [data-language-switch] { margin-left:auto; margin-right:8px }
+#tourCard > [data-language-switch] { position:absolute; top:34px; right:10px; z-index:2 }
+#tourCard #tourStepNum { padding-right:45px }
+html:lang(en) .welcome-box h3::before { content:"WELCOME"; letter-spacing:.12em }
+html:lang(en) #tourFinale h4::before { content:"TOUR COMPLETE" }
+html:lang(en) .tour-shortcuts::before { content:"Jump to a topic" }
+html:lang(en) :is(.welcome-box, .help-pane, #tourCard, #tourCard .tour-opt small) {
+  word-break:normal; overflow-wrap:break-word; letter-spacing:normal;
+}
+html:lang(en) #helpModal .help-tab { padding-inline:7px }
+html:lang(en) #helpModal .help-pane { font-size:13px; line-height:1.65 }
+html:lang(en) #helpModal .help-pane h4 { color:var(--ink); font-size:14px }
+html:lang(en) #helpModal .help-pane td:first-child { width:34% }
+html:lang(en) #helpModal .help-pane .key { white-space:normal; overflow-wrap:anywhere }
+html:lang(en) #helpModal .help-foot { flex-wrap:wrap; gap:9px }
+html:lang(en) #helpModal .help-foot button { white-space:nowrap; min-height:36px }
+html:lang(en) #tourCard #tourStepNum { font-size:11px; letter-spacing:.04em }
+html:lang(en) .tour-btns button { padding-inline:12px; font-size:14px }
+html:lang(en) .tour-btns #tourPrev { min-width:0 }
+html:lang(en) .tour-btns #tourNext { min-width:78px }
+html:lang(en) #tourCard .tour-opt { padding:10px; gap:8px }
+html:lang(en) #tourCard .tour-opt .to-main small { line-height:1.38 }
+html:lang(en) #tourCard .tour-shortcuts button { line-height:1.4; padding-block:7px }
+html:lang(en) #tourCard .td-field { padding-inline:5px }
+html:lang(en) #tourCard .td-lab { letter-spacing:0; padding-right:4px; margin-right:4px }
+html:lang(en) #tourCard .td-cap { white-space:normal; line-height:1.3 }
+html:lang(en) #tourCard .tf-cap { word-break:normal; overflow-wrap:anywhere }
+@media(max-width:600px) {
+  #tourCard > [data-language-switch] { top:27px }
+  html:lang(en) #helpModal .help-tab { padding-inline:0; font-size:clamp(10px,3vw,12px) }
+  html:lang(en) #helpModal .help-maker { width:100%; letter-spacing:0 }
+  html:lang(en) #helpModal .help-board { margin:0 auto 0 0; font-size:11px }
+  html:lang(en) #helpModal .help-foot { padding:9px 12px; gap:6px }
+  html:lang(en) #helpModal .help-foot button { padding-inline:9px }
+  html:lang(en) #tourCard.tour-panel .tour-opt { padding:7px 9px }
+  html:lang(en) #tourCard .tour-mobile-note { line-height:1.4 }
+}
+@media(max-width:365px) {
+  html:lang(en) #helpModal .help-tabs { grid-template-columns:1.14fr 1fr .82fr .97fr }
+  html:lang(en) #tourCard h4 { font-size:16px }
+  html:lang(en) #tourCard .tour-btns button { padding-inline:9px; font-size:13px }
+}

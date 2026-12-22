@@ -15,6 +15,7 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
+  const language = window.JGB_LANG, tr = language.text;
   const KEY = "jgb_perc_v1";
   const PAPERS = { A4: [210, 297], B4: [257, 364], A3: [297, 420], B5: [182, 257], Letter: [215.9, 279.4] };
   const FONT = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
@@ -179,6 +180,17 @@
 
   // 표기(설정 › 표기): 악기마다 "text" 구음 · "sym" 기호 · "both" 기호 + 구음. 옛 저장분엔 이 키가
   // 없으므로 불러올 때 빠진 악기를 기본값(구음 — 예전 그대로)으로 채운다.
+  // Translate only the controls. Editable part names, printed labels, tokens and audio keys stay intact.
+  function instrumentLabel(ins) {
+    const original = DEFAULT_INSTS.find((d) => d.id === ins.id);
+    return language.en && ins.name === original?.name ? language.name(original.name) : ins.name;
+  }
+  const readings = {
+    갱: "gaeng", 깽: "kkaeng", 개: "gae", 지: "ji", 갯: "gaet", 객: "gaek", "개-ㅅ": "gae-s",
+    지갱: "jigaeng", 그랑: "geurang", 그라갱: "geuragaeng", 게르르르: "gereureureu",
+    덩: "deong", 쿵: "kung", "궁'": "gung'", 덕: "deok", 따: "tta", 기덕: "gideok", 다: "da",
+    더러러러: "deoreoreoreo", 둥: "dung", 두: "du", 딱: "ttak", 징: "jing"
+  };
   const NOTATION_MODES = ["text", "sym", "both"];
   function defaultNotation() { return Object.fromEntries(DEFAULT_INSTS.map((d) => [d.id, "text"])); }
   const notationOf = (id) => (S.notation && NOTATION_MODES.includes(S.notation[id]) ? S.notation[id] : "text");
@@ -303,7 +315,9 @@
                nums.reduce((a, b) => a + b, 0) === S.beats;
     const warn = $("pcDgWarn");
     if (String(S.daegang || "").trim() && !ok) {
-      warn.textContent = `대강의 합(${nums.reduce((a, b) => a + (b || 0), 0)})이 정간 수(${S.beats})와 다릅니다. 대강 없이 그립니다.`;
+      const sum = nums.reduce((a, b) => a + (b || 0), 0);
+      warn.textContent = tr(`대강의 합(${sum})이 정간 수(${S.beats})와 다릅니다. 대강 없이 그립니다.`,
+        `Enter positive whole numbers that add up to ${S.beats}. The current total is ${sum}, so no beat groups are shown.`);
       warn.hidden = false;
     } else warn.hidden = true;
     const cuts = new Set();
@@ -576,12 +590,14 @@
     // 입력칸은 종이 묶음(sheets) 밖에 산다 — 다시 그릴 때 함께 지워지면 포커스와 한글 조합이 끊긴다
     const host = sheets;
     if (!L.rows.length) {
-      host.innerHTML = `<p class="pc-empty">설정 › 악기에서 연주할 악기를 하나 이상 선택하세요.</p>`;
+      host.innerHTML = `<p class="pc-empty">${tr("설정 › 악기에서 연주할 악기를 하나 이상 선택하세요.", "Choose at least one part under Settings › Instruments.")}</p>`;
     } else {
       host.innerHTML = L.pages.map((_, i) => pageSvg(L, i, true)).join("");
       applyZoom();
     }
-    $("pcReadout").textContent = `정간 ${f2(L.cellW)} × ${f2(L.rowH)}mm · ${L.pages.length}쪽`;
+    const dims = `${f2(L.cellW)} × ${f2(L.rowH)}`;
+    $("pcReadout").textContent = tr(`정간 ${dims}mm · ${L.pages.length}쪽`,
+      `Cell ${dims} mm · ${L.pages.length} ${L.pages.length === 1 ? "page" : "pages"}`);
     showCellShape();
     placeInput();
     refreshBar();
@@ -599,13 +615,19 @@
   const cardCap = document.createElement("div"); cardCap.className = "pc-card-cap";
   const cardLab = document.createElement("span");
   const cardNext = document.createElement("button");
-  cardNext.type = "button"; cardNext.textContent = "다음 ▶"; cardNext.title = "다음 정간으로 (Enter)";
+  cardNext.type = "button";
   cardNext.addEventListener("mousedown", (e) => e.preventDefault()); // 입력칸 포커스 유지
   cardNext.addEventListener("click", () => move(1));
   cardCap.append(cardLab, cardNext);
   const input = document.createElement("input");
   input.className = "pc-input"; input.type = "text"; input.autocomplete = "off";
-  input.title = "칸 안 띄어쓰기 = 칸 나누기 (덩 덕)\nEnter·Tab·→ 다음 칸 · ⇧Enter·← 앞 칸 · ↑↓ 다른 악기\n⌥↑↓ 커서가 놓인 구음 크기 · ⌥0 원래대로";
+  function describeInput() {
+    cardNext.textContent = tr("다음 ▶", "Next ▶");
+    cardNext.title = tr("다음 정간으로 (Enter)", "Next cell (Enter)");
+    input.title = tr("칸 안 띄어쓰기 = 칸 나누기 (덩 덕)\nEnter·Tab·→ 다음 칸 · ⇧Enter·← 앞 칸 · ↑↓ 다른 악기\n⌥↑↓ 커서가 놓인 구음 크기 · ⌥0 원래대로",
+      "Separate syllables with spaces to divide a beat (덩 덕).\nEnter, Tab or → for next cell · Shift+Enter or ← for previous · ↑↓ to change parts\nOption+↑↓ to resize one syllable · Option+0 to reset");
+  }
+  describeInput();
   card.append(cardCap, input);
   const checkBox = document.createElement("div");  // 구음 점검 말풍선(showCellCheck)
   checkBox.className = "pc-check"; checkBox.hidden = true;
@@ -621,28 +643,38 @@
     const el = hitEl(sel);
     if (!el) { card.hidden = true; return; }
     // 머리줄은 편집기처럼 자리만('1장단 · 6정간') — 악기 이름은 기능바 구음 이름표에 이미 있다
-    cardLab.textContent = `${sel.j + 1}장단 · ${sel.b + 1}정간`;
+    cardLab.textContent = tr(`${sel.j + 1}장단 · ${sel.b + 1}정간`, `Cycle ${sel.j + 1} · Cell ${sel.b + 1}`);
+    input.setAttribute("aria-label", cardLab.textContent);
     const hr = $("pcPages").getBoundingClientRect(), r = el.getBoundingClientRect();
     const svg = el.ownerSVGElement, sr = svg.getBoundingClientRect();
     // 크기는 편집기 카드와 같은 비례(칸 크기 × 1.6 / × 3.6, 최소 46×120px). 글자가 길면(@80 꼬리 등) 넓힌다.
     const cellPx = Math.min(r.width, r.height);
-    const h = Math.max(cellPx * 1.6, 46);
+    const h = Math.max(cellPx * 1.6, language.en ? 54 : 46);
+    const area = $("sheetArea").getBoundingClientRect();
+    const capSize = Math.max(language.en ? 10 : 0, h * 0.17);
     const fpx = h * 0.36;
     measureCtx.font = `500 ${fpx}px ${FONT}`;
     let w = Math.max(cellPx * 3.6, 120, measureCtx.measureText(input.value).width + h * 0.5);
-    measureCtx.font = `600 ${h * 0.17}px ${FONT}`;   // 머리줄(자리 + [다음 ▶])이 잘리지 않을 만큼
-    w = Math.max(w, measureCtx.measureText(cardLab.textContent + "    다음 ▶").width * 1.1 + h * 0.4);
+    measureCtx.font = `600 ${capSize}px ${FONT}`;   // 머리줄(자리 + [다음 ▶])이 잘리지 않을 만큼
+    w = Math.max(w, measureCtx.measureText(cardLab.textContent + "    " + cardNext.textContent).width * 1.1 + h * 0.4);
     // 자리는 칸의 **왼쪽**(이미 지나온 박 쪽) — 시간이 왼→오른쪽으로 흐르므로 오른쪽을 덮으면 다음에
     // 칠 칸이 가려진다(편집기는 세로쓰기라 오른쪽이 지나온 쪽이다 — 같은 규칙을 이 방향에 맞춘 것).
     // 왼쪽에 자리가 없으면(단의 맨 앞) 오른쪽으로. 위아래는 칸 가운데에 맞추되 종이 밖으로 안 나가게.
     const gap = Math.max(4, cellPx * 0.25);
     let left = r.left - hr.left - gap - w;
-    if (r.left - gap - w < Math.max(sr.left, $("sheetArea").getBoundingClientRect().left) + 2) left = r.right - hr.left + gap;
+    if (r.left - gap - w < Math.max(sr.left, area.left) + 2) left = r.right - hr.left + gap;
+    // On phones, keep a long input inside the score viewport without covering its cell.
+    w = Math.min(w, Math.max(110, area.width - 16));
+    const minLeft = area.left - hr.left + 6, maxLeft = area.right - hr.left - w - 6;
+    left = Math.max(minLeft, Math.min(maxLeft, left));
     let top = r.top - hr.top + r.height / 2 - h / 2;
+    if (left + hr.left < r.right && left + hr.left + w > r.left) {
+      top = (r.bottom + gap + h < sr.bottom ? r.bottom + gap : r.top - h - gap) - hr.top;
+    }
     top = Math.max(sr.top - hr.top + 2, Math.min(sr.bottom - hr.top - h - 2, top));
     Object.assign(card.style, { left: left + "px", top: top + "px", width: w + "px", height: h + "px",
                                borderRadius: (h * 0.13) + "px" });
-    cardCap.style.fontSize = (h * 0.17) + "px";
+    cardCap.style.fontSize = capSize + "px";
     cardCap.style.padding = `0 ${h * 0.16}px`;
     input.style.fontSize = fpx + "px";
     input.style.padding = `0 ${h * 0.12}px`;
@@ -708,7 +740,10 @@
     else if (e.key === "ArrowDown") { e.preventDefault(); moveRow(1); }
     else if (e.key === "Escape") { sel = null; input.blur(); render(); }
   });
-  addEventListener("resize", () => { applyZoom(); placeInput(); placeSizePop(); });
+  addEventListener("resize", () => {
+    applyZoom(); placeSizePop();
+    if (sel) showCellCheck(S.insts.find((ins) => ins.id === sel.id));
+  });
 
   // 입력칸에서 커서가 놓인 구음의 크기 꼬리(@NN)를 바꾼다. d = ±10, 0이면 꼬리를 뗀다.
   // 커서가 구음 사이 빈칸에 있으면 바로 앞 구음, 맨 앞이면 첫 구음을 고른다.
@@ -760,7 +795,7 @@
       svg.style.setProperty("--pw", L.pw + "mm");
       svg.style.setProperty("--ph", L.ph + "mm");
     });
-    $("zoomVal").textContent = zoom === "fit" ? "맞춤 " + Math.round(k * 100) + "%" : Math.round(k * 100) + "%";
+    $("zoomVal").textContent = zoom === "fit" ? tr("맞춤 ", "Fit ") + Math.round(k * 100) + "%" : Math.round(k * 100) + "%";
     placeInput();
   }
   function setZoom(z) {
@@ -776,6 +811,7 @@
   $("zoom100").addEventListener("click", () => setZoom(1));
   $("zoomFitW").addEventListener("click", () => setZoom("fit"));
   document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-language-switch]")) return;
     if (!e.target.closest("#zoomBar")) { $("zoomPop").classList.remove("on"); $("zoomVal").classList.remove("on"); }
     if (!e.target.closest("#sizePop, #sizeToggle")) setSizePop(false);
   });
@@ -803,16 +839,21 @@
     if (bad.length) {
       input.classList.add("bad");
       box.className = "pc-check bad";
-      box.innerHTML = `<b>${esc(bad.join(" · "))}</b> — ${esc(ins.name)}의 구음이 아닙니다.<br><span class="pc-check-list">쓸 수 있는 구음: ${esc(list.join(" · "))}</span>`;
+      const part = esc(instrumentLabel(ins));
+      box.innerHTML = `<b>${esc(bad.join(" · "))}</b> — ${tr(part + "의 구음이 아닙니다.", "Unrecognized syllable for " + part + ".")}<br>` +
+        `<span class="pc-check-list">${tr("쓸 수 있는 구음: ", "Try one of these syllables. ")}${esc(list.join(" · "))}</span>`;
     } else if (quiet.length) {
       box.className = "pc-check nosnd";
-      box.innerHTML = `<b>${esc(quiet.join(" · "))}</b> — 녹음 음원이 없어 재생 때 소리가 나지 않습니다.`;
+      box.innerHTML = `<b>${esc(quiet.join(" · "))}</b> — ${tr("녹음 음원이 없어 재생 때 소리가 나지 않습니다.", "No recording is available. This stroke is silent during playback.")}`;
     } else return;
     box.hidden = false;
     // 카드 바로 아래, 카드 왼쪽 끝에 맞춘다. 아래 자리가 없으면 카드 위로.
     const ph = $("pcPages").offsetHeight;
     const top = card.offsetTop + card.offsetHeight + 6;
-    box.style.left = card.offsetLeft + "px";
+    const bounds = $("sheetArea").getBoundingClientRect(), origin = $("pcPages").getBoundingClientRect();
+    box.style.maxWidth = Math.min(340, bounds.width - 16) + "px";
+    box.style.left = Math.max(bounds.left - origin.left + 6,
+      Math.min(card.offsetLeft, bounds.right - origin.left - box.offsetWidth - 6)) + "px";
     box.style.top = (top + box.offsetHeight > ph ? card.offsetTop - box.offsetHeight - 6 : top) + "px";
   }
 
@@ -822,7 +863,7 @@
     const ins = sel && S.insts.find((x) => x.id === sel.id);
     bar.classList.toggle("idle", !ins);
     // 구음 단추가 어느 악기 것인지는 이름표가 말한다('장구 구음')
-    $("pcGuCap").textContent = ins ? `${ins.name} 구음` : "구음";
+    $("pcGuCap").textContent = ins ? tr(`${ins.name} 구음`, `${instrumentLabel(ins)} syllables`) : tr("구음", "Syllables");
     showCellCheck(ins);
     const key = ins ? ins.id : "";
     if (gu.dataset.inst !== key) {
@@ -831,13 +872,18 @@
       (GUEUM[key] || GUEUM.janggu).forEach((g) => {
         const btn = document.createElement("button");
         btn.type = "button"; btn.textContent = g; btn.dataset.g = g;
-        if (tokKind(key, g) === "nosnd") { btn.classList.add("pc-nosnd"); btn.title = "녹음 음원 없음 — 표기용"; }
-        if (overBase(key, g)) btn.title = "넘겨치는 궁 — 궁채로 채편을 칩니다(구궁'·덩'처럼 다른 구음 뒤에도 ' 를 붙여 적습니다)";
+        if (language.en && readings[g]) {
+          btn.dataset.reading = readings[g];
+          btn.title = readings[g] + " · " + g;
+          btn.setAttribute("aria-label", btn.title);
+        }
+        if (tokKind(key, g) === "nosnd") { btn.classList.add("pc-nosnd"); btn.title = tr("녹음 음원 없음 — 표기용", "Notation only. No recording is available."); }
+        if (overBase(key, g)) btn.title = tr("넘겨치는 궁 — 궁채로 채편을 칩니다(구궁'·덩'처럼 다른 구음 뒤에도 ' 를 붙여 적습니다)", "Crossed gung. Strike the opposite head with the gungchae. Add an apostrophe to 궁, 구궁 or 덩.");
         gu.appendChild(btn);
       });
       const rest = document.createElement("button");
-      rest.type = "button"; rest.textContent = "비움"; rest.className = "pc-rest"; rest.dataset.g = "";
-      rest.title = "이 칸을 비우고 다음 칸으로";
+      rest.type = "button"; rest.textContent = tr("비움", "Clear"); rest.className = "pc-rest"; rest.dataset.g = "";
+      rest.title = tr("이 칸을 비우고 다음 칸으로", "Clear this cell and move to the next one");
       gu.appendChild(rest);
     }
     $("pcRepeat").disabled = !ins || sel.j === 0;
@@ -882,11 +928,21 @@
     S.insts.forEach((ins, i) => {
       const row = document.createElement("div");
       row.className = "pc-inst" + (ins.on ? "" : " off");
-      row.innerHTML = `<input type="checkbox" ${ins.on ? "checked" : ""} title="악보에 넣기">` +
-        `<input type="text" value="${esc(ins.name)}" aria-label="악기 이름">` +
-        `<button type="button" title="위로" ${i === 0 ? "disabled" : ""}>↑</button>` +
-        `<button type="button" title="아래로" ${i === S.insts.length - 1 ? "disabled" : ""}>↓</button>`;
+      row.innerHTML = `<input type="checkbox" ${ins.on ? "checked" : ""} title="${tr("악보에 넣기", "Include in score")}">` +
+        `<input type="text" value="${esc(ins.name)}" aria-label="${tr("악기 이름", "Instrument name on score")}">` +
+        `<button type="button" title="${tr("위로", "Move up")}" ${i === 0 ? "disabled" : ""}>↑</button>` +
+        `<button type="button" title="${tr("아래로", "Move down")}" ${i === S.insts.length - 1 ? "disabled" : ""}>↓</button>`;
       const [chk, name, up, dn] = row.children;
+      if (language.en) {
+        const label = document.createElement("label");
+        label.className = "pc-alias";
+        label.htmlFor = name.id = "pcName-" + ins.id;
+        label.textContent = language.name(DEFAULT_INSTS.find((d) => d.id === ins.id).name);
+        chk.setAttribute("aria-label", "Include " + label.textContent);
+        up.setAttribute("aria-label", "Move " + label.textContent + " up");
+        dn.setAttribute("aria-label", "Move " + label.textContent + " down");
+        name.before(label);
+      }
       chk.addEventListener("change", () => {
         ins.on = chk.checked;
         if (!ins.on && sel && sel.id === ins.id) { sel = null; card.hidden = true; }
@@ -895,7 +951,7 @@
       name.addEventListener("input", () => {
         ins.name = name.value || " "; save(); render();
         const lab = $("pcNotation").querySelector(`[data-nt="${ins.id}"] .nt-name`);
-        if (lab) lab.textContent = ins.name;
+        if (lab) lab.textContent = instrumentLabel(ins);
       });
       const swap = (d) => { const a = S.insts; [a[i], a[i + d]] = [a[i + d], a[i]]; save(); buildInsts(); render(); };
       up.addEventListener("click", () => swap(-1));
@@ -912,9 +968,11 @@
   // (모두 같으면 그 이름, 다르면 '악기별') — 편집기 상단바의 '값이 있는 버튼은 지금 값을 보인다'와 같은 규칙.
   // 악기 목록과 같은 차례로 줄을 세운다 — 악기를 끄거나 순서·이름을 바꾸면 따라와야 해서
   // buildInsts가 부른다(되돌리기의 histApply도 buildInsts를 지나므로 저절로 다시 맞춰진다).
-  const NT_LABEL = { text: "구음", sym: "기호", both: "기호 + 구음" };
+  const notationLabel = (mode) => ({
+    text: tr("구음", "Syllables"), sym: tr("기호", "Symbols"), both: tr("기호 + 구음", "Both")
+  })[mode];
   const ntSegHtml = () => `<div class="pal-seg nt-seg">` +
-    NOTATION_MODES.map((m) => `<button type="button" class="seg-btn" data-mode="${m}">${NT_LABEL[m]}</button>`).join("") + `</div>`;
+    NOTATION_MODES.map((m) => `<button type="button" class="seg-btn" data-mode="${m}">${notationLabel(m)}</button>`).join("") + `</div>`;
   // 켠 악기가 모두 같은 표기면 그 값, 아니면 null('악기별'). 끈 악기는 악보에 없으니 세지 않는다.
   function commonNotation() {
     const on = S.insts.filter((x) => x.on);
@@ -932,15 +990,18 @@
       const row = document.createElement("div");
       row.className = "nt-row" + (ins.on ? "" : " off");
       row.dataset.nt = ins.id;
-      row.innerHTML = `<span class="nt-name">${esc(ins.name)}</span>` + ntSegHtml();
+      row.innerHTML = `<span class="nt-name">${esc(instrumentLabel(ins))}</span>` + ntSegHtml();
       row.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => setNotation([ins.id], b.dataset.mode)));
       box.appendChild(row);
     });
     syncNotationFields();
   }
   // [전체] — 켠 악기 모두(끈 악기도 함께 바꿔 둔다: 다시 켰을 때 혼자 딴 표기로 나타나지 않게)
-  $("ntAll").innerHTML = `<span class="nt-name">전체</span>` + ntSegHtml();
-  $("ntAll").querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => setNotation(S.insts.map((x) => x.id), b.dataset.mode)));
+  function buildAllModes() {
+    $("ntAll").innerHTML = `<span class="nt-name">${tr("전체", "All parts")}</span>` + ntSegHtml();
+    $("ntAll").querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => setNotation(S.insts.map((x) => x.id), b.dataset.mode)));
+  }
+  buildAllModes();
   function syncNotationFields() {
     $("pcMakeum").checked = !!S.makeum;
     $("ovRow").querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.ov === S.overMark));
@@ -950,7 +1011,7 @@
       const m = notationOf(row.dataset.nt);
       row.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === m));
     });
-    $("ntToggleLbl").textContent = all ? NT_LABEL[all] : "악기별";
+    $("ntToggleLbl").textContent = all ? notationLabel(all) : tr("악기별", "Mixed");
   }
   $("pcMakeum").addEventListener("change", () => { S.makeum = $("pcMakeum").checked; save(); render(); });
   $("ovRow").querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => {
@@ -972,6 +1033,7 @@
     placeNtPop();
   });
   document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-language-switch]")) return;
     if ($("ntPop").classList.contains("on") && !e.target.closest("#ntPop, #ntToggle")) {
       $("ntPop").classList.remove("on"); $("ntToggle").classList.remove("on");
     }
@@ -1025,7 +1087,7 @@
   $("pcPaper").addEventListener("change", () => { S.paper = $("pcPaper").value; save(); render(); });
   $("pcOrient").addEventListener("change", () => { S.orient = $("pcOrient").value; save(); render(); });
   $("pcReset").addEventListener("click", () => {
-    if (!confirm("구음을 모두 삭제하시겠습니까? 정간 수·대강·악기 설정은 유지됩니다.")) return;
+    if (!confirm(tr("구음을 모두 삭제하시겠습니까? 정간 수·대강·악기 설정은 유지됩니다.", "Clear all syllables? The rhythm, beat groups and instrument settings will stay the same."))) return;
     // 게시 id도 끊는다 — 비운 악보로 남들이 보는 게시물을 덮지 않게(편집기의 전체 초기화와 같은 규칙)
     S.cells = {}; S.pubId = null; input.value = ""; save(); render();
   });
@@ -1037,7 +1099,7 @@
     $("pcCellFillV").textContent = S.cellFill + "%";
     const r = L ? L.rowH / L.cellW : 1;
     $("pcCellRatio").value = Math.round(r * 100) / 100;
-    $("pcCellRatioV").textContent = (S.cellRatio ? "" : "자동 ") + r.toFixed(2) + "배";
+    $("pcCellRatioV").textContent = (S.cellRatio ? "" : tr("자동 ", "Auto ")) + r.toFixed(2) + tr("배", "×");
     $("pcCellAuto").disabled = !S.cellRatio && S.cellFill === 100;
   }
   $("pcCellFill").addEventListener("input", () => { S.cellFill = clampInt($("pcCellFill").value, 40, 100, 100); save(); render(); });
@@ -1195,7 +1257,7 @@
     if (window.jgbAudioSession) window.jgbAudioSession.begin();   // iOS 무음 모드에서도 들리게(js/ios-audio.js)
     try {
       const data = await loadPercAudio();
-      if (!data) { alert("음원을 불러오지 못했습니다(js/perc-audio.js)."); return; }
+      if (!data) { alert(tr("음원을 불러오지 못했습니다(js/perc-audio.js).", "The percussion samples could not be loaded.")); return; }
       if (!playCtx || playCtx.state === "closed") { playCtx = new (window.AudioContext || window.webkitAudioContext)(); playBufs = null; }
       if (playCtx.state === "suspended") await playCtx.resume();
       if (!playBufs) playBufs = await decodeAll(playCtx);
@@ -1232,7 +1294,8 @@
   }
   function setPlayUi(on) {
     $("btnPlayIco").textContent = on ? "❚❚" : "▶";
-    $("btnPlayLbl").textContent = on ? "멈춤" : "재생";
+    $("btnPlayLbl").textContent = on ? tr("멈춤", "Pause") : tr("재생", "Play");
+    $("btnPlay").title = on ? tr("멈춤 (스페이스바)", "Pause (Space)") : tr("재생 (스페이스바)", "Play (Space)");
     $("btnStop").disabled = !on;
   }
   // 지금 울리는 박을 악보에 짚는다 — 모든 악기 줄을 덮는 세로 띠(no-print: 화면에만)
@@ -1273,7 +1336,7 @@
   $("btnStop").addEventListener("click", () => stopPlay());
   // 스페이스바 = 재생/멈춤(편집기와 같은 손버릇) — 글자를 치는 중에는 비켜선다
   document.addEventListener("keydown", (e) => {
-    if (e.code !== "Space" || e.isComposing) return;
+    if (e.code !== "Space" || e.isComposing || e.target.closest("[data-language-switch]")) return;
     const tg = e.target;
     if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable)) return;
     e.preventDefault();
@@ -1284,6 +1347,7 @@
     $("playPop").classList.toggle("on"); $("playSettingsToggle").classList.toggle("on");
   });
   document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-language-switch]")) return;
     if ($("playPop").classList.contains("on") && !e.target.closest("#playPop, #playSettingsToggle")) {
       $("playPop").classList.remove("on"); $("playSettingsToggle").classList.remove("on");
     }
@@ -1299,8 +1363,9 @@
       row.className = "pp-row pc-vol" + (ins.on ? "" : " off");
       const v = Math.round(instVol(ins.id) * 100);
       const quiet = "";
-      row.innerHTML = `<label title="더블클릭 = 100%">${esc(ins.name)}${quiet}</label><input type="range" min="0" max="150" step="5" value="${v}"><span>${v}%</span>`;
+      row.innerHTML = `<label title="${tr("더블클릭 = 100%", "Double-click to reset to 100%")}">${esc(instrumentLabel(ins))}${quiet}</label><input type="range" min="0" max="150" step="5" value="${v}"><span>${v}%</span>`;
       const [lab, rng, out] = row.children;
+      rng.setAttribute("aria-label", lab.textContent);
       const set = (n) => {
         if (n === 100) delete S.vol[ins.id]; else S.vol[ins.id] = n;
         rng.value = n; out.textContent = n + "%"; save();
@@ -1395,7 +1460,7 @@
     const qs = new URLSearchParams(location.search);
     if (qs.has("sample")) {
       const has = Object.values(S.cells).some((a) => (a || []).some((r) => (r || []).some((v) => v && String(v).trim())));
-      if (!has || confirm("시험 악보를 불러오시겠습니까? 현재 입력한 내용은 삭제됩니다.")) { loadSample(); flush(); }
+      if (!has || confirm(tr("시험 악보를 불러오시겠습니까? 현재 입력한 내용은 삭제됩니다.", "Load the sample score? It will replace the current score."))) { loadSample(); flush(); }
       history.replaceState(null, "", location.pathname);
     }
   } catch (e) {}
@@ -1545,9 +1610,9 @@
   function drawStaff() {
     if (!staffOpen) return;
     const body = $("staffBody");
-    if (!S.insts.some((x) => x.on)) { staffNote("켜 둔 악기가 없습니다."); return; }
-    if (vrvState === "failed") { staffNote("오선보 조판기를 불러오지 못했습니다. [출력] › MusicXML 파일은 그대로 쓸 수 있습니다."); return; }
-    if (!vrvTk) { staffNote("오선보 조판기를 불러오는 중입니다…"); loadVerovio(); return; }
+    if (!S.insts.some((x) => x.on)) { staffNote(tr("켜 둔 악기가 없습니다.", "Choose an instrument in Settings to see the staff.")); return; }
+    if (vrvState === "failed") { staffNote(tr("오선보 조판기를 불러오지 못했습니다. [출력] › MusicXML 파일은 그대로 쓸 수 있습니다.", "The staff renderer could not be loaded. You can still use Export › MusicXML file.")); return; }
+    if (!vrvTk) { staffNote(tr("오선보 조판기를 불러오는 중입니다…", "Loading staff notation…")); loadVerovio(); return; }
     try {
       const width = Math.max(320, body.clientWidth - 8);
       staffW = $("main").clientWidth;
@@ -1555,7 +1620,7 @@
       const common = { scale, adjustPageHeight: true, pageHeight: 60000, breaks: "line",
                        graceFactor: 0.6, header: "none", footer: "none" };
       vrvTk.setOptions(Object.assign({}, common, { pageWidth: units(width), adjustPageWidth: true, noJustification: true }));
-      if (!vrvTk.loadData(percMusicXml(true))) throw new Error("조판기가 이 악보를 읽지 못했습니다");
+      if (!vrvTk.loadData(percMusicXml(true))) throw new Error(tr("조판기가 이 악보를 읽지 못했습니다", "The renderer could not read this score"));
       const m = vrvTk.renderToSVG(1, {}).match(/^<svg width="([\d.]+)px"/);
       const need = m ? parseFloat(m[1]) : 0;
       vrvTk.setOptions(Object.assign({}, common, { pageWidth: units(Math.max(width, need)), adjustPageWidth: false, noJustification: false }));
@@ -1564,7 +1629,7 @@
       for (let i = 1, n = vrvTk.getPageCount(); i <= n; i++) html += vrvTk.renderToSVG(i, {});
       body.innerHTML = `<div class="vrv-out">${html}</div>`;
     } catch (err) {
-      staffNote("오선보를 그리지 못했습니다 — " + ((err && err.message) || err));
+      staffNote(tr("오선보를 그리지 못했습니다 — ", "Could not render staff notation. ") + ((err && err.message) || err));
     }
   }
   function setStaffOpen(on) {
@@ -1580,10 +1645,10 @@
   // 마우스를 얹으면 미리 불러 둔다 — 누를 때쯤엔 대개 준비가 끝나 있다(편집기 #btnStaff와 같다)
   ["mouseenter", "touchstart"].forEach((ev) => $("pcStaff").addEventListener(ev, loadVerovio, { passive: true }));
   $("staffXml").addEventListener("click", () => {
-    if (!S.insts.some((x) => x.on)) { alert("켜 둔 악기가 없어 내보낼 것이 없습니다."); return; }
+    if (!S.insts.some((x) => x.on)) { alert(tr("켜 둔 악기가 없어 내보낼 것이 없습니다.", "Choose at least one instrument before exporting.")); return; }
     let xml;
     try { xml = percMusicXml(false); }
-    catch (err) { alert("MusicXML로 내보내지 못했습니다 — " + ((err && err.message) || err)); return; }
+    catch (err) { alert(tr("MusicXML로 내보내지 못했습니다 — ", "Could not export MusicXML. ") + ((err && err.message) || err)); return; }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([xml], { type: "application/vnd.recordare.musicxml+xml" }));
     a.download = (S.title || "타악정간보").replace(/[\\/:*?"<>|]/g, "_") + ".musicxml";
@@ -1657,13 +1722,14 @@
   function buildGuSizes() {
     const box = $("pcGuSizes"), list = usedGueum();
     // 쓰지 않게 된 구음의 값은 남겨 둔다(다시 쓰면 그대로 돌아온다) — 목록에만 안 띄운다
-    box.innerHTML = list.length ? "" : `<p class="pc-pop-note">입력한 구음이 없습니다.</p>`;
+    box.innerHTML = list.length ? "" : `<p class="pc-pop-note">${tr("입력한 구음이 없습니다.", "Enter a syllable to adjust its size here.")}</p>`;
     list.forEach((t) => {
       const row = document.createElement("div");
       row.className = "sp-row";
       const cur = S.guSize[t] || 100;
-      row.innerHTML = `<label title="더블클릭 = 100%">${esc(t)}</label><input type="range" min="50" max="200" step="5" value="${cur}"><span>${cur}%</span>`;
+      row.innerHTML = `<label title="${tr("더블클릭 = 100%", "Double-click to reset to 100%")}">${esc(t)}</label><input type="range" min="50" max="200" step="5" value="${cur}"><span>${cur}%</span>`;
       const [lab, rng, out] = row.children;
+      rng.setAttribute("aria-label", lab.textContent);
       const set = (n) => {
         if (n === 100) delete S.guSize[t]; else S.guSize[t] = n;
         rng.value = n; out.textContent = n + "%"; save(); render();
@@ -1679,6 +1745,7 @@
     const r = $("sizeToggle").getBoundingClientRect();
     pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + "px";
     pop.style.top = (r.bottom + 8) + "px";
+    pop.style.maxHeight = Math.max(80, innerHeight - r.bottom - 16) + "px";
   }
   function setSizePop(on) {
     $("sizePop").classList.toggle("on", on);
@@ -1692,6 +1759,12 @@
   // ---------- 오른쪽 레일 (편집기 #appRail과 같은 꼴) ----------
   // 레일 메뉴는 fixed로 떠 버튼 **왼쪽**에 붙고 위아래는 화면 안으로 누른다(편집기 wireTopMenu의
   // fixed 가지와 같은 셈 — 레일이 overflow-y:auto라 absolute면 상자 밖이 잘려 안 보인다).
+  function placeRailMenu(btn, pop) {
+    if (!pop.classList.contains("on")) return;
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(8, r.left - w - 8) + "px";
+    pop.style.top = Math.max(8, Math.min(r.top, innerHeight - h - 8)) + "px";
+  }
   function wireRailMenu(btnId, popId) {
     const btn = $(btnId), pop = $(popId);
     btn.addEventListener("click", (e) => {
@@ -1702,12 +1775,11 @@
       const on = pop.classList.toggle("on");
       btn.classList.toggle("on", on);
       if (!on) return;
-      const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
-      pop.style.left = Math.max(8, r.left - w - 8) + "px";
-      pop.style.top = Math.max(8, Math.min(r.top, innerHeight - h - 8)) + "px";
+      placeRailMenu(btn, pop);
     });
     pop.addEventListener("click", (e) => { if (e.target.closest("button")) { pop.classList.remove("on"); btn.classList.remove("on"); } });
     document.addEventListener("click", (e) => {
+      if (e.target.closest("[data-language-switch]")) return;
       if (pop.classList.contains("on") && !pop.contains(e.target) && !btn.contains(e.target)) { pop.classList.remove("on"); btn.classList.remove("on"); }
     });
   }
@@ -1728,7 +1800,7 @@
   }
   function applyDark(on) {
     document.body.classList.toggle("dark", !!on);
-    $("darkModeItem").textContent = on ? "밝은 화면으로" : "어두운 화면으로";
+    $("darkModeItem").textContent = on ? tr("밝은 화면으로", "Light mode") : tr("어두운 화면으로", "Dark mode");
   }
   try { applyTheme(localStorage.getItem("jgb_theme_v1") || "hanji"); applyDark(localStorage.getItem("jgb_dark_v1") === "1"); } catch (e) {}
   Object.keys(THEMES).forEach((k) => $(THEMES[k].btn).addEventListener("click", () => {
@@ -1759,6 +1831,7 @@
     $("pcPng").click();
   });
   document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-language-switch]")) return;
     if ($("betaPop").classList.contains("on") && !e.target.closest("#betaBox")) {
       $("betaPop").classList.remove("on"); $("betaBadge").classList.remove("on");
     }
@@ -1812,8 +1885,8 @@
     // 남이 올린 악보를 들인다. 적어 둔 것이 있으면 묻는다 — 들인 뒤에도 ⌘Z로 되돌릴 수 있다.
     async adopt(doc, has, msg) {
       const perc = doc && doc.kind === "perc" && normState(doc.perc);
-      if (!perc) { alert("타악 정간보 문서가 아닙니다."); return false; }
-      if (has && !confirm((msg || "다른 악보를 엽니다.") + "\n현재 악보를 교체하시겠습니까? ⌘Z로 이전 악보를 복원할 수 있습니다.")) return false;
+      if (!perc) { alert(tr("타악 정간보 문서가 아닙니다.", "This file is not a percussion score.")); return false; }
+      if (has && !confirm((msg || tr("다른 악보를 엽니다.", "Opening another score.")) + tr("\n현재 악보를 교체하시겠습니까? ⌘Z로 이전 악보를 복원할 수 있습니다.", "\nReplace the current score? Use Undo (⌘Z or Ctrl+Z) to restore it."))) return false;
       adoptDoc(perc);
       return true;
     },
@@ -1846,6 +1919,29 @@
   render();
   $("pcBpm").value = S.bpm; $("pcLoop").checked = !!S.loop;
   histPast = [JSON.stringify(S)];
+
+  // A language change is a view update, not a document edit. Leave the player,
+  // undo history, composition, selected cell, zoom and live input in place.
+  const languageButton = document.querySelector("[data-language-switch]");
+  languageButton.addEventListener("mousedown", (e) => {
+    if (document.activeElement === input) e.preventDefault();
+  });
+  let initialLanguage = true;
+  language.onChange(() => {
+    setPlayUi(!!playing);
+    applyDark(document.body.classList.contains("dark"));
+    if (initialLanguage) { initialLanguage = false; return; }
+    describeInput();
+    buildAllModes();
+    buildInsts();
+    if ($("playPop").classList.contains("on")) buildVolRows();
+    if ($("sizePop").classList.contains("on")) buildGuSizes();
+    delete $("pcGu").dataset.inst;
+    render();
+    placeNtPop(); placePlayPop(); placeSizePop();
+    placeRailMenu($("outToggle"), $("outPop"));
+    placeRailMenu($("screenToggle"), $("screenPop"));
+  });
   // 메뉴(편집 › 실행 취소)로 오는 되돌리기도 입력칸에선 같은 길로 돌린다
   input.addEventListener("beforeinput", (e) => {
     if (e.inputType === "historyUndo" || e.inputType === "historyRedo") {

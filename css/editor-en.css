@@ -1,0 +1,73 @@
+#topBar [data-language-switch] { flex:none; margin-inline:2px; }
+.welcome-box {position:relative}
+.welcome-box [data-language-switch] {position:absolute;top:12px;right:16px;z-index:1}
+html[lang="en"] .welcome-box h3::before {content:"Welcome to"}
+body.embed [data-language-switch] {display:none}
+/* Romanized readings are controls. Printed notation always uses the original glyphs. */
+.pitch-register, .palette-en {display:none}
+html[lang="en"] .brand-txt span {letter-spacing:.035em;margin-right:0;font-size:10.5px}
+html[lang="en"] #topBar {gap:clamp(4px,1vw,13px)}
+html[lang="en"] #topBar #brandBox {margin-right:0}
+html[lang="en"] #topBar .topbar-cmd {padding-inline:5px}
+html[lang="en"] :is(.hint,.guide-list,.melody-guide,.modal-box,.orn-sec,.tip-box) {word-break:normal}
+html[lang="en"] #newDocModal .modal-box {width:min(440px,calc(100vw - 24px))}
+html[lang="en"] .nd-heading h3 {flex:1 0 auto}
+html[lang="en"] .nd-heading #ndHelp {padding:0;flex-shrink:0;justify-content:center}
+html[lang="en"] .dg-field .dg-summary {font-size:11px}
+html[lang="en"] .pitch-register {display:flex;align-items:center;gap:3px;margin:8px 0 10px}
+html[lang="en"] .pitch-register b {font-size:11px;color:var(--muted);margin-right:4px}
+html[lang="en"] .pitch-register button {font:600 12px/1 system-ui;min-width:0;flex:1;border-radius:5px;padding:7px 1px;background:transparent;border:1px solid var(--line);color:var(--ink)}
+html[lang="en"] .pitch-register button[aria-pressed="true"] {background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+html[lang="en"] #notePalette .prow.headrow,html[lang="en"] #notePalette .pitch-row:not(.shown),html[lang="en"] #notePalette .pitch-row .plabel {display:none}
+html[lang="en"] #notePalette .pitch-row.shown {display:grid;grid-template-columns:repeat(min(var(--pitch-count),6),minmax(0,1fr));gap:4px;border:0}
+html[lang="en"] #notePalette .pitch-row.shown .pi {height:auto;min-height:64px;gap:3px;width:100%;border:1px solid var(--line);border-radius:6px;padding:5px 1px}
+html[lang="en"] #notePalette .pitch-row.shown .pi:hover {background:var(--accent-soft);border-color:var(--accent)}
+html[lang="en"] .palette-en {display:block;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.015em;color:var(--accent);white-space:normal;overflow-wrap:anywhere}
+html[lang="en"] #notePalette .pitch-row .palette-en {order:-1}
+html[lang="en"] #notePalette .pitch-row.shown .pi .pch-cap {display:block;font:11px/1.2 -apple-system,BlinkMacSystemFont,sans-serif}
+html[lang="en"] #notePalette .pitch-row.shown .pi .pch {font-size:18px!important}
+html[lang="en"] #paletteDockBody .ornrow {grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+html[lang="en"] #paletteDockBody .ornchip .ocap {font-size:10px;line-height:1.1;color:var(--muted)}
+html[lang="en"] .ornchip .palette-en {max-width:100%;text-align:center}
+html[lang="en"] .piano-kb .palette-en {position:absolute;bottom:36px;left:50%;transform:translateX(-50%);writing-mode:vertical-rl;white-space:nowrap;font-size:10px;color:#31312c}
+html[lang="en"] .pkey-b .palette-en {bottom:26px;color:#eee}
+html[lang="en"] .cell-editor {min-width:155px}
+html[lang="en"] #melInputPos {font-size:11px;letter-spacing:0}
+html[lang="en"] .orn-sec {flex-wrap:wrap;gap:2px 5px}
+html[lang="en"] .orn-sec span {white-space:normal}
+@container pitches (max-width:300px){
+ html[lang="en"] #notePalette .pitch-row.shown {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:750px){
+ html[lang="en"] #topBar .topbar-cmd .lbl {font-size:10px}
+ html[lang="en"] #paletteDockBody .pal-views {gap:3px}
+ html[lang="en"] #paletteDockBody .pal-view {padding-inline:4px;font-size:12px}
+ html[lang="en"] #melInputPos {font-size:10px}
+ html[lang="en"] #newDocModal .nd-heading h3 {flex-basis:65%}
+ html[lang="en"] #newDocModal .nd-heading [data-language-switch] {margin-left:auto}
+}
+html[lang="en"] #sidebar .chk {white-space:normal}
+html[lang="en"] body.ribbon-left #paletteDockBody .pal-views {flex-wrap:wrap;row-gap:3px}
+html[lang="en"] body.ribbon-left #paletteTabs .ribbon-btn .palette-tab-label {font-size:10.5px;letter-spacing:-.02em}
+@media(max-width:600px){
+ html[lang="en"] #topBar {gap:3px;padding-inline:6px}
+ html[lang="en"] #topBar .topbar-cmd {padding-inline:4px}
+ html[lang="en"] body.ribbon-left #leftDock {max-width:calc(100% - 14px)}
+ html[lang="en"] body.ribbon-left #melodyRibbon {gap:2px 5px}
+ html[lang="en"] body.ribbon-left #melodyRibbon .ribbon-btn {gap:2px;padding-inline:3px}
+ html[lang="en"] body.ribbon-left #paletteTabs .ribbon-btn {height:59px;padding:3px 1px}
+ html[lang="en"] body.ribbon-left #paletteDockBody .pal-top-right {gap:6px 8px}
+ html[lang="en"] body.ribbon-left #paletteDockBody .pal-view {padding-inline:3px;font-size:12px}
+}
+@media(max-width:360px){
+ html[lang="en"] #topBar .brand-txt span {display:none}
+ html[lang="en"] body.ribbon-left #leftDock {max-width:100%}
+ html[lang="en"] body.ribbon-left #paletteTabs .ribbon-btn .palette-tab-label {font-size:10px}
+}
+@media(max-width:365px){
+ html[lang="en"] #topBar #brandBox img {height:22px}
+ html[lang="en"] #topBar #brandBox .brand-home {gap:4px}
+ html[lang="en"] #topBar #brandBox h1 svg {height:14px}
+ html[lang="en"] #topBar .topbar-cmd {min-width:31px;padding-inline:2px}
+ html[lang="en"] #topBar #zoomBar button:not(.zval) {width:24px}
+}

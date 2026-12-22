@@ -12,6 +12,8 @@
 // 이 페이지가 열리며 그 값을 읽고 **지운 뒤** 주소에서 #handoff를 뗀다(새로고침에 되풀이되지 않게).
 (function () {
   "use strict";
+  const lang = window.JGB_LANG, L = window.JGB_STAFF_LANG, t = lang.text;
+  let currentError = "";
 
   // 문구·기본값·가장 잘 맞는 틀 고르기는 오선보 입력과 한 벌(js/mxl-options.js), 짜임 칸은 js/mxl-options-ui.js
   const M = window.JGB_MXL_IMPORT, Z = window.JGB_MXL_ZIP, O = window.JGB_MXL_OPTIONS, UI = window.JGB_MXL_OPTIONS_UI;
@@ -35,7 +37,8 @@
 
   function showError(msg) {
     const e = $("siError");
-    e.textContent = msg || "";
+    currentError = msg || "";
+    e.textContent = L.ui(currentError);
     e.hidden = !msg;
   }
 
@@ -75,8 +78,13 @@
   function renderFacts(info, name) {
     const dl = $("siFacts");
     dl.textContent = "";
-    const sigs = info.timeSigs.map(function (t) { return t.beats + "/" + t.type + (t.measure > 1 ? "(" + t.measure + "마디부터)" : ""); });
-    const rows = [
+    const sigs = info.timeSigs.map(function (t) { return t.beats + "/" + t.type + (t.measure > 1 ? lang.text("(" + t.measure + "마디부터)", " (from measure " + t.measure + ")") : ""); });
+    const rows = lang.en ? [
+      ["File", name], ["Title", info.title || "(untitled)"],
+      ["Parts", info.parts.length + " · " + info.parts.map(p => p.name || p.id).join(", ")],
+      ["Measures", info.measures], ["Time signature", sigs.join(" · ") || "—"],
+      ["Range", pitchName(info.lowestMidi) + " – " + pitchName(info.highestMidi) + " · " + info.noteCount + " notes"]
+    ] : [
       ["파일", name],
       ["제목", info.title || "(없음)"],
       ["파트", info.parts.length + "개 — " + info.parts.map(function (p) { return p.name || p.id; }).join(", ")],
@@ -97,12 +105,13 @@
       const tr = el("tr");
       const radio = el("input", { type: "radio", name: "siScale", value: String(i) });
       if (i === best) radio.checked = true;
-      const name = el("td", null, s.name);
-      if (i === best) name.appendChild(el("span", { class: "si-best" }, O.LABELS.best));
+      const name = el("td", null, L.ui(s.name));
+      radio.setAttribute("aria-label", L.ui(s.name));
+      if (i === best) name.appendChild(el("span", { class: "si-best" }, L.ui(O.LABELS.best)));
       const td0 = el("td"); td0.appendChild(radio);
       [td0, name, el("td", { class: "si-yul" }, s.scale.join(" ")),
        el("td", { class: "num" }, Math.round(s.fitRatio * 1000) / 10 + "%"),
-       el("td", { class: "num" }, "반음 " + O.signed(s.transpose))].forEach(function (td) { tr.appendChild(td); });
+       el("td", { class: "num" }, t("반음 ", "") + O.signed(s.transpose))].forEach(function (td) { tr.appendChild(td); });
       tr.addEventListener("click", function () { radio.checked = true; recompute(); });
       tb.appendChild(tr);
     });
@@ -119,8 +128,8 @@
       cb.addEventListener("change", recompute);
       lab.appendChild(cb);
       let note = "";
-      if (p.percussion) note = " — 고정 음높이가 없는 타악기 파트는 변환 대상에서 제외됩니다";
-      else if (p.staffCount > 1) note = " — 보표 " + p.staffCount + "개 중 최상단 보표의 주성부만 변환합니다";
+      if (p.percussion) note = t(" — 고정 음높이가 없는 타악기 파트는 변환 대상에서 제외됩니다", " · Unpitched percussion is excluded.");
+      else if (p.staffCount > 1) note = t(" — 보표 " + p.staffCount + "개 중 최상단 보표의 주성부만 변환합니다", " · Only the main voice on the top staff is converted (" + p.staffCount + " staves).");
       lab.appendChild(document.createTextNode((p.name || p.id) + note));
       box.appendChild(lab);
     });
@@ -130,7 +139,7 @@
     const mode = modeValue();
     $("siScaleBox").hidden = mode !== "scale";
     $("siHwangBox").hidden = mode === "scale";
-    $("siModeHint").textContent = O.MODE_HINT[mode];
+    $("siModeHint").textContent = L.ui(O.MODE_HINT[mode]);
   }
 
   function modeValue() {
@@ -153,10 +162,14 @@
   function renderResult(res, opts) {
     const d = res.doc;
     const gaks = d.parts[0].melody.split("\n");
-    const sum = d.parts.length + "개 파트 · " + O.summaryText(d) +
+    const sum = lang.en ? d.parts.length + (d.parts.length === 1 ? " part · " : " parts · ") +
+      L.summary(d, "") + (opts.pitchMode === "scale" ? " · " + L.shiftLabel(res.transpose) : " · Hwangjong = " + pitchName(opts.hwangMidi)) :
+      d.parts.length + "개 파트 · " + O.summaryText(d) +
       (opts.pitchMode === "scale" ? " · 반음 " + O.signed(res.transpose) + " 옮김" : " · 황종 = " + pitchName(opts.hwangMidi));
     $("siSummary").textContent = sum;
-    const head = (d.parts.length > 1 ? (d.parts[0].name || "파트 1") + " — " : "") + "처음 " + Math.min(4, gaks.length) + "각\n";
+    const n = Math.min(4, gaks.length);
+    const head = (d.parts.length > 1 ? (d.parts[0].name || t("파트 1", "Part 1")) + " — " : "") +
+      t("처음 " + n + "각", n === 1 ? "Gak 1" : "First " + n + " gak") + "\n";
     const lyrics = d.parts[0].lyrics.split("\n");
     $("siPreview").textContent = head + gaks.slice(0, 4).map(function (g, i) {
       const row = lyrics[i] || "";
@@ -170,11 +183,11 @@
     const tbl = $("siWarns"), tb = tbl.querySelector("tbody");
     tb.textContent = "";
     $("siWarnings").hidden = !list.length;
-    $("siWarnHead").textContent = "변경 · 생략 " + list.length + "건" +
-      (list.length > WARN_SHOW ? " (처음 " + WARN_SHOW + "건 표시)" : "");
+    $("siWarnHead").textContent = L.warnings(list, WARN_SHOW, "변경 · 생략 " + list.length + "건" +
+      (list.length > WARN_SHOW ? " (처음 " + WARN_SHOW + "건 표시)" : ""));
     list.slice(0, WARN_SHOW).forEach(function (w) {
       const tr = el("tr");
-      [el("td", { class: "num" }, String(w.measure)), el("td", null, w.part || "전체"), el("td", null, w.msg)]
+      [el("td", { class: "num" }, String(w.measure)), el("td", null, w.part || t("전체", "All")), el("td", null, L.ui(w.msg))]
         .forEach(function (td) { tr.appendChild(td); });
       tb.appendChild(tr);
     });
@@ -208,16 +221,22 @@
     }
   }
 
-  function start(xml, name, choice) {
+  function describeFile() {
+    const name = state.handoff ? t("입력한 오선보", "Staff entry") : state.name;
+    $("siDrop").querySelector(".si-drop-main").textContent = name
+      ? name + t("  ·  파일 변경", "  ·  Choose another file")
+      : t("파일 선택 또는 끌어 놓기", "Choose a file or drop it here");
+    if (state.info) renderFacts(state.info, name);
+  }
+  function start(xml, name, choice, handoff) {
     let info;
     try { info = M.analyze(xml); } catch (err) {
       showError("MusicXML 악보 파일을 읽지 못했습니다. " + (err && err.message ? err.message : ""));
       return;
     }
-    state = { xml: xml, info: info, name: name, result: null, frame: choice || {} };
+    state = { xml: xml, info: info, name: name, handoff, result: null, frame: choice || {} };
     $("siDrop").classList.add("loaded");
-    $("siDrop").querySelector(".si-drop-main").textContent = name + "  ·  파일 변경";
-    renderFacts(info, name);
+    describeFile();
     renderScales(info);
     renderParts(info);
     const resolved = O.resolve(state.frame, info);
@@ -252,7 +271,7 @@
       return;
     }
     track("staff_import_open");
-    location.href = "editor.html" + await shareHash(state.result.doc);
+    location.href = lang.url("editor.html" + await shareHash(state.result.doc));
   }
 
   function saveFile() {
@@ -283,7 +302,7 @@
         choice = data.choice;
       } catch (err) { xml = null; }
     }
-    if (xml) start(xml, "입력한 오선보", choice);
+    if (xml) start(xml, "입력한 오선보", choice, true);
     else showError("전달된 오선보가 없습니다. 변환할 파일을 선택하세요.");
   }
 
@@ -305,6 +324,22 @@
       openInEditor().catch(function (err) { showError("편집기에서 악보를 열지 못했습니다. " + (err && err.message ? err.message : "")); });
     });
     $("siSave").addEventListener("click", saveFile);
+    L.bindGeneratedLabels();
+    lang.onChange(() => {
+      describeFile();
+      $("siHwangHint").textContent = L.ui(O.HWANG_HINT);
+      O.HWANG.forEach((option, i) => { $("siHwang").options[i].textContent = L.ui(option.label); });
+      showError(currentError);
+      if (!state.info) return;
+      const scale = document.querySelector("input[name=siScale]:checked")?.value;
+      const selected = new Set([...$("siParts").querySelectorAll("input:checked")].map(cb => cb.value));
+      renderParts(state.info);
+      $("siParts").querySelectorAll("input").forEach(cb => { cb.checked = selected.has(cb.value); });
+      renderScales(state.info);
+      document.querySelectorAll("input[name=siScale]").forEach(r => { r.checked = r.value === scale; });
+      syncMode();
+      if (state.result) renderResult(state.result, currentOpts());
+    });
     takeHandoff();
   }
 

@@ -501,7 +501,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     $("lsWelcome").hidden = true;
     labelTitle(song);
     $("lsEdit").hidden = !song.pub || (service.local && song.tracks.includes("양금") && !!window.YANGGEUM_SCORES);
-    if (song.pub) $("lsEdit").href = "editor.html#v=" + encodeURIComponent(song.pub);
+    if (song.pub) $("lsEdit").href = lang.url("editor.html#v=" + encodeURIComponent(song.pub));
     $("lsDur").textContent = fmtShort(song.duration);
     $("lsSeek").max = String(song.duration);
     $("lsSeek").value = "0";

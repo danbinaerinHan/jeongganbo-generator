@@ -118,7 +118,7 @@
     } catch (e) {
       return false;
     }
-    location.href = HANDOFF_URL;
+    location.href = root.JGB_LANG ? root.JGB_LANG.url(HANDOFF_URL) : HANDOFF_URL;
     return true;
   }
 

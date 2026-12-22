@@ -215,7 +215,7 @@ body.si-page { padding: 0; font-size: 13px; --pad: clamp(12px, 1.7vw, 30px); }
 .si-fields :is(input,select) { margin-top: 4px; }
 .si-jg-seg, .si-jg-check, .si-jg-seg label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; accent-color: var(--accent); }
 .si-jg-hint { margin: 4px 0 0; }
-.si-jg-hint:not(.warn,#siJgModeHint,#siJgPickupHint) { display: none; }
+.si-jg-hint:not(.warn,#siJgModeHint,#siJgPickupHint,#siScaleDetails) { display: none; }
 .si-page dialog .warn { color: var(--danger); }
 #siOptions,#siHelp { width: min(740px,94vw); }
 .si-jg-cols,#siShortcuts { gap: 22px 28px; }
@@ -323,4 +323,36 @@ body.si-dock { --pad: 10px; background: var(--panel); }
 @media (max-width: 760px) {
   .si-dock .si-tools .si-switches { order: -1; margin-left: 0; }
   .si-dock #siModeHint { display: none; }
+}
+
+/* The editor action has a separate text leaf for localization. */
+.si-actions #siOpenEditor > span { display:inline }
+html[lang="en"] .si-page #brandBox .brand-txt span { letter-spacing:.15em; margin-right:0 }
+.si-page .si-actions button[data-language-switch] { min-width:40px; min-height:40px; padding-inline:4px; color:var(--accent) }
+html[lang="en"] .si-empty-hint { text-wrap:pretty }
+html[lang="en"] #siInfo { white-space:normal; line-height:1.25 }
+html[lang="en"] #siShortcuts section div { align-items:baseline }
+html[lang="en"] #siShortcuts kbd { flex:none }
+html[lang="en"] .si-keypop { max-width:calc(100vw - 16px) }
+html[lang="en"] #siScore footer,html[lang="en"] #siBatch footer { flex-wrap:wrap }
+@media(max-width:590px) {
+  html[lang="en"] #siMeta[data-brief],html[lang="en"] #siJgSum[data-brief] { font-size:0 }
+  html[lang="en"] #siMeta[data-brief]::after,html[lang="en"] #siJgSum[data-brief]::after { content:attr(data-brief); font-size:12px }
+  html[lang="en"] #siScoreBtn,html[lang="en"] #siJgSum { padding-left:6px }
+  html[lang="en"] .si-band { gap:5px }
+  html[lang="en"] .si-actions #siOpenEditor { padding-inline:7px }
+  html[lang="en"] .si-tools .si-switches button { gap:2px }
+  html[lang="en"] .si-page #siTitle { min-width:0; font-size:14px }
+}
+@media(max-width:370px) {
+  html[lang="en"] .si-band [data-code="KeyM"] span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+  html[lang="en"] .si-page #siTitle { padding-inline:2px; font-size:13px }
+  html[lang="en"] #siJgSum[data-brief]::after { font-size:11px }
+  html[lang="en"] .si-actions [data-dialog] { padding-inline:3px }
+  html[lang="en"] .si-switches button { padding-inline:2px }
+}
+html[lang="ko"] #siScaleDetails { display:none }
+@media (max-width:460px) {
+  html[lang="en"] #siScore .si-fields { grid-template-columns:minmax(0,1fr); gap:10px }
+  html[lang="en"] #siMode { min-width:92px }
 }

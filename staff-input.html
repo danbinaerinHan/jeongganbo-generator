@@ -2,122 +2,125 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script src="js/language.js?v=en2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>오선보 입력 · 우물사이</title>
-<meta name="description" content="오선보를 직접 입력하고 정간보로 변환합니다. MusicXML 파일 없이도 이용할 수 있습니다.">
+<title data-en="Staff Entry · Umulsai">오선보 입력 · 우물사이</title>
+<meta name="description" content="오선보를 직접 입력하고 정간보로 변환합니다. MusicXML 파일 없이도 이용할 수 있습니다." data-en-content="Write music on a staff and preview it in Jeongganbo.">
 <meta name="author" content="한단비내린 (Danbinaerin Han)">
 <!-- 색 변수는 편집기와 같은 styles.css에서, 맨 윗줄(문패)·꼬리말 꼴은 공유마당과 같은 browse.css에서
      받는다. 이 페이지만의 것은 staff-input.css. -->
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/browse.css">
-<link rel="stylesheet" href="css/staff-input.css">
+<link rel="stylesheet" href="css/staff-input.css?v=en2">
 <link rel="stylesheet" href="css/mxl-options.css">
+<link rel="stylesheet" href="css/language.css?v=en2">
 </head>
 <body class="browse si-page">
 
 <div class="sc-top">
-  <a class="sc-brandlink" href="index.html" title="우물사이 — 첫 화면으로">
-    <div id="brandBox" title="우물사이 Umulsai — 정간보 편집기">
-      <img id="brandLogo" src="data:image/png;base64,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" alt="우물사이 로고">
+  <a class="sc-brandlink" href="index.html" title="우물사이 — 첫 화면으로" data-en-title="Back to Umulsai">
+    <div id="brandBox" title="우물사이 Umulsai — 정간보 편집기" data-en-title="Umulsai · Jeongganbo editor">
+      <img id="brandLogo" src="data:image/png;base64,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" alt="우물사이 로고" data-en-alt="Umulsai logo">
       <div class="brand-txt">
         <div class="brand-word"><svg id="brandWord" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4011 776" role="img" aria-label="우물사이"><path fill="currentColor" d="M0 553V456H835V553ZM489 650C489 669 482 687 469 700C455 715 438 722 418 722C396 722 380 715 366 700C353 687 346 669 346 650C346 630 353 614 366 599C380 586 396 578 418 578C438 578 455 586 469 599C482 614 489 630 489 650ZM304 199C304 214 307 228 313 240C319 254 326 265 337 274C347 284 359 292 374 297C387 303 402 305 418 305C433 305 448 303 462 297C476 292 487 284 498 274C508 265 516 254 522 240C528 228 531 214 531 199C531 185 528 172 522 158C516 145 508 134 498 124C487 114 476 107 462 101C448 95 433 92 418 92C402 92 387 95 374 101C359 107 347 114 337 124C326 134 319 145 313 158C307 172 304 185 304 199ZM204 199C204 172 210 146 222 121C232 98 248 77 267 58C287 41 309 26 335 15C360 6 388 0 418 0C447 0 474 6 500 15C525 26 548 41 568 58C587 77 603 98 614 121C625 146 631 172 631 199C631 226 625 252 614 275C603 301 587 322 568 339C548 358 525 372 500 382C474 393 447 398 418 398C388 398 360 393 335 382C309 372 287 358 267 339C248 322 232 301 222 275C210 252 204 226 204 199ZM1075 383V291H1910V383H1549C1553 393 1556 401 1556 407C1556 423 1549 436 1535 446H1861V654H1227V689H1861V776H1124V568H1758V533H1124V446H1449C1443 441 1438 435 1435 429C1431 423 1429 415 1429 407C1429 399 1431 391 1436 383ZM1153 247V14H1832V247ZM1256 155H1729V107H1256ZM2878 747H2775V19H2878ZM3056 337C3056 357 3050 373 3037 387C3023 401 3007 407 2987 407C2965 407 2949 401 2936 387C2923 373 2917 357 2917 337C2917 318 2923 302 2936 288C2949 274 2965 268 2987 268C3007 268 3023 274 3037 288C3050 302 3056 318 3056 337ZM2403 68 2684 582 2597 640 2403 271 2218 640 2131 582ZM4011 747H3908V19H4011ZM3225 349C3225 312 3231 277 3245 244C3256 213 3275 185 3298 162C3320 139 3348 120 3380 107C3411 94 3445 87 3482 87C3519 87 3554 94 3586 107C3617 120 3643 139 3667 162C3689 185 3707 213 3721 244C3734 277 3740 312 3740 349C3740 387 3734 422 3721 453C3707 486 3689 513 3667 536C3643 560 3617 578 3586 591C3554 604 3519 611 3482 611C3445 611 3411 604 3380 591C3348 578 3320 560 3298 536C3275 513 3256 486 3245 453C3231 422 3225 387 3225 349ZM3328 349C3328 372 3331 395 3339 414C3345 434 3355 452 3369 466C3382 482 3398 494 3417 501C3436 510 3457 514 3482 514C3506 514 3528 510 3547 501C3566 494 3582 482 3596 466C3610 452 3619 434 3627 414C3634 395 3638 372 3638 349C3638 326 3634 304 3627 284C3619 265 3610 247 3596 232C3582 217 3566 206 3547 197C3528 189 3506 184 3482 184C3457 184 3436 189 3417 197C3398 206 3382 217 3369 232C3355 247 3345 265 3339 284C3331 304 3328 326 3328 349Z"/></svg></div>
-        <span>정간보 편집기</span>
+        <span data-en="Staff Entry">정간보 편집기</span>
       </div>
     </div>
   </a>
-  <input type="text" id="siTitle" maxlength="120" placeholder="제목 없는 악보" aria-label="곡 제목" autocomplete="off">
-  <span id="siSaved" title="이 브라우저에 자동 저장됩니다"></span>
-  <nav class="si-actions" aria-label="악보">
-    <button data-dialog="siFiles" title="파일"><i data-icon="folder"></i><span>파일</span></button>
-    <button data-dialog="siHelp" title="단축키 (?)"><i data-icon="keys"></i><span>단축키</span></button>
-    <button id="siOpenEditor" class="si-primary" disabled>정간보 편집기<i data-icon="right"></i></button>
+  <input type="text" id="siTitle" maxlength="120" placeholder="제목 없는 악보" aria-label="곡 제목" autocomplete="off" data-en-aria-label="Score title" data-en-placeholder="Untitled score">
+  <span id="siSaved" title="이 브라우저에 자동 저장됩니다" data-en-title="Saved automatically in this browser"></span>
+  <nav class="si-actions" aria-label="악보" data-en-aria-label="Score">
+    <button data-dialog="siFiles" title="파일" data-en-title="File"><i data-icon="folder"></i><span data-en="File">파일</span></button>
+    <button data-dialog="siHelp" title="단축키 (?)" data-en-title="Keyboard shortcuts (?)"><i data-icon="keys"></i><span data-en="Shortcuts">단축키</span></button>
+    <button id="siOpenEditor" class="si-primary" disabled><span data-en="Editor">정간보 편집기</span><i data-icon="right"></i></button>
+    <button type="button" data-language-switch></button>
   </nav>
 </div>
 
 <main class="si-wrap">
-  <section class="si-tools" aria-label="입력 도구">
+  <section class="si-tools" aria-label="입력 도구" data-en-aria-label="Note entry tools">
     <div class="si-group si-history">
-      <button data-code="KeyZ" data-meta="1" id="siUndo" title="되돌리기 (⌘/Ctrl Z)"><i data-icon="undo"></i></button>
-      <button data-code="KeyZ" data-meta="1" data-shift="1" id="siRedo" title="다시 하기 (⇧⌘/Ctrl Z)"><i data-icon="redo"></i></button>
+      <button data-code="KeyZ" data-meta="1" id="siUndo" title="되돌리기 (⌘/Ctrl Z)" data-en-title="Undo (⌘/Ctrl Z)"><i data-icon="undo"></i></button>
+      <button data-code="KeyZ" data-meta="1" data-shift="1" id="siRedo" title="다시 하기 (⇧⌘/Ctrl Z)" data-en-title="Redo (⇧⌘/Ctrl Z)"><i data-icon="redo"></i></button>
     </div>
-    <select id="siMode" aria-label="입력 방식" title="입력 방식 전환 (Q)">
-      <option value="name">바로 입력</option><option value="cursor">커서 입력</option>
+    <select id="siMode" aria-label="입력 방식" title="입력 방식 전환 (Q)" data-en-aria-label="Entry mode" data-en-title="Switch entry mode (Q)">
+      <option value="name" data-en="Direct entry">바로 입력</option><option value="cursor" data-en="Cursor entry">커서 입력</option>
     </select>
-    <div class="si-group" id="siDurs" role="group" aria-label="음표 길이"></div>
-    <div class="si-group" role="group" aria-label="리듬">
-      <button class="si-key" data-code="Digit0" data-glyph="restQuarter" aria-label="쉼표"><kbd>0</kbd></button>
-      <button class="si-key" data-code="Period" id="siDot" aria-label="점음표"><b>•</b><kbd>.</kbd></button>
-      <button class="si-key" data-code="Slash" id="siTuplet" aria-label="셋잇단음표"><b class="si-trip">3</b><kbd>/</kbd></button>
-      <button class="si-key" data-code="KeyT" id="siTie" aria-label="붙임줄"><i data-icon="tie"></i><kbd>T</kbd></button>
+    <div class="si-group" id="siDurs" role="group" aria-label="음표 길이" data-en-aria-label="Note length"></div>
+    <div class="si-group" role="group" aria-label="리듬" data-en-aria-label="Rhythm">
+      <button class="si-key" data-code="Digit0" data-glyph="restQuarter" aria-label="쉼표" data-en-aria-label="Rest"><kbd>0</kbd></button>
+      <button class="si-key" data-code="Period" id="siDot" aria-label="점음표" data-en-aria-label="Dotted note"><b>•</b><kbd>.</kbd></button>
+      <button class="si-key" data-code="Slash" id="siTuplet" aria-label="셋잇단음표" data-en-aria-label="Triplet"><b class="si-trip">3</b><kbd>/</kbd></button>
+      <button class="si-key" data-code="KeyT" id="siTie" aria-label="붙임줄" data-en-aria-label="Tie"><i data-icon="tie"></i><kbd>T</kbd></button>
     </div>
-    <div class="si-group" role="group" aria-label="임시표">
-      <button class="si-key" data-code="Equal" data-glyph="sharp" aria-label="반음 올리기"><kbd>+</kbd></button>
-      <button class="si-key" data-code="Minus" data-glyph="flat" aria-label="반음 내리기"><kbd>−</kbd></button>
-      <button class="si-key" data-code="KeyN" data-glyph="natural" aria-label="제자리표"><kbd>N</kbd></button>
+    <div class="si-group" role="group" aria-label="임시표" data-en-aria-label="Accidentals">
+      <button class="si-key" data-code="Equal" data-glyph="sharp" aria-label="반음 올리기" data-en-aria-label="Raise a semitone"><kbd>+</kbd></button>
+      <button class="si-key" data-code="Minus" data-glyph="flat" aria-label="반음 내리기" data-en-aria-label="Lower a semitone"><kbd>−</kbd></button>
+      <button class="si-key" data-code="KeyN" data-glyph="natural" aria-label="제자리표" data-en-aria-label="Natural"><kbd>N</kbd></button>
     </div>
     <div class="si-group">
-      <button class="si-key si-cursor-only" data-code="KeyI" aria-label="끼워 넣기"><i data-icon="insert"></i><kbd>I</kbd></button>
-      <button class="si-key" data-code="Backspace" aria-label="지우기"><i data-icon="erase"></i><kbd>⌫</kbd></button>
+      <button class="si-key si-cursor-only" data-code="KeyI" aria-label="끼워 넣기" data-en-aria-label="Insert"><i data-icon="insert"></i><kbd>I</kbd></button>
+      <button class="si-key" data-code="Backspace" aria-label="지우기" data-en-aria-label="Delete"><i data-icon="erase"></i><kbd>⌫</kbd></button>
     </div>
     <div class="si-group si-switches">
-      <button id="siLyricsBtn" title="가사 입력 (L)" aria-pressed="false"><i data-icon="lyrics"></i>가사</button>
-      <button id="siKeysBtn" title="화면 건반 (P)" aria-controls="siPiano"><i data-icon="piano"></i>건반</button>
-      <button id="siSound" title="입력음" aria-pressed="true"><i data-icon="sound"></i></button>
+      <button id="siLyricsBtn" title="가사 입력 (L)" aria-pressed="false" data-en-title="Edit lyrics (L)"><i data-icon="lyrics"></i><span data-en="Lyrics">가사</span></button>
+      <button id="siKeysBtn" title="화면 건반 (P)" aria-controls="siPiano" data-en-title="On-screen keyboard (P)"><i data-icon="piano"></i><span data-en="Piano">건반</span></button>
+      <button id="siSound" title="입력음" aria-pressed="true" data-en-title="Sound on entry"><i data-icon="sound"></i></button>
     </div>
   </section>
   <div class="si-split" id="siSplit">
-    <section class="si-col si-col-staff" aria-label="오선보">
+    <section class="si-col si-col-staff" aria-label="오선보" data-en-aria-label="Staff">
       <header class="si-band">
-        <h1>오선보</h1>
-        <button id="siPlayStaff" class="si-listen" title="오선보 재생 / 정지 (Space)"><kbd>▶</kbd></button>
-        <button data-dialog="siScore" title="박자표 · 조표 · 빠르기 · 마디" id="siScoreBtn"><span id="siMeta"></span><i data-icon="down"></i></button>
-        <button class="si-end" data-code="KeyM" title="끝에 마디 추가 (M)"><i data-icon="add"></i>마디</button>
-        <button data-dialog="siScore" title="악보 설정"><i data-icon="sliders"></i></button>
+        <h1 data-en="Staff">오선보</h1>
+        <button id="siPlayStaff" class="si-listen" title="오선보 재생 / 정지 (Space)" data-en-title="Play or stop staff notation (Space)"><kbd>▶</kbd></button>
+        <button data-dialog="siScore" title="박자표 · 조표 · 빠르기 · 마디" id="siScoreBtn" data-en-title="Time, key, tempo and measures"><span id="siMeta"></span><i data-icon="down"></i></button>
+        <button class="si-end" data-code="KeyM" title="끝에 마디 추가 (M)" data-en-title="Add a measure at the end (M)"><i data-icon="add"></i><span data-en="Measure">마디</span></button>
+        <button data-dialog="siScore" title="악보 설정" data-en-title="Score settings"><i data-icon="sliders"></i></button>
       </header>
       <div id="siLyricBar" class="si-band" hidden>
-        <button id="siPrev" title="이전 음표 (Shift Tab)"><i data-icon="left"></i></button>
+        <button id="siPrev" title="이전 음표 (Shift Tab)" data-en-title="Previous note (Shift Tab)"><i data-icon="left"></i></button>
         <span id="siLyricPos"></span>
-        <button id="siNext" title="다음 음표 (Space)"><i data-icon="right"></i></button>
-        <button id="siBatchBtn" class="si-end">한꺼번에 입력</button>
-        <button id="siDone">완료</button>
+        <button id="siNext" title="다음 음표 (Space)" data-en-title="Next note (Space)"><i data-icon="right"></i></button>
+        <button id="siBatchBtn" class="si-end" data-en="Paste lyrics">한꺼번에 입력</button>
+        <button id="siDone" data-en="Done">완료</button>
       </div>
-      <div id="siStaff" class="si-staff" tabindex="0" role="application" aria-label="오선보 입력" aria-describedby="siModeHint">
-        <input type="text" id="siLyric" placeholder="가" aria-label="선택한 음표의 가사" maxlength="40" autocomplete="off" spellcheck="false" enterkeyhint="next" hidden>
+      <div id="siStaff" class="si-staff" tabindex="0" role="application" aria-label="오선보 입력" aria-describedby="siModeHint" data-en-aria-label="Staff entry">
+        <input type="text" id="siLyric" placeholder="가" aria-label="선택한 음표의 가사" maxlength="40" autocomplete="off" spellcheck="false" enterkeyhint="next" hidden data-en-aria-label="Lyrics for the selected note" data-en-placeholder="La">
         <!-- 빈 악보일 때만 첫 보표 아래에 뜬다(js/staff-input.js placeEmptyHint) -->
         <div id="siEmptyHint" class="si-empty-hint" hidden>
-          <p>오선에서 <b>음높이를 선택</b>하거나 아래 건반으로 음표를 입력합니다.</p>
-          <p>음높이　<kbd>C</kbd> <kbd>D</kbd> <kbd>E</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>A</kbd> <kbd>B</kbd> = 도 레 미 파 솔 라 시　·　음표 길이　<kbd>1</kbd>~<kbd>6</kbd></p>
-          <p>음표를 선택하면 음높이와 길이를 수정할 수 있습니다. <kbd>Esc</kbd>를 누르면 이전 입력 위치로 돌아갑니다.</p>
+          <p><span data-en="To enter a note, ">오선에서 </span><b data-en="click the staff">음높이를 선택</b><span data-en=" or play a key below.">하거나 아래 건반으로 음표를 입력합니다.</span></p>
+          <p><span data-en="Pitch ">음높이　</span><kbd>C</kbd> <kbd>D</kbd> <kbd>E</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>A</kbd> <kbd>B</kbd><span data-en=" = Do Re Mi Fa Sol La Ti · Length "> = 도 레 미 파 솔 라 시　·　음표 길이　</span><kbd>1</kbd>~<kbd>6</kbd></p>
+          <p><span data-en="Select a note to edit its pitch or length. Press ">음표를 선택하면 음높이와 길이를 수정할 수 있습니다. </span><kbd>Esc</kbd><span data-en=" to return to your previous entry position.">를 누르면 이전 입력 위치로 돌아갑니다.</span></p>
         </div>
       </div>
       <div class="si-status">
         <span id="siInfo"></span>
         <span id="siModeHint"></span>
         <div class="si-zoom si-end">
-          <button id="siSmaller" title="오선보 축소">−</button>
-          <button id="siZoom" title="기본 배율">100%</button>
-          <button id="siBigger" title="오선보 확대">+</button>
+          <button id="siSmaller" title="오선보 축소" data-en-title="Zoom out">−</button>
+          <button id="siZoom" title="기본 배율" data-en-title="Reset zoom">100%</button>
+          <button id="siBigger" title="오선보 확대" data-en-title="Zoom in">+</button>
         </div>
       </div>
-      <section id="siPiano" aria-label="화면 건반">
-        <button id="siLow" title="한 옥타브 아래"><i data-icon="left"></i></button>
+      <section id="siPiano" aria-label="화면 건반" data-en-aria-label="On-screen keyboard">
+        <button id="siLow" title="한 옥타브 아래" data-en-title="One octave lower"><i data-icon="left"></i></button>
         <div id="siKeys"></div>
-        <button id="siHigh" title="한 옥타브 위"><i data-icon="right"></i></button>
+        <button id="siHigh" title="한 옥타브 위" data-en-title="One octave higher"><i data-icon="right"></i></button>
       </section>
     </section>
-    <section class="si-col si-col-jg" id="siJg" aria-label="정간보">
+    <section class="si-col si-col-jg" id="siJg" aria-label="정간보" data-en-aria-label="Jeongganbo">
       <header class="si-band">
-        <h2>정간보</h2>
-        <button class="si-listen" id="siPlayJg" title="정간보 재생 / 정지"><kbd>▶</kbd></button>
+        <h2 data-en="Jeongganbo">정간보</h2>
+        <button class="si-listen" id="siPlayJg" title="정간보 재생 / 정지" data-en-title="Play or stop Jeongganbo"><kbd>▶</kbd></button>
         <span id="siJgSum"></span>
-        <button class="si-end" data-dialog="siOptions" title="정간보 짜임과 변환 설정"><i data-icon="sliders"></i>변환 설정</button>
+        <button class="si-end" data-dialog="siOptions" title="정간보 짜임과 변환 설정" data-en-title="Jeongganbo layout and conversion settings"><i data-icon="sliders"></i><span data-en="Conversion">변환 설정</span></button>
       </header>
-      <div class="mxl-quick" id="siJgQuick" role="group" aria-label="마디와 정간"></div>
-      <iframe id="siJgFrame" class="si-jg-frame" data-src="editor.html?embed=1" title="정간보 미리보기"></iframe>
+      <div class="mxl-quick" id="siJgQuick" role="group" aria-label="마디와 정간" data-en-aria-label="Measures and cells"></div>
+      <iframe id="siJgFrame" class="si-jg-frame" data-src="editor.html?embed=1" title="정간보 미리보기" data-en-title="Jeongganbo preview"></iframe>
       <details id="siWarnings" hidden>
         <summary id="siJgWarnHead"></summary>
         <table class="si-jg-warns" id="siJgWarns" hidden>
-          <thead><tr><th class="num">각</th><th>내용</th></tr></thead><tbody></tbody>
+          <thead><tr><th class="num" data-en="Gak">각</th><th data-en="Details">내용</th></tr></thead><tbody></tbody>
         </table>
       </details>
     </section>
@@ -125,49 +128,49 @@
   <div id="siMsg" role="status" aria-live="polite"></div>
 </main>
 
-<dialog id="siScore" aria-label="악보 설정">
-  <header><h2>악보 설정</h2><button data-close title="닫기"><i data-icon="close"></i></button></header>
+<dialog id="siScore" aria-label="악보 설정" data-en-aria-label="Score settings">
+  <header><h2 data-en="Score settings">악보 설정</h2><button data-close title="닫기" data-en-title="Close"><i data-icon="close"></i></button></header>
   <div class="si-fields">
-    <label>박자표<select id="siTime"></select></label>
-    <label>빠르기<input type="text" id="siTempo" maxlength="60" placeholder="♩ = 60"></label>
-    <label>조표<select id="siKey"></select></label>
-    <label>음자리표<select id="siClef"><option value="treble">높은음자리표</option><option value="bass">낮은음자리표</option></select></label>
-    <label>마디 수<input type="number" id="siBars" min="1" max="999" step="1" inputmode="numeric"></label>
+    <label><span data-en="Time signature">박자표</span><select id="siTime"></select></label>
+    <label><span data-en="Tempo">빠르기</span><input type="text" id="siTempo" maxlength="60" placeholder="♩ = 60"></label>
+    <label><span data-en="Key signature">조표</span><select id="siKey"></select></label>
+    <label><span data-en="Clef">음자리표</span><select id="siClef"><option value="treble" data-en="Treble clef">높은음자리표</option><option value="bass" data-en="Bass clef">낮은음자리표</option></select></label>
+    <label><span data-en="Measures">마디 수</span><input type="number" id="siBars" min="1" max="999" step="1" inputmode="numeric"></label>
   </div>
   <footer>
-    <button data-code="KeyM" data-shift="1" title="커서 앞에 마디 삽입 (⇧M)">앞에 마디 삽입</button>
-    <button data-act="deleteMeasure" class="si-danger">현재 마디 삭제</button>
-    <button class="si-primary si-end" data-close>완료</button>
+    <button data-code="KeyM" data-shift="1" title="커서 앞에 마디 삽입 (⇧M)" data-en-title="Insert a measure before the cursor (⇧M)" data-en="Insert measure before">앞에 마디 삽입</button>
+    <button data-act="deleteMeasure" class="si-danger" data-en="Delete measure">현재 마디 삭제</button>
+    <button class="si-primary si-end" data-close data-en="Done">완료</button>
   </footer>
 </dialog>
-<dialog id="siOptions" aria-label="변환 설정">
-  <header><h2>변환 설정</h2><button data-close title="닫기"><i data-icon="close"></i></button></header>
+<dialog id="siOptions" aria-label="변환 설정" data-en-aria-label="Conversion">
+  <header><h2 data-en="Conversion">변환 설정</h2><button data-close title="닫기" data-en-title="Close"><i data-icon="close"></i></button></header>
   <div class="si-jg-cols">
-    <div id="siJgOpts" class="si-jg-opts" aria-label="정간과 음높이"></div>
-    <div id="siJgFrameOpts" class="si-jg-opts" aria-label="각과 장단"></div>
+    <div id="siJgOpts" class="si-jg-opts" aria-label="정간과 음높이" data-en-aria-label="Cells and pitch"></div>
+    <div id="siJgFrameOpts" class="si-jg-opts" aria-label="각과 장단" data-en-aria-label="Gak and rhythm"></div>
   </div>
-  <footer><button id="siHandoff">가져오기 화면에서 열기</button><button class="si-primary si-end" data-close>완료</button></footer>
+  <footer><button id="siHandoff" data-en="Open in MusicXML import">가져오기 화면에서 열기</button><button class="si-primary si-end" data-close data-en="Done">완료</button></footer>
 </dialog>
-<dialog id="siFiles" aria-label="파일">
-  <header><h2>파일</h2><button data-close title="닫기"><i data-icon="close"></i></button></header>
-  <button id="siNew"><i data-icon="add"></i>새 악보</button>
-  <a href="staff-import.html"><i data-icon="folder"></i>MusicXML 가져오기</a>
-  <button id="siSave"><i data-icon="save"></i>MusicXML 저장</button>
-  <button id="siMidi"><i data-icon="piano"></i>MIDI 건반 연결</button>
-  <a href="editor.html"><i data-icon="right"></i>정간보 편집기로 이동</a>
+<dialog id="siFiles" aria-label="파일" data-en-aria-label="File">
+  <header><h2 data-en="File">파일</h2><button data-close title="닫기" data-en-title="Close"><i data-icon="close"></i></button></header>
+  <button id="siNew"><i data-icon="add"></i><span data-en="New score">새 악보</span></button>
+  <a href="staff-import.html"><i data-icon="folder"></i><span data-en="Import MusicXML">MusicXML 가져오기</span></a>
+  <button id="siSave"><i data-icon="save"></i><span data-en="Save MusicXML">MusicXML 저장</span></button>
+  <button id="siMidi"><i data-icon="piano"></i><span data-en="Connect MIDI keyboard">MIDI 건반 연결</span></button>
+  <a href="editor.html"><i data-icon="right"></i><span data-en="Go to the Jeongganbo editor">정간보 편집기로 이동</span></a>
 </dialog>
-<dialog id="siHelp" aria-label="단축키">
-  <header><h2>단축키</h2><button data-close title="닫기"><i data-icon="close"></i></button></header>
+<dialog id="siHelp" aria-label="단축키" data-en-aria-label="Shortcuts">
+  <header><h2 data-en="Shortcuts">단축키</h2><button data-close title="닫기" data-en-title="Close"><i data-icon="close"></i></button></header>
   <div id="siShortcuts"></div>
 </dialog>
-<dialog id="siBatch" aria-label="가사 한꺼번에 입력">
-  <header><h2>가사 한꺼번에 입력</h2><button data-close title="닫기"><i data-icon="close"></i></button></header>
-  <p>선택한 음표부터 채웁니다. 쉼표는 자동으로 건너뛰고, <kbd>_</kbd>는 한 음을 비웁니다.</p>
-  <textarea id="siText" rows="4" aria-label="가사" placeholder="아리랑 아리랑 아라리요"></textarea>
+<dialog id="siBatch" aria-label="가사 한꺼번에 입력" data-en-aria-label="Paste lyrics">
+  <header><h2 data-en="Paste lyrics">가사 한꺼번에 입력</h2><button data-close title="닫기" data-en-title="Close"><i data-icon="close"></i></button></header>
+  <p><span data-en="Start at the selected note. Rests are skipped. Use ">선택한 음표부터 채웁니다. 쉼표는 자동으로 건너뛰고, </span><kbd>_</kbd><span data-en=" to leave one note blank.">는 한 음을 비웁니다.</span></p>
+  <textarea id="siText" rows="4" aria-label="가사" placeholder="아리랑 아리랑 아라리요" data-en-aria-label="Lyrics" data-en-placeholder="Arirang Arirang Arariyo"></textarea>
   <footer>
-    <select id="siDivide" aria-label="가사 나누기"><option value="letter">한 글자씩</option><option value="word">띄어쓰기별</option></select>
+    <select id="siDivide" aria-label="가사 나누기" data-en-aria-label="Split lyrics"><option value="letter" data-en="By character">한 글자씩</option><option value="word" data-en="By word">띄어쓰기별</option></select>
     <span id="siCount" role="status"></span>
-    <button id="siApply" class="si-primary si-end">적용</button>
+    <button id="siApply" class="si-primary si-end" data-en="Apply">적용</button>
   </footer>
 </dialog>
 
@@ -179,7 +182,7 @@
 <script src="js/staff-input-cursor.js"></script>
 <script src="js/staff-input-measures.js"></script>
 <script src="js/staff-input-keys.js?v=copy1"></script>
-<script src="js/staff-input-store.js"></script>
+<script src="js/staff-input-store.js?v=en2"></script>
 <script src="js/staff-input-render.js?v=copy1"></script>
 <script src="js/staff-input-midi.js"></script>
 <script src="js/staff-input-hot.js?v=copy1"></script>
@@ -195,9 +198,10 @@
 <script src="js/mxl-import-convert.js"></script>
 <script src="js/mxl-options.js"></script>
 <script src="js/mxl-options-ui.js"></script>
-<script src="js/staff-input-jg.js?v=copy1"></script>
+<script src="js/staff-language.js?v=en2"></script>
+<script src="js/staff-input-jg.js?v=en2"></script>
 <script src="js/staff-input-lyrics.js"></script>
 <script src="js/staff-input-tools.js"></script>
-<script src="js/staff-input.js?v=copy1"></script>
+<script src="js/staff-input.js?v=en2"></script>
 </body>
 </html>

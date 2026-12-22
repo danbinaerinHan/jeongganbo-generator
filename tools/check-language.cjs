@@ -65,7 +65,8 @@ async function run() {
     await change();
     assert.equal(new URL(page.url()).hash, "#edit");
     await change();
-    assert.equal(await page.getAttribute("a.melody","href"), "editor.html");
+    assert.equal(await page.getAttribute("a.melody","href"), "editor.html?lang=en");
+    assert.equal(await page.getAttribute("a.rhythm","href"), "percussion.html?lang=en");
     await page.click(".brand-home");
     await page.click("#hmListen");
     await page.waitForURL("**/listen.html?lang=en");
@@ -120,8 +121,43 @@ async function run() {
     assert.equal(await lang(),"ko");
     await page.goto(origin+"/listen.html");
     assert.equal(await lang(),"en");
+    // The previous stored preference already equals the target. No storage event
+    // will fire. The dock must still follow the parent without reloading the notes.
+    await page.evaluate(() => localStorage.setItem("umulsai.language", "ko"));
+    await page.setViewportSize({width: 1350, height: 880});
+    await page.goto(origin+"/editor.html?lang=en");
+    await page.click("#wcSkip");
+    await page.click("#ndStaff");
+    await page.click("#ndCreate");
+    const dock = page.frameLocator("#staffEntry iframe");
+    await dock.locator("#siStaff svg").first().waitFor({state:"attached"});
+    await dock.locator("#siStaff").focus();
+    await page.keyboard.press("c");
+    await page.keyboard.press("f");
+    await dock.locator("html").evaluate(e => { e.dataset.session = "same"; });
+    for (const next of ["ko", "en"]) {
+      await page.click("#topBar [data-language-switch]");
+      assert.equal(await lang(), next);
+      assert.equal(await dock.locator("html").getAttribute("lang"), next);
+      assert.equal(await dock.locator("html").getAttribute("data-session"), "same");
+    }
+    await page.goto(origin+"/percussion.html?lang=en");
+    await page.locator('#pcPages .hit[data-id="janggu"]').first().click();
+    const deong = page.locator('#pcGu button[data-g="덩"]');
+    await deong.click();
+    const percussion = () => page.evaluate(() => window.jgbDoc.state());
+    const before = await percussion();
+    assert.ok(JSON.stringify(before.perc).includes("덩"));
+    for (const next of ["ko", "en"]) {
+      await page.click("#topBar [data-language-switch]");
+      assert.equal(await lang(), next);
+      assert.equal(await deong.getAttribute("data-reading"), next === "en" ? "deong" : null);
+      assert.equal(await page.textContent("#btnPlayLbl"), next === "en" ? "Play" : "재생");
+      assert.deepEqual(await percussion(), before);
+    }
+    await fits();
     assert.deepEqual(errors,[]);
-    console.log("PASS: language switching, navigation, bilingual search, score preview and instrument selection");
+    console.log("PASS: language switching, navigation, search, score preview, instruments, staff entry and percussion");
   } finally { await browser.close(); }
 }
 run().catch(error => {console.error(error);process.exitCode=1});

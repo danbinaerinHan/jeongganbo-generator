@@ -26,6 +26,8 @@
 (function () {
   "use strict";
 
+  const lang = window.JGB_LANG;
+  const t = lang ? lang.text : ko => ko;
   const CFG = window.JGB_CLOUD || {};
   // 공개 키. Supabase가 2025년에 이름을 바꿔 지금은 `sb_publishable_…`이고, 그 전 프로젝트는
   // JWT 꼴 anon 키(`eyJ…`)를 쓴다. 둘 다 받는다(`anonKey`는 옛 설정 파일 이름).
@@ -53,7 +55,8 @@
   function bounce(doc, hash) {
     const k = docKind(doc);
     if (k === myKind()) return false;
-    location.replace(siteBase() + PAGE[k] + hash);
+    const target = siteBase() + PAGE[k] + hash;
+    location.replace(lang ? lang.url(target) : target);
     return true;
   }
   // 통계는 앱 동작에 영향 주지 않는다 (app.js의 track과 같은 성격)
@@ -76,14 +79,16 @@
     a.style.display = "";
     // 들어와 있으면 글씨로 알린다. 상단바·레일 버튼은 '기호 + 아래 작은 글씨'가 한 꼴이고
     // 값이 있는 것은 그 글씨 자리에 **지금 값**을 보여주는 것이 이 앱의 문법이다(배율·입력 방식).
-    U.onChange(function (s) {
+    function updateAccount(s) {
       const lbl = a.querySelector(".lbl");
-      if (lbl) lbl.textContent = s ? "내 계정" : "계정";
+      if (lbl) lbl.textContent = s ? t("내 계정", "My account") : t("계정", "Account");
       a.classList.toggle("on", !!s);
       a.setAttribute("data-tip", s
-        ? "내 계정\n· " + (s.email || "로그인 상태")
-        : "계정\n· 이메일 인증으로 로그인\n· 로그인 없이 악보 작성 및 게시 가능");
-    });
+        ? t("내 계정\n· ", "My account\n· ") + (s.email || t("로그인 상태", "Signed in"))
+        : t("계정\n· 이메일 인증으로 로그인\n· 로그인 없이 악보 작성 및 게시 가능", "Account\n· Sign in with email\n· Write and publish scores without signing in"));
+    }
+    U.onChange(updateAccount);
+    lang?.onChange(() => updateAccount(U.get()));
   })();
 
   // ---------- 레일의 [문의·제안] · 도움말 꼬리말 링크 ----------
@@ -107,7 +112,7 @@
     if (br) br.style.display = "none";   // 목록도 서버가 있어야 뜻이 있다
     if (HASH_RE.test(location.hash)) {
       stripHash();
-      alert("현재 공유 주소로 악보를 열 수 없습니다.");
+      alert(t("현재 공유 주소로 악보를 열 수 없습니다.", "This shared score can’t be opened right now."));
     }
     return;
   }
@@ -132,20 +137,44 @@
   const HEADERS = { "apikey": KEY, "Content-Type": "application/json" };
   if (/^eyJ/.test(KEY)) HEADERS["Authorization"] = "Bearer " + KEY;
 
+  // Only translate known server messages. Keep any moderator's reason verbatim.
+  const serverErrors = {
+    "악보 문서가 아닙니다.": "Invalid score file.",
+    "악보 문서가 아닙니다(controls 없음).": "Invalid score file. The settings are missing.",
+    "악보가 너무 큽니다(1MB 넘음).": "The score is larger than 1 MB.",
+    "미리보기 그림 형식이 아닙니다.": "Invalid score preview.",
+    "미리보기 그림이 너무 큽니다.": "The score preview is too large.",
+    "알 수 없는 이용 조건입니다.": "Choose a valid license.",
+    "한 시간에 올릴 수 있는 악보 수를 넘었습니다. 잠시 뒤 다시 시도해 주세요.": "You’ve reached the hourly publishing limit. Please try again later.",
+    "주소를 만들지 못했습니다. 다시 시도해 주세요.": "Could not create a share link. Please try again.",
+    "이 악보를 고칠 권한이 없습니다.": "You don’t have permission to update this score.",
+    "이 악보를 지울 권한이 없습니다.": "You don’t have permission to remove this score.",
+    "악보를 찾을 수 없습니다.": "Score not found.",
+    "관리자만 할 수 있습니다.": "Only administrators can do this.",
+    "무엇을 왜 고쳤는지 적어 주세요.": "Describe your changes and why you made them."
+  };
+  function errorText(e) {
+    const msg = e && e.message;
+    if (!msg || !lang?.en) return msg;
+    if (Object.hasOwn(serverErrors, msg)) return serverErrors[msg];
+    return msg.replace(/^게시가 중단된 악보입니다\.( 사유: )?/, (_, reason) =>
+      "This score has been taken down." + (reason ? " Reason: " : ""));
+  }
+
   function rpc(fn, body) {
     return fetch(API + fn, {
       method: "POST",
       headers: HEADERS,
       body: JSON.stringify(body || {}),
     }).catch(function () {
-      throw new Error("서버에 연결하지 못했습니다. 인터넷 연결을 확인하십시오.");
+      throw new Error(t("서버에 연결하지 못했습니다. 인터넷 연결을 확인하십시오.", "Could not connect to the server. Check your internet connection."));
     }).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (data) {
         if (res.ok) return data;
         // PostgREST는 raise exception의 문구를 message로 돌려준다. 서버가 사람 말로
         // 적어 둔 이유(악보가 너무 큼·시간당 횟수 넘김·권한 없음)를 그대로 보여주는
         // 것이 가장 친절하다 — 여기서 다시 번역하면 서버와 말이 어긋난다.
-        throw new Error((data && (data.message || data.hint)) || ("게시 서버 오류 (" + res.status + ")"));
+        throw new Error((data && (data.message || data.hint)) || (t("게시 서버 오류", "Publishing server error") + " (" + res.status + ")"));
       });
     });
   }
@@ -198,7 +227,7 @@
     return navigator.clipboard.writeText(text).then(function () {
       alert(okMsg);
     }).catch(function () {
-      prompt("공유 주소를 자동으로 복사할 수 없습니다. 아래 주소를 직접 복사하세요.", text);
+      prompt(t("공유 주소를 자동으로 복사할 수 없습니다. 아래 주소를 직접 복사하세요.", "Could not copy the share link automatically. Copy it below."), text);
     });
   }
 
@@ -279,8 +308,17 @@
     const el = $("pubSyntax");
     if (!el) return;
     const n = badCount() || 0;
-    el.textContent = n ? ("입력 문법 오류 " + n + "건") : "";
+    el.textContent = n ? t("입력 문법 오류 " + n + "건", n + (n === 1 ? " notation error" : " notation errors")) : "";
     el.style.display = n ? "" : "none";
+  }
+
+  // A language change must not reopen the dialog or reset its fields or permissions.
+  function updatePubLabels() {
+    showSyntaxNote();
+    const mine = !!tokenFor(window.jgbDoc.pubId());
+    $("pubHead").textContent = adminMode() ? t("관리자 갱신", "Admin update")
+      : mine ? t("게시한 악보 갱신", "Update published score") : t("악보 게시", "Publish score");
+    $("pubGo").textContent = mine ? t("갱신", "Update") : t("게시", "Publish");
   }
 
   function openPubModal() {
@@ -301,9 +339,8 @@
       const f = $(k) && $(k).closest(".field");
       if (f) f.style.display = adm ? "none" : "";
     });
-    showSyntaxNote();
+    updatePubLabels();
     if (adm) {
-      $("pubHead").textContent = "관리자 갱신";
       $("pubAdminNote").value = "";
       setBusy(false);
       $("pubModal").style.display = "flex";
@@ -317,7 +354,6 @@
     const mine = !!(id && tok);          // 내가 게시했고 열쇠도 이 브라우저에 있다
     const orphan = !!(id && !tok);       // 게시물에서 온 문서인데 열쇠가 없다(남의 것/열쇠 잃음)
 
-    $("pubHead").textContent = mine ? "게시한 악보 갱신" : "악보 게시";
     $("pubExisting").style.display = mine ? "" : "none";
     if (mine) $("pubUrl").value = scoreUrl(id);
     // 남의 악보를 열어 둔 채 올리려는 것 — 제목 옆 붉은 표시와 아래 한 줄이 한 짝이다
@@ -325,7 +361,6 @@
     $("pubForkTag").style.display = orphan ? "" : "none";
     $("pubNew").style.display = mine ? "" : "none";
     $("pubDelete").style.display = mine ? "" : "none";
-    $("pubGo").textContent = mine ? "갱신" : "게시";
     // 이미 한 번 확인하고 올린 사람에게 같은 것을 또 묻지 않는다
     $("pubRights").checked = mine;
 
@@ -347,7 +382,7 @@
   // asNew = true → 열쇠가 있어도 일부러 새 게시물로 (원본은 fork_of로 남는다)
   function doPublish(asNew) {
     if (!$("pubRights").checked) {
-      alert("이 악보를 공개할 권리가 있는지 확인하십시오.");
+      alert(t("이 악보를 공개할 권리가 있는지 확인하십시오.", "Please confirm that you have the right to publish this score."));
       return;
     }
     const doc = window.jgbDoc.state();
@@ -358,10 +393,10 @@
     setBusy(true);
 
     const done = function () { setBusy(false); };
-    const fail = function (e) { setBusy(false); alert((e && e.message) || "게시하지 못했습니다."); };
-    const whereNote = isPublic
-      ? "• 공개 범위 · 공유마당에 공개\n"
-      : "• 공개 범위 · 공유 주소를 아는 사람만 열람 가능(목록 비공개)\n";
+    const fail = function (e) { setBusy(false); alert(errorText(e) || t("게시하지 못했습니다.", "Could not publish the score.")); };
+    const whereNote = () => isPublic
+      ? t("• 공개 범위 · 공유마당에 공개\n", "• Listed publicly in the Score Library.\n")
+      : t("• 공개 범위 · 공유 주소를 아는 사람만 열람 가능(목록 비공개)\n", "• Unlisted. Anyone with the link can view this score.\n");
 
     // 그림을 먼저 뜬 뒤 올린다. 못 떠도(null) 그냥 올린다 — 카드에 그림만 안 보일 뿐이다.
     makeThumb().then(function (thumb) {
@@ -372,7 +407,7 @@
           rememberPub(id, tok, window.jgbDoc.title(), isPublic);
           track("publish_update");
           done(); closePubModal();
-          return copyText(scoreUrl(id), "악보를 갱신하고 기존 공유 주소를 복사했습니다.");
+          return copyText(scoreUrl(id), t("악보를 갱신하고 기존 공유 주소를 복사했습니다.", "Score updated. The existing share link has been copied."));
         });
       }
       return rpc("publish_score", {
@@ -392,8 +427,8 @@
         track("publish", { v: isPublic ? "public" : "unlisted" });
         done(); closePubModal();
         return copyText(scoreUrl(r.id),
-          "악보를 게시하고 공유 주소를 복사했습니다.\n\n" + whereNote +
-          "• 수정·삭제 권한은 현재 브라우저에만 저장됩니다. 사이트 데이터를 삭제하면 이 권한을 복구할 수 없습니다.");
+          t("악보를 게시하고 공유 주소를 복사했습니다.\n\n", "Score published. The share link has been copied.\n\n") + whereNote() +
+          t("• 수정·삭제 권한은 현재 브라우저에만 저장됩니다. 사이트 데이터를 삭제하면 이 권한을 복구할 수 없습니다.", "• Only this browser can update or remove the score. Clearing site data permanently removes that access."));
       });
     }).catch(fail);
   }
@@ -402,16 +437,16 @@
     const id = window.jgbDoc.pubId();
     const tok = tokenFor(id);
     if (!tok) return;
-    if (!confirm("악보 게시를 중단하시겠습니까?\n기존 공유 주소로는 더 이상 악보를 열람할 수 없습니다.")) return;
+    if (!confirm(t("악보 게시를 중단하시겠습니까?\n기존 공유 주소로는 더 이상 악보를 열람할 수 없습니다.", "Unpublish this score?\nThe existing share link will stop working."))) return;
     setBusy(true);
     rpc("delete_score", { p_id: id, p_token: tok }).then(function () {
       forgetPub(id);
       window.jgbDoc.setPubId(null);
       track("publish_delete");
       setBusy(false); closePubModal();
-      alert("게시를 중단했습니다.\n편집 중인 악보는 유지됩니다.");
+      alert(t("게시를 중단했습니다.\n편집 중인 악보는 유지됩니다.", "Score unpublished.\nYour working copy is still in the editor."));
     }).catch(function (e) {
-      setBusy(false); alert((e && e.message) || "게시를 중단하지 못했습니다.");
+      setBusy(false); alert(errorText(e) || t("게시를 중단하지 못했습니다.", "Could not unpublish the score."));
     });
   }
 
@@ -421,21 +456,30 @@
   // 무엇을 적어야 하는지 몰라 그냥 닫는 일을 줄인다.
   const REPORT_TO = "report@umulsai.com";
   function reportMailto(id, title) {
-    const subj = "[우물사이] 악보 신고 (" + id + ")";
-    const body = [
+    const subj = t("[우물사이] 악보 신고 (", "[Umulsai] Score report (") + id + ")";
+    const body = (lang?.en ? [
+      "Reported score", "  Link: " + scoreUrl(id), "  Title: " + (title || ""), "",
+      "Work concerned (title and creator)", "  ", "",
+      "Your details", "  Name and contact information: ", "  Rights holder or representative: ", "",
+      "Additional information", "  ", "",
+      "— Once we confirm the claim, we will take the score down and let you know the outcome.",
+    ] : [
       "문제가 되는 악보", "  주소: " + scoreUrl(id), "  제목: " + (title || ""), "",
       "어떤 저작물의 권리인지 (곡명·저작자)", "  ", "",
       "신고하시는 분", "  성함/연락처: ", "  권리자 본인 / 대리인: ", "",
       "그 밖에 알려 주실 내용", "  ", "",
       "— 확인 즉시 해당 악보를 내리고 결과를 알려 드리겠습니다.",
-    ].join("\n");
+    ]).join("\n");
     return "mailto:" + REPORT_TO + "?subject=" + encodeURIComponent(subj) +
            "&body=" + encodeURIComponent(body);
   }
 
+  let refreshBanner;
   function showBanner(meta, mine) {
+    refreshBanner = () => showBanner(meta, mine);
     const who = meta.author ? (" · " + meta.author) : "";
-    const lic = LICENSE_KO[meta.license] ? (" · " + LICENSE_KO[meta.license]) : "";
+    const license = meta.license === "none" ? t("저작권 유보", "All rights reserved") : LICENSE_KO[meta.license];
+    const lic = license ? (" · " + license) : "";
     // 운영자가 표기를 고친 판이면 **그것부터** 말한다. 약관 제5조 제6항이 게시자에게 교정
     // 기록의 열람과 원상회복을 요구할 권리를 주는데, 고쳐진 줄을 모르면 쓸 수 없는 권리다.
     // 제 악보를 여는 순간 보이는 것이 가장 빠른 알림이라 여기 둔다(서버는 마지막 판이
@@ -445,18 +489,18 @@
       // 메모가 스스로 무엇을 고쳤는지 말하므로 여기서 되풀이하지 않는다('표기를 교정한 판'
       // + '표기 자동 교정 —'이 겹쳐 읽혔다). 메모 끝의 도구 이름은 게시자에게 쓸모가 없어 뗀다.
       $("cbText").textContent =
-        "운영자 수정본 (v" + ae.ver + ")" +
+        t("운영자 수정본 (v", "Edited by staff (v") + ae.ver + ")" +
         (ae.note ? " · " + String(ae.note).replace(/\s*\(tools\/[^)]*\)\s*$/, "") : "") +
-        (mine ? " · 이전 버전 복원 요청은 [문의]에서 접수합니다." : "");
+        (mine ? t(" · 이전 버전 복원 요청은 [문의]에서 접수합니다.", " · Select Contact to request a previous version.") : "");
       // 내 악보라도 이때는 연락할 길이 있어야 한다(원상회복 요구) — [신고]를 살려 둔다
       const rep0 = $("cbReport");
       rep0.style.display = "";
       rep0.href = reportMailto(meta.id, meta.title);
-      rep0.textContent = mine ? "문의" : "신고";
+      rep0.textContent = mine ? t("문의", "Contact") : t("신고", "Report");
       $("cloudBanner").style.display = "";
       return;
     }
-    $("cbReport").textContent = "신고";
+    $("cbReport").textContent = t("신고", "Report");
     // 출처 — 다른 게시물을 고쳐 만든 악보면 그 사실을 여기서도 말하고 원본으로 가는 길을 준다.
     // 공유마당 카드에는 '다른 악보에서' 태그가 붙는데 정작 악보를 열었을 때는 안 보였다.
     const forkOf = meta && meta.fork_of;
@@ -465,10 +509,10 @@
       org.style.display = forkOf ? "" : "none";
       if (forkOf) org.href = scoreUrl(forkOf);
     }
-    const forkNote = forkOf ? " · 원본 악보 있음" : "";
+    const forkNote = forkOf ? t(" · 원본 악보 있음", " · Based on another score") : "";
     $("cbText").textContent = mine
-      ? ("내가 게시한 악보" + who + forkNote + " · [게시]에서 갱신하면 기존 공유 주소가 유지됩니다.")
-      : ("공유 악보" + who + lic + forkNote + " · 수정 사항은 원본에 반영되지 않습니다.");
+      ? (t("내가 게시한 악보", "Your published score") + who + forkNote + t(" · [게시]에서 갱신하면 기존 공유 주소가 유지됩니다.", " · Update it under Publish to keep the same link."))
+      : (t("공유 악보", "Shared score") + who + lic + forkNote + t(" · 수정 사항은 원본에 반영되지 않습니다.", " · Your changes will not affect the original."));
     // 내가 올린 악보를 나에게 신고하라고 할 일은 없다
     const rep = $("cbReport");
     rep.style.display = mine ? "none" : "";
@@ -498,8 +542,11 @@
       // 눌러 없애기 전까지 렌더러를 통째로 막아 악보가 그려지는 것조차 못 본다.
       // 게다가 이 길로 들어오는 사람은 대개 주소만 얻어 걸린 경우라, 하던 일을 멈춰
       // 세울 만한 소식이 아니다.
-      $("cbText").textContent =
-        "관리자로 열 수 없습니다 — 관리 화면에서 로그인한 뒤 [열기]를 선택하십시오.";
+      refreshBanner = () => {
+        $("cbText").textContent = t("관리자로 열 수 없습니다 — 관리 화면에서 로그인한 뒤 [열기]를 선택하십시오.",
+          "To open this score as an administrator, sign in on the admin page and choose Open.");
+      };
+      refreshBanner();
       $("cbReport").style.display = "none";
       $("cloudBanner").style.display = "";
       return true;
@@ -507,23 +554,24 @@
     window.jgbAdmin.rpc("admin_get_score", { p_id: id }).then(async function (r) {
       if (bounce(r.doc, "#va=" + id)) return;    // 관리 세션은 같은 탭이라 따라간다(sessionStorage)
       if (!(await window.jgbDoc.adopt(r.doc, window.jgbDoc.hasSavedWork(),
-            "게시된 악보를 관리자로 엽니다.", "관리자 열기 전 자동 저장"))) return;
+            t("게시된 악보를 관리자로 엽니다.", "Open this published score as an administrator."), t("관리자 열기 전 자동 저장", "Autosave before opening as administrator")))) return;
       window.jgbDoc.setPubId(id);
       adminEditing = id;
       showAdminBanner(r);
       track("admin_open");
     }).catch(function (e) {
-      alert("악보를 열지 못했습니다.\n" + ((e && e.message) || ""));
+      alert(t("악보를 열지 못했습니다.\n", "Could not open the score.\n") + (errorText(e) || ""));
     });
     return true;
   }
 
   function showAdminBanner(meta) {
+    refreshBanner = () => showAdminBanner(meta);
     const who = meta.author ? (" · " + meta.author) : "";
-    const down = meta.hidden_at ? " · 내려간 악보" : "";
+    const down = meta.hidden_at ? t(" · 내려간 악보", " · Taken down") : "";
     $("cbText").textContent =
-      "관리자로 열었습니다 (v" + (meta.ver || 1) + ")" + who + down +
-      " — 고친 뒤 오른쪽 [게시]의 [관리자 갱신]으로 같은 주소에 되씁니다";
+      t("관리자로 열었습니다 (v", "Opened as administrator (v") + (meta.ver || 1) + ")" + who + down +
+      t(" — 고친 뒤 오른쪽 [게시]의 [관리자 갱신]으로 같은 주소에 되씁니다", " · Choose Publish and then Admin update to save your changes at this link.");
     $("cbReport").style.display = "none";     // 내가 처리하는 자리라 나에게 신고할 일이 없다
     $("cloudBanner").style.display = "";
   }
@@ -534,7 +582,7 @@
   function doAdminSave() {
     const note = $("pubAdminNote").value.trim();
     if (!note) {
-      alert("수정한 내용과 사유를 입력하십시오.\n이 기록은 게시한 사람이 열람을 요구할 수 있습니다(약관 제5조 제6항).");
+      alert(t("수정한 내용과 사유를 입력하십시오.\n이 기록은 게시한 사람이 열람을 요구할 수 있습니다(약관 제5조 제6항).", "Describe your changes and why you made them.\nThe publisher may request this record under Article 5(6) of the Terms of Use."));
       $("pubAdminNote").focus();
       return;
     }
@@ -547,11 +595,11 @@
       closePubModal();
       track("admin_save");
       alert(r && r.changed === false
-        ? "달라진 것이 없어 그대로 두었습니다."
-        : "고친 내용을 되썼습니다 (v" + (r && r.ver) + ").\n지난 판은 그대로 남아 있습니다.");
+        ? t("달라진 것이 없어 그대로 두었습니다.", "No changes to save.")
+        : t("고친 내용을 되썼습니다 (v", "Changes saved (v") + (r && r.ver) + t(").\n지난 판은 그대로 남아 있습니다.", ").\nThe previous version is still available."));
     }).catch(function (e) {
       setBusy(false);
-      alert((e && e.message) || "되쓰지 못했습니다.");
+      alert(errorText(e) || t("되쓰지 못했습니다.", "Could not save the changes."));
     });
   }
 
@@ -567,14 +615,14 @@
       const mine = !!tokenFor(id);
       // 작업 중이던 문서가 있으면 묻고 보관함에 자동 저장한다 — 절차는 링크 열기와 한 몸(app.js)
       if (!(await window.jgbDoc.adopt(r.doc, window.jgbDoc.hasSavedWork(),
-            "게시된 악보를 엽니다.", "게시 악보 열기 전 자동 저장"))) return;
+            t("게시된 악보를 엽니다.", "Open this published score."), t("게시 악보 열기 전 자동 저장", "Autosave before opening a published score")))) return;
       // 들인 문서 안의 pubId는 게시 당시 값이라 실제와 어긋날 수 있다(예: 다른 게시물을
       // 복사해 만든 문서). 방금 연 주소가 정본이므로 그것으로 맞춰 둔다.
       window.jgbDoc.setPubId(id);
       showBanner(r, mine);
       track("publish_open");
     }).catch(function (e) {
-      alert("악보를 열지 못했습니다.\n" + ((e && e.message) || ""));
+      alert(t("악보를 열지 못했습니다.\n", "Could not open the score.\n") + (errorText(e) || ""));
     });
   }
 
@@ -586,7 +634,7 @@
   $("pubNew").addEventListener("click", function () { doPublish(true); });
   $("pubDelete").addEventListener("click", doDelete);
   $("pubCopy").addEventListener("click", function () {
-    copyText($("pubUrl").value, "주소가 복사되었습니다.");
+    copyText($("pubUrl").value, t("주소가 복사되었습니다.", "Link copied."));
   });
   $("cbClose").addEventListener("click", function () { $("cloudBanner").style.display = "none"; });
 
@@ -599,5 +647,9 @@
 
   // #va=(관리자)를 먼저 본다. 둘은 서로 다른 주소라 겹칠 일이 없지만, 순서를 못 박아
   // 두면 나중에 형식이 늘어도 '어느 쪽이 먼저인가'를 다시 정할 일이 없다.
+  lang?.onChange(() => {
+    if ($("pubModal").style.display !== "none") updatePubLabels();
+    if (refreshBanner && $("cloudBanner").style.display !== "none") refreshBanner();
+  });
   if (!consumeAdminHash()) consumeScoreHash();
 })();

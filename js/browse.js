@@ -405,8 +405,8 @@
   lang.onChange(function () {
     const back = $("scBack");
     back.textContent = hasDraft ? text("← 편집기로", "← Editor") : text("악보 작성", "New Score");
-    back.title = hasDraft ? text("작성 중인 악보로 돌아가기", "Return to your score in the editor (Korean)")
-                          : text("", "New score in the editor (Korean)");
+    back.title = hasDraft ? text("작성 중인 악보로 돌아가기", "Return to your score in the editor")
+                          : text("", "New score in the editor");
     $("scGrid").querySelectorAll(".sc-item").forEach(renderCard);
     renderPreview();
     renderStatus();

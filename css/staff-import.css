@@ -138,3 +138,14 @@ details.si-step, .si-step details { padding:8px 0 }
 /* 파일로 직접 열어 문패를 가져오지 못한 경우에도 홈 링크를 표시한다. */
 .staff-import #brandBox img[hidden] { display:none }
 .staff-import .brand-word:empty::before { content:"우물사이"; display:block; font-size:17px; font-weight:700; line-height:1.1; letter-spacing:.36em }
+
+/* Leave filenames and score text room to wrap without changing the music. */
+html[lang="en"] .staff-import .si-facts { grid-template-columns:7.2em minmax(0,1fr) }
+html[lang="en"] .staff-import .si-facts dd,html[lang="en"] .staff-import .si-drop-main { overflow-wrap:anywhere }
+html[lang="en"] .staff-import .si-scales td:nth-child(2) { overflow-wrap:anywhere }
+html[lang="en"] .staff-import .si-scales .si-best { white-space:nowrap }
+@media (max-width:520px) {
+  .staff-import .sc-topnav { gap:10px }
+  html[lang="en"] .staff-import .si-head h1 { font-size:clamp(27px,7.75vw,36px) }
+  html[lang="en"] .staff-import .si-facts { grid-template-columns:6.6em minmax(0,1fr) }
+}

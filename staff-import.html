@@ -2,9 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script src="js/language.js?v=en2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>오선보 가져오기 · 우물사이</title>
-<meta name="description" content="MusicXML 형식의 오선보를 정간보로 변환합니다.">
+<title data-en="Import MusicXML · Umulsai">오선보 가져오기 · 우물사이</title>
+<meta name="description" content="MusicXML 형식의 오선보를 정간보로 변환합니다." data-en-content="Convert MusicXML scores to Jeongganbo in your browser.">
 <!-- 공유마당·문의·제안과 같은 껍데기(색 변수는 styles.css, 판짜임 되돌리기·머리말은 browse.css).
      staff-import.css는 차례(1 파일 → 2 악보 → 3 옮기는 방식 → 4 확인)만 그린다.
      app.js를 싣지 않는다 — 변환은 js/mxl-import*.js(순수 셈)가 하고, 결과는 편집기의
@@ -12,13 +13,14 @@
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/brand-title.css?v=1">
 <link rel="stylesheet" href="css/browse.css?v=ink3">
-<link rel="stylesheet" href="css/staff-import.css?v=garden1">
+<link rel="stylesheet" href="css/staff-import.css?v=en2">
 <link rel="stylesheet" href="css/mxl-options.css">
+<link rel="stylesheet" href="css/language.css?v=en2">
 </head>
 <body class="browse staff-import">
 
 <div class="sc-top">
-  <a class="sc-brandlink" href="index.html" aria-label="우물사이 첫 화면" title="우물사이 — 첫 화면으로">
+  <a class="sc-brandlink" href="index.html" aria-label="우물사이 첫 화면" title="우물사이 — 첫 화면으로" data-en-aria-label="Umulsai home" data-en-title="Back to Umulsai">
     <div id="brandBox">
       <img id="brandLogo" alt="" width="274" height="128" hidden>
       <div class="brand-txt">
@@ -27,16 +29,17 @@
     </div>
   </a>
   <nav class="sc-topnav">
-    <a class="sc-navlink" href="staff-input.html">오선보 입력</a>
-    <a class="sc-navlink" href="editor.html">정간보 편집기</a>
+    <a class="sc-navlink" href="staff-input.html" data-en="Staff entry">오선보 입력</a>
+    <a class="sc-navlink" href="editor.html" data-en="Editor">정간보 편집기</a>
+    <button type="button" data-language-switch></button>
   </nav>
 </div>
 <script src="js/doc-brand.js?v=mark2"></script>
 
 <main class="si-main">
   <header class="si-head">
-    <h1><span class="brand-title"><span>오선보 가져오기</span><svg aria-hidden="true" width="6.9660em" height="0.7470em" viewBox="0 0 6966 747"><path fill="currentColor" d="M0 679V582H835V679ZM483 509C483 529 478 544 466 556C453 569 437 575 418 575C397 575 382 569 370 556C357 544 352 529 352 509C352 491 357 475 370 462C382 450 397 443 418 443C437 443 453 450 466 462C478 475 483 491 483 509ZM304 228C304 243 307 257 313 270C319 283 326 294 337 304C347 313 359 321 374 326C387 332 402 335 418 335C433 335 448 332 462 326C476 321 487 313 498 304C508 294 516 283 522 270C528 257 531 243 531 228C531 214 528 201 522 187C516 174 508 163 498 153C487 143 476 136 462 130C448 124 433 121 418 121C402 121 387 124 374 130C359 136 347 143 337 153C326 163 319 174 313 187C307 201 304 214 304 228ZM204 228C204 201 210 175 222 150C232 127 248 106 267 87C287 70 309 55 335 45C360 35 388 29 418 29C447 29 474 35 500 45C525 55 548 70 568 87C587 106 603 127 614 150C625 175 631 201 631 228C631 255 625 281 614 304C603 330 587 351 568 368C548 387 525 401 500 411C474 422 447 427 418 427C388 427 360 422 335 411C309 401 287 387 267 368C248 351 232 330 222 304C210 281 204 255 204 228ZM1024 747V504H1127V650H1761V747ZM1761 485H1658V0H1761ZM1625 221C1625 240 1619 257 1606 271C1592 284 1576 291 1555 291C1534 291 1518 284 1505 271C1491 257 1486 240 1486 221C1486 202 1491 185 1505 172C1518 158 1534 151 1555 151C1576 151 1592 158 1606 172C1619 185 1625 202 1625 221ZM1237 29 1519 354 1446 427 1237 182 1038 427 966 354ZM1950 679V582H2785V679ZM2433 504C2433 524 2428 539 2416 551C2403 564 2387 570 2368 570C2347 570 2332 564 2320 551C2307 539 2302 524 2302 504C2302 486 2307 470 2320 457C2332 445 2347 438 2368 438C2387 438 2403 445 2416 457C2428 470 2433 486 2433 504ZM2028 422V73H2131V141H2604V73H2707V422ZM2131 325H2604V238H2131ZM2858 679ZM3983 747H3880V19H3983ZM4162 337C4162 357 4155 373 4142 387C4129 401 4112 407 4092 407C4071 407 4054 401 4041 387C4028 373 4022 357 4022 337C4022 318 4028 302 4041 288C4054 274 4071 268 4092 268C4112 268 4129 274 4142 288C4155 302 4162 318 4162 337ZM3702 97V630H3599V194H3265V97ZM4735 194H4526L4764 582L4681 640L4502 339L4324 640L4240 582L4478 194H4270V97H4735ZM5026 747H4923V19H5026ZM4890 250C4890 270 4884 286 4871 300C4857 313 4841 320 4820 320C4799 320 4783 313 4770 300C4756 286 4751 270 4751 250C4751 231 4756 214 4770 201C4783 187 4799 180 4820 180C4841 180 4857 187 4871 201C4884 214 4890 231 4890 250ZM4890 464C4890 483 4884 499 4871 513C4857 527 4841 533 4820 533C4799 533 4783 527 4770 513C4756 499 4751 483 4751 464C4751 444 4756 428 4770 414C4783 401 4799 394 4820 394C4841 394 4857 401 4871 414C4884 428 4890 444 4890 464ZM5215 679V582H6050V679ZM5698 509C5698 529 5693 544 5681 556C5668 569 5652 575 5633 575C5612 575 5597 569 5585 556C5572 544 5567 529 5567 509C5567 491 5572 475 5585 462C5597 450 5612 443 5633 443C5652 443 5668 450 5681 462C5693 475 5698 491 5698 509ZM5519 228C5519 243 5522 257 5528 270C5534 283 5541 294 5552 304C5562 313 5574 321 5589 326C5602 332 5617 335 5633 335C5648 335 5663 332 5677 326C5691 321 5702 313 5713 304C5723 294 5731 283 5737 270C5743 257 5746 243 5746 228C5746 214 5743 201 5737 187C5731 174 5723 163 5713 153C5702 143 5691 136 5677 130C5663 124 5648 121 5633 121C5617 121 5602 124 5589 130C5574 136 5562 143 5552 153C5541 163 5534 174 5528 187C5522 201 5519 214 5519 228ZM5419 228C5419 201 5425 175 5437 150C5447 127 5463 106 5482 87C5502 70 5524 55 5550 45C5575 35 5603 29 5633 29C5662 29 5689 35 5715 45C5740 55 5763 70 5783 87C5802 106 5818 127 5829 150C5840 175 5846 201 5846 228C5846 255 5840 281 5829 304C5818 330 5802 351 5783 368C5763 387 5740 401 5715 411C5689 422 5662 427 5633 427C5603 427 5575 422 5550 411C5524 401 5502 387 5482 368C5463 351 5447 330 5437 304C5425 281 5419 255 5419 228ZM6966 747H6864V19H6966ZM6646 97V630H6543V194H6200V97Z"/></svg></span></h1>
-    <p class="sc-lead">MusicXML 파일을 정간보로 변환합니다. 파일은 현재 브라우저에서만 처리됩니다.</p>
+    <h1><span class="brand-title"><span data-en="Import MusicXML">오선보 가져오기</span><svg aria-hidden="true" width="6.9660em" height="0.7470em" viewBox="0 0 6966 747"><path fill="currentColor" d="M0 679V582H835V679ZM483 509C483 529 478 544 466 556C453 569 437 575 418 575C397 575 382 569 370 556C357 544 352 529 352 509C352 491 357 475 370 462C382 450 397 443 418 443C437 443 453 450 466 462C478 475 483 491 483 509ZM304 228C304 243 307 257 313 270C319 283 326 294 337 304C347 313 359 321 374 326C387 332 402 335 418 335C433 335 448 332 462 326C476 321 487 313 498 304C508 294 516 283 522 270C528 257 531 243 531 228C531 214 528 201 522 187C516 174 508 163 498 153C487 143 476 136 462 130C448 124 433 121 418 121C402 121 387 124 374 130C359 136 347 143 337 153C326 163 319 174 313 187C307 201 304 214 304 228ZM204 228C204 201 210 175 222 150C232 127 248 106 267 87C287 70 309 55 335 45C360 35 388 29 418 29C447 29 474 35 500 45C525 55 548 70 568 87C587 106 603 127 614 150C625 175 631 201 631 228C631 255 625 281 614 304C603 330 587 351 568 368C548 387 525 401 500 411C474 422 447 427 418 427C388 427 360 422 335 411C309 401 287 387 267 368C248 351 232 330 222 304C210 281 204 255 204 228ZM1024 747V504H1127V650H1761V747ZM1761 485H1658V0H1761ZM1625 221C1625 240 1619 257 1606 271C1592 284 1576 291 1555 291C1534 291 1518 284 1505 271C1491 257 1486 240 1486 221C1486 202 1491 185 1505 172C1518 158 1534 151 1555 151C1576 151 1592 158 1606 172C1619 185 1625 202 1625 221ZM1237 29 1519 354 1446 427 1237 182 1038 427 966 354ZM1950 679V582H2785V679ZM2433 504C2433 524 2428 539 2416 551C2403 564 2387 570 2368 570C2347 570 2332 564 2320 551C2307 539 2302 524 2302 504C2302 486 2307 470 2320 457C2332 445 2347 438 2368 438C2387 438 2403 445 2416 457C2428 470 2433 486 2433 504ZM2028 422V73H2131V141H2604V73H2707V422ZM2131 325H2604V238H2131ZM2858 679ZM3983 747H3880V19H3983ZM4162 337C4162 357 4155 373 4142 387C4129 401 4112 407 4092 407C4071 407 4054 401 4041 387C4028 373 4022 357 4022 337C4022 318 4028 302 4041 288C4054 274 4071 268 4092 268C4112 268 4129 274 4142 288C4155 302 4162 318 4162 337ZM3702 97V630H3599V194H3265V97ZM4735 194H4526L4764 582L4681 640L4502 339L4324 640L4240 582L4478 194H4270V97H4735ZM5026 747H4923V19H5026ZM4890 250C4890 270 4884 286 4871 300C4857 313 4841 320 4820 320C4799 320 4783 313 4770 300C4756 286 4751 270 4751 250C4751 231 4756 214 4770 201C4783 187 4799 180 4820 180C4841 180 4857 187 4871 201C4884 214 4890 231 4890 250ZM4890 464C4890 483 4884 499 4871 513C4857 527 4841 533 4820 533C4799 533 4783 527 4770 513C4756 499 4751 483 4751 464C4751 444 4756 428 4770 414C4783 401 4799 394 4820 394C4841 394 4857 401 4871 414C4884 428 4890 444 4890 464ZM5215 679V582H6050V679ZM5698 509C5698 529 5693 544 5681 556C5668 569 5652 575 5633 575C5612 575 5597 569 5585 556C5572 544 5567 529 5567 509C5567 491 5572 475 5585 462C5597 450 5612 443 5633 443C5652 443 5668 450 5681 462C5693 475 5698 491 5698 509ZM5519 228C5519 243 5522 257 5528 270C5534 283 5541 294 5552 304C5562 313 5574 321 5589 326C5602 332 5617 335 5633 335C5648 335 5663 332 5677 326C5691 321 5702 313 5713 304C5723 294 5731 283 5737 270C5743 257 5746 243 5746 228C5746 214 5743 201 5737 187C5731 174 5723 163 5713 153C5702 143 5691 136 5677 130C5663 124 5648 121 5633 121C5617 121 5602 124 5589 130C5574 136 5562 143 5552 153C5541 163 5534 174 5528 187C5522 201 5519 214 5519 228ZM5419 228C5419 201 5425 175 5437 150C5447 127 5463 106 5482 87C5502 70 5524 55 5550 45C5575 35 5603 29 5633 29C5662 29 5689 35 5715 45C5740 55 5763 70 5783 87C5802 106 5818 127 5829 150C5840 175 5846 201 5846 228C5846 255 5840 281 5829 304C5818 330 5802 351 5783 368C5763 387 5740 401 5715 411C5689 422 5662 427 5633 427C5603 427 5575 422 5550 411C5524 401 5502 387 5482 368C5463 351 5447 330 5437 304C5425 281 5419 255 5419 228ZM6966 747H6864V19H6966ZM6646 97V630H6543V194H6200V97Z"/></svg></span></h1>
+    <p class="sc-lead" data-en="Convert a MusicXML score to Jeongganbo. Your file stays in this browser.">MusicXML 파일을 정간보로 변환합니다. 파일은 현재 브라우저에서만 처리됩니다.</p>
   </header>
 
   <!-- 1 파일 -->
@@ -46,40 +49,40 @@
       <span class="si-drop-main">파일 선택 또는 끌어 놓기</span>
       <span class="si-drop-sub">.musicxml · .xml · .mxl</span>
     </label>
-    <p class="si-hint si-alt"><a href="staff-input.html">오선보 직접 입력 →</a></p>
+    <p class="si-hint si-alt"><a href="staff-input.html" data-en="Enter notes on a staff →">오선보 직접 입력 →</a></p>
     <p class="si-error" id="siError" hidden></p>
   </section>
 
   <!-- 2 악보 — 읽은 내용 -->
   <details class="si-step" id="siInfo" hidden>
-    <summary>악보 정보</summary>
+    <summary data-en="Score details">악보 정보</summary>
     <dl class="si-facts" id="siFacts"></dl>
   </details>
 
   <!-- 3 옮기는 방식 -->
-  <div class="mxl-quick" id="siFrQuick" role="group" aria-label="마디와 정간" hidden></div>
+  <div class="mxl-quick" id="siFrQuick" role="group" aria-label="마디와 정간" hidden data-en-aria-label="Measures and cells"></div>
   <details class="si-step" id="siOpts" hidden>
-    <summary>변환 설정</summary>
+    <summary data-en="Conversion settings">변환 설정</summary>
 
     <div class="si-field">
-      <div class="si-label">율명 대응</div>
+      <div class="si-label" data-en="Pitch mapping">율명 대응</div>
       <div class="si-seg" role="radiogroup">
-        <label><input type="radio" name="siMode" value="scale" checked> 오음 음계에 맞추기</label>
-        <label><input type="radio" name="siMode" value="absolute"> 절대음 그대로</label>
+        <label><input type="radio" name="siMode" value="scale" checked> <span data-en="Fit a pentatonic scale">오음 음계에 맞추기</span></label>
+        <label><input type="radio" name="siMode" value="absolute"> <span data-en="Keep absolute pitch">절대음 그대로</span></label>
       </div>
       <p class="si-hint" id="siModeHint"></p>
     </div>
 
     <div class="si-field" id="siScaleBox">
-      <div class="si-label">음계 틀</div>
+      <div class="si-label" data-en="Scale">음계 틀</div>
       <table class="si-table si-scales">
-        <thead><tr><th></th><th>틀</th><th>구성음</th><th class="num">들어맞는 음</th><th class="num">이조</th></tr></thead>
+        <thead><tr><th></th><th data-en="Scale">틀</th><th data-en="Pitches">구성음</th><th class="num" data-en="Match">들어맞는 음</th><th class="num" data-en="Shift">이조</th></tr></thead>
         <tbody id="siScales"></tbody>
       </table>
     </div>
 
     <div class="si-field" id="siHwangBox" hidden>
-      <label class="si-label" for="siHwang">황종 음높이</label>
+      <label class="si-label" for="siHwang" data-en="Hwangjong pitch">황종 음높이</label>
       <select id="siHwang"></select>
       <p class="si-hint" id="siHwangHint"></p>
     </div>
@@ -88,30 +91,30 @@
     <div id="siFrameOpts"></div>
 
     <div class="si-field">
-      <div class="si-label">파트</div>
+      <div class="si-label" data-en="Part">파트</div>
       <div id="siParts" class="si-parts"></div>
     </div>
 
     <div class="si-field">
-      <label class="si-check"><input type="checkbox" id="siLyrics" checked> 가사를 곁줄에 표시</label>
+      <label class="si-check"><input type="checkbox" id="siLyrics" checked> <span data-en="Show lyrics in the side lane">가사를 곁줄에 표시</span></label>
     </div>
   </details>
 
   <!-- 4 확인 -->
   <section class="si-step" id="siResult" hidden>
-    <h2>정간보 미리보기</h2>
+    <h2 data-en="Jeongganbo preview">정간보 미리보기</h2>
     <p class="si-summary" id="siSummary"></p>
     <pre class="si-preview" id="siPreview"></pre>
     <details id="siWarnings" hidden>
     <summary id="siWarnHead"></summary>
     <table class="si-table si-warns" id="siWarns" hidden>
-      <thead><tr><th class="num">각</th><th>파트</th><th>내용</th></tr></thead>
+      <thead><tr><th class="num" data-en="Gak">각</th><th data-en="Part">파트</th><th data-en="Details">내용</th></tr></thead>
       <tbody></tbody>
     </table>
     </details>
     <div class="si-actions">
-      <button type="button" class="si-primary" id="siOpen">정간보 편집기에서 열기</button>
-      <button type="button" class="si-secondary" id="siSave">정간보 저장</button>
+      <button type="button" class="si-primary" id="siOpen" data-en="Open in the Jeongganbo editor">정간보 편집기에서 열기</button>
+      <button type="button" class="si-secondary" id="siSave" data-en="Save Jeongganbo">정간보 저장</button>
     </div>
 
   </section>
@@ -129,6 +132,7 @@
 <script src="js/jangdan-presets.js"></script>
 <script src="js/mxl-options.js"></script>
 <script src="js/mxl-options-ui.js"></script>
-<script src="js/staff-import.js?v=copy1"></script>
+<script src="js/staff-language.js?v=en2"></script>
+<script src="js/staff-import.js?v=en2"></script>
 </body>
 </html>

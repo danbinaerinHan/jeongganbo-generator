@@ -36,6 +36,15 @@
 (function () {
   "use strict";
 
+  const lang = window.JGB_LANG;
+  const t = lang ? lang.text : ko => ko;
+  // The sign-in form can remain open while the visitor changes languages.
+  function failure(ko, en) {
+    const error = new Error(t(ko, en));
+    error.localized = () => t(ko, en);
+    return error;
+  }
+
   const CFG = window.JGB_CLOUD || {};
   const KEY = CFG.key || CFG.anonKey || "";
   const BASE = (CFG.url || "").replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
@@ -78,10 +87,10 @@
   function toErr(data, status, fallback) {
     const code = data && (data.error_code || data.code || "");
     if (status === 429 || code === "over_email_send_rate_limit") {
-      return new Error("인증 메일 요청 횟수를 초과했습니다. 잠시 후 다시 시도하세요.");
+      return failure("인증 메일 요청 횟수를 초과했습니다. 잠시 후 다시 시도하세요.", "Too many email requests. Please try again later.");
     }
     if (code === "otp_expired") {
-      return new Error("인증이 만료되었습니다. 인증 메일을 다시 요청하세요.");
+      return failure("인증이 만료되었습니다. 인증 메일을 다시 요청하세요.", "Verification has expired. Request another email.");
     }
     // 대시보드에서 신규 가입이 꺼져 있으면 처음 오는 주소가 여기서 막힌다. 서버 말은
     // "Signups not allowed for otp"라 무엇을 해야 할지 알 수가 없으므로 갈아 준다.
@@ -89,11 +98,11 @@
     //   계정 기능을 켜는 날 대시보드에서 함께 열어야 한다. 자세한 것은 NEXT-SESSION.md.
     if (code === "signup_disabled" || /signups? not allowed/i.test(String(
         (data && (data.message || data.msg || data.error_description)) || ""))) {
-      return new Error("현재 신규 가입이 제한되어 있습니다.");
+      return failure("현재 신규 가입이 제한되어 있습니다.", "New registrations are currently unavailable.");
     }
     const m = data && (data.message || data.error_description || data.msg ||
                        data.error || data.hint);
-    return new Error(m || (fallback + " (" + status + ")"));
+    return m ? new Error(m) : failure(fallback + " (" + status + ")", "Request failed (" + status + ")");
   }
 
   function authPost(path, body, token) {
@@ -102,7 +111,7 @@
     return fetch(AUTH + path, {
       method: "POST", headers: h, body: JSON.stringify(body || {}),
     }).catch(function () {
-      throw new Error("서버에 연결하지 못했습니다. 인터넷 연결을 확인하십시오.");
+      throw failure("서버에 연결하지 못했습니다. 인터넷 연결을 확인하십시오.", "Could not connect to the server. Check your internet connection.");
     }).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (data) {
         if (res.ok) return data;
@@ -114,15 +123,15 @@
   // 만료가 가까우면 미리 새로 받는다. 60초 여유는 부르는 도중에 만료되지 않게.
   function fresh() {
     const s = load();
-    if (!s) return Promise.reject(new Error("로그인이 필요합니다."));
+    if (!s) return Promise.reject(failure("로그인이 필요합니다.", "Please sign in to continue."));
     const now = Math.floor(Date.now() / 1000);
     if (s.expires_at - now > 60) return Promise.resolve(s);
-    if (!s.refresh_token) { save(null); return Promise.reject(new Error("로그인이 만료되었습니다. 다시 로그인하세요.")); }
+    if (!s.refresh_token) { save(null); return Promise.reject(failure("로그인이 만료되었습니다. 다시 로그인하세요.", "Your session has expired. Please sign in again.")); }
     return authPost("token?grant_type=refresh_token", { refresh_token: s.refresh_token })
       .then(function (r) { const n = mk(r); save(n); return n; })
       .catch(function () {
         save(null);
-        throw new Error("로그인이 만료되었습니다. 다시 로그인하세요.");
+        throw failure("로그인이 만료되었습니다. 다시 로그인하세요.", "Your session has expired. Please sign in again.");
       });
   }
 
@@ -137,21 +146,21 @@
         },
         body: JSON.stringify(body || {}),
       }).catch(function () {
-        throw new Error("서버에 연결하지 못했습니다. 인터넷 연결을 확인하십시오.");
+        throw failure("서버에 연결하지 못했습니다. 인터넷 연결을 확인하십시오.", "Could not connect to the server. Check your internet connection.");
       }).then(function (res) {
         return res.json().catch(function () { return null; }).then(function (data) {
           if (res.ok) return data;
           // 토큰이 죽었으면 들고 있어 봐야 소용이 없다 — 버리고 다시 들어오게 한다.
-          if (res.status === 401) { save(null); throw new Error("로그인이 만료되었습니다. 다시 로그인하세요."); }
+          if (res.status === 401) { save(null); throw failure("로그인이 만료되었습니다. 다시 로그인하세요.", "Your session has expired. Please sign in again."); }
           throw toErr(data, res.status, "서버 오류");
         });
       });
     });
   }
 
-  // 돌아올 주소 — 지금 보고 있는 login.html 그대로(질의·해시는 뗀다).
+  // 돌아올 주소 — 로그인 화면의 언어만 전달하고 기존 질의·인증 해시는 보내지 않는다.
   function redirectTo() {
-    return location.origin + location.pathname;
+    return location.origin + location.pathname + (lang?.en ? "?lang=en" : "");
   }
 
   window.jgbUser = {
@@ -195,9 +204,14 @@
         strip();
         const c = q.get("error_code") || "";
         if (c === "otp_expired" || c === "access_denied") {
-          return { err: "만료되었거나 이미 사용한 링크입니다. 인증 메일을 다시 요청하세요." };
+          const e = failure("만료되었거나 이미 사용한 링크입니다. 인증 메일을 다시 요청하세요.",
+            "This link has expired or has already been used. Request another email.");
+          return { err: e.message, localized: e.localized };
         }
-        return { err: q.get("error_description") || "로그인하지 못했습니다." };
+        const description = q.get("error_description");
+        if (description) return { err: description };
+        const e = failure("로그인하지 못했습니다.", "Could not sign in.");
+        return { err: e.message, localized: e.localized };
       }
       const at = q.get("access_token");
       if (!at) return null;
