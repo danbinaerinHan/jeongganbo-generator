@@ -4134,16 +4134,26 @@
       // 차 있거나 사용자가 직접 조정한 행은 정해 둔 기준점을 유지한다.
       const insideRight = n === 2 && groups[0].att.some(t => t.sym !== "len-double");
       const insideLeft = n === 2 && groups[1].att.some(t => t.sym === "len-double");
-      const spread = insideRight !== insideLeft && !toks.some(t => t.adj);
-      const twoColHalfGap = (n === 2) ? (colW / 2) * (spread ? 1 : PAIR_GAP_SCALE) : null;
+      const automatic = !toks.some(t => t.adj);
+      const spread = automatic && insideRight !== insideLeft;
+      // 둘째 율명의 오른쪽도 차면 끝에 기호 한 칸을 남긴다. 첫 율명의 왼쪽에
+      // 덧길이표까지 있는 행은 양끝에 똑같이 자리를 둔다.
+      const outerRight = automatic && n === 2 && groups[1].att.some(t => t.sym !== "len-double");
+      const bothEnds = outerRight && groups[0].att.some(t => t.sym === "len-double");
+      const shiftLeft = outerRight && !bothEnds ? (spread ? 0.06 : 0.04) : 0;
+      const pairCenter = x + cell * (0.5 - shiftLeft);
+      const pairScale = spread ? (bothEnds ? 0.88 : 1) : PAIR_GAP_SCALE;
+      const twoColHalfGap = (colW / 2) * pairScale;
+      const maxGlyph = bothEnds ? 0.25 : outerRight && spread ? 0.275 : 0.30;
       for (let gi = 0; gi < groups.length; gi++) {
         const g = groups[gi];
         // 세 칸을 나눈 행에서 오른쪽 표가 율명을 가리지 않게 한 칸 안에서만 조정한다.
         const tight = n === 3 && !g.main.sym && g.att.length === 1 &&
           !g.att[0].adj && g.att[0].sym !== "len-double";
-        const glyphSize = tight ? Math.min(gs, colW * 0.62) : spread ? Math.min(gs, cell * 0.30) : gs;
-        const cx = twoColHalfGap != null
-          ? (x + cell / 2 + (gi === 0 ? -twoColHalfGap : twoColHalfGap))
+        const glyphSize = tight ? Math.min(gs, colW * 0.62)
+          : spread || outerRight ? Math.min(gs, cell * maxGlyph) : gs;
+        const cx = n === 2
+          ? pairCenter + (gi === 0 ? -twoColHalfGap : twoColHalfGap)
           : x + colW * (gi + (tight ? 0.33 : 0.5));
         if (g.main.sym != null) {
           // 음길이가 있는(독립 칸을 차지하는) 시김새는 조금 작게 그림 — 시김새(ORN_CAT에 있는 것)는
@@ -4170,7 +4180,9 @@
             const baseBox = saBase * scale * (ATT_SYM_SCALE[tk.sym] || 1);
             const left = tk.sym === "len-double";
             const inside = spread && (left ? gi === 1 : gi === 0);
-            const box = inside ? Math.min(baseBox, cell * 0.18) : baseBox;
+            const outer = outerRight && gi === 1 && !left;
+            const box = inside ? Math.min(baseBox, cell * (bothEnds ? 0.15 : 0.18))
+              : outer && baseBox < cell * 0.3 ? Math.min(baseBox, cell * 0.14) : baseBox;
             return { tk: tk, box: box, k: tk.k, left: left, inside: inside,
               corner: loneNote && ATT_CORNER.has(tk.sym) };
           });
@@ -4195,9 +4207,12 @@
             // 커진 크기만큼 글자 쪽 여백을 살짝 더 줌(글자와의 간격 조정)
             // 왼쪽 덧길이표는 세로획 하나라 빈 여백을 제외하고 선에서 띄운다.
             const leftInset = spread && gi === 0 ? 0.30 : 0.55;
-            const ax = list[0].inside ? x + cell / 2 : onLeft
+            // 林처럼 오른쪽 획이 긴 율명도 붙임표와 맞닿지 않도록 띄운다.
+            const gap = automatic && n === 1 ? gs * 0.60 : gs * 0.47;
+            const ax = list[0].inside ? pairCenter : onLeft
               ? Math.max(cx - gs * 0.47 - sa * 0.5, groupLeft + sa * leftInset)
-              : Math.min(cx + gs * 0.47 + sa * 0.5, groupRight - sa * 0.55);
+              : outerRight && gi === 1 ? groupRight - sa * 0.60
+              : Math.min(cx + gap + sa * 0.5, groupRight - sa * 0.55);
             const total = list.length;
             const ays = fitAttStack(list, list.map(function (it, ai) {
               return cyc + (ai - (total - 1) / 2) * sa * 1.08;

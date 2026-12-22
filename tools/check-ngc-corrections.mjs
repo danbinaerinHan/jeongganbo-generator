@@ -63,6 +63,18 @@ assert.ok(draw("임 중 -<")("text").y > 100);
 const pair = draw("중 - 임{니레}태");
 assert.ok(pair("임").x + pair("임").w / 2 < pair("nire").x - pair("nire").w / 2);
 assert.ok(pair("nire").x + pair("nire").w / 2 < pair("태").x - pair("태").w / 2);
+// 林의 마지막 획과 오른쪽 시김새 사이에는 율명 상자의 절반보다 더 넓은 여백이 필요하다.
+const lone = draw("임{니레}");
+assert.ok(lone("임").x + lone("임").w * 0.57 < lone("nire").x - lone("nire").w / 2);
+const edge = draw("황 - -남{노니로}");
+assert.ok(edge("남").x + edge("남").w / 2 < edge("noniro").x - edge("noniro").w / 2);
+assert.ok(edge("noniro").x + edge("noniro").w / 2 < 100);
+const both = draw("황 - 임{니레}남{노니로}");
+for (const [a, b] of [["임", "nire"], ["nire", "남"], ["남", "noniro"]]) {
+  assert.ok(both(a).x + both(a).w / 2 < both(b).x - both(b).w / 2);
+}
+// 수동 위치는 원래 기준점에서 잰다.
+assert.ok(Math.abs(draw("임{니레@100,3,0}")("nire").x - (50 + 30 * 0.47 + 16.5 / 2 + 3)) < 1e-8);
 const three = draw("태 - 임중무{노네}");
 assert.ok(three("무").x + three("무").w / 2 < three("none").x - three("none").w / 2);
 const adjusted = draw("중 - 임{미는표@90,46,0}{노}");
