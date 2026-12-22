@@ -6904,25 +6904,23 @@
   let audioCtx = null, playTimer = null, playing = false, paused = false, playState = null;
 
   // ----- 출력 버스 (음량 정규화 + 소프트 클립) -----
-  // 총보 합주가 지지직거리던 까닭: 마스터가 0.25 고정인데 음 하나가 진폭 1까지 오른다.
-  // 정악은 헤테로포니라 악기들이 **같은 가락을 같은 시각에** 내고, 소리가 전부 순수
-  // 사인파에 osc.start(on)이라 **시작 위상까지 같아서** √N이 아니라 그대로 N배로 더해진다
-  // (실측: 봉우리 = 0.25 × 소리 나는 파트 수. 5파트 영산회상 군악에서 1.249 → destination이
-  //  [-1,1]로 하드 클립하며 사인 꼭대기가 평평해져 홀수 배음이 생긴다 = 지지직).
-  // 그래서 ① 파트 수로 나누고 ② 그래도 넘는 자리는 소프트 클립으로 눌러 모서리가 안 생기게 한다.
-  const MELODY_PEAK = 0.25;   // 파트가 몇이든 선율 합의 봉우리 — 예전 독주와 같은 크기다
-  const SOFT_KNEE = 0.7;      // 여기까지는 손대지 않고 그대로 통과, 위로만 눌린다
+  // 같은 위상의 사인파는 파트 수만큼 진폭이 더해진다. 악기 소리의 경우에는
+  // 같은 악기끼리 먼저 묶어 보정한다. 두 방식 모두 장구와 합친 뒤 큰 봉우리만 누른다.
+  const MELODY_PEAK = 0.25;   // 사인파 선율의 합에 적용하는 기준 진폭
+  const SOFT_KNEE = 0.7;      // 이보다 작은 소리는 그대로 통과한다.
+  const SOFT_CEILING = 0.86;  // 현을 뜯는 소리와 장구가 겹쳐도 필터를 거친 뒤의 봉우리에 여유를 둔다.
 
   // 소프트 클립 곡선. WaveShaper의 curve는 **입력 -1~1로 색인**되고 그 밖은 끝값에 물리므로,
   // 버스 앞에서 절반으로 줄여 넣고 곡선이 그 절반을 되돌린다 — 덕분에 원래 진폭 2.0까지
   // 다룰 수 있다. 무릎(SOFT_KNEE) 아래는 정확히 통과라 평소 소리엔 왜곡이 0이다.
   function softClipCurve(n) {
     const c = new Float32Array(n);
+    const range = SOFT_CEILING - SOFT_KNEE;
     for (let i = 0; i < n; i++) {
       const x = ((i / (n - 1)) * 2 - 1) * 2;   // 버스에서 0.5배로 줄이기 전의 진폭 (-2~2)
       const a = Math.abs(x);
       const y = a <= SOFT_KNEE ? a
-        : SOFT_KNEE + (1 - SOFT_KNEE) * Math.tanh((a - SOFT_KNEE) / (1 - SOFT_KNEE));
+        : SOFT_KNEE + range * Math.tanh((a - SOFT_KNEE) / range);
       c[i] = Math.sign(x) * y;
     }
     return c;
@@ -6941,8 +6939,7 @@
   }
 
   // ----- 장구 음원 -----
-  // 선율 합(MELODY_PEAK)과의 균형 — 소리 크기를 바꿀 땐 여기 한 곳만. 파트가 몇이든 선율
-  // 쪽 봉우리가 0.25로 고정이라 이 비율은 독주·합주에서 똑같이 유지된다.
+  // 장구는 선율의 파트 수와 무관하게 같은 세기로 최종 출력 버스에서 합친다.
   const JANGGU_GAIN = 0.5;
 
   // 박보다 이만큼(초) 먼저 음원을 시작한다. 겹타는 음원 맨 앞이 본 타가 아니라 앞꾸밈이라,

@@ -309,11 +309,15 @@
     const original = buffer(ctx, voice, z);
     const buf = e.fitSeconds ? fitGesture(ctx, original, e.fitSeconds) : original;
     const head = z.head / speed;
-    // 다음 음을 조금 미리 걸어 어택의 공기 소리에 앞 음의 꼬리가 겹치게 한다.
+    // 관악기와 활악기는 앞 음의 꼬리에 다음 음의 숨·마찰을 겹친다.
+    // 웹의 발현·타격음은 박에 맞춰 녹음의 시작점에서 바로 열어 앞 음의 잔향을 건너뛴다.
+    const strike = web && !sustain;
     const lead = web && sustain && !z.loop ? width + (width ? e.inAdvance || 0 : 0)
-      : sustain ? Math.min(.125, head + width + (z.loop ? .016 : 0)) : Math.min(.075, head);
+      : sustain ? Math.min(.125, head + width + (z.loop ? .016 : 0))
+      : strike ? 0 : Math.min(.075, head);
     const at = Math.max(ctx.currentTime, origin + begin, on - lead);
     let offset = (elapsed + Math.max(0, lead - (on - at))) * speed;
+    if (strike) offset += z.head;  // 표본 기준 초. 이조 배율을 다시 곱하지 않는다.
     // 손가락으로 음만 옮기는 경우에는 녹음 앞머리의 활이 줄을 무는 부분을 지나서 시작한다.
     if (web && z.loop && !z.body && e.joinIn && e.stroke !== "change") {
       offset += .125 * speed;

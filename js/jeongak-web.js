@@ -92,7 +92,7 @@
       const extra = new Set();
       if (status) status.textContent = english() ? "Loading recordings…" : "실연 음원을 불러오는 중…";
       try {
-        if (!index) index = read("index.json?v=20261222a", true).catch(err => { index = null; throw err; });
+        if (!index) index = read("index.json?v=20261223a", true).catch(err => { index = null; throw err; });
         const packs = await index, jobs = [];
         for (const [ins, signs] of wanted) {
           const slug = files.get(ins), pack = packs[slug];
@@ -145,7 +145,7 @@
         return zone;
       }
       const tone = pick("연주", 2);
-      if (tone && (!same || tone !== prev.zone) && tone.tail / rate(tone, key) >= Math.max(.26, dur * .82)) return tone;
+      if (tone && (!same || tone !== prev.zone) && (tone.tail - tone.head) / rate(tone, key) >= Math.max(.26, dur * .82)) return tone;
       if (dur < .2 || (same && prev.zone === zone)) {
         return pick("여린 기본음", 3) || pick("강한 기본음", 3) || zone;
       }

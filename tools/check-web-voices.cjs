@@ -111,6 +111,49 @@ async function check(browser) {
   assert.equal(rows[6][1][2], 2393);
   assert.ok(rows[5][0][4].every(m => m !== "미는표"), "녹음에 같은 시김새를 두 번 입히지 않기");
   console.log("✓ 열 악기, 독주·주법 선택, 이음 칸의 농음, 니레 분박, 활 바꿈, 소리와 정지 경계");
+  // 독주에서 잘라 낸 음과 첫 줄 튕김의 잔향을 어택으로 오인하지 않는지 검사한다.
+  // 직전 음의 여운을 제외하도록 각 음의 첫 180 ms씩만 시간 순으로 따로 렌더링한다.
+  const attacks = await page.evaluate(async () => {
+    const parts = [
+      ["가야금", "하배임|배태|중|하배황", " | | | {튕김}"],
+      ["양금", "배임|황|태|중\n임|청황|청태|쉼", ""]
+    ];
+    const doc = {
+      v: 2, activePart: 0, tempoBpmUserSet: true, jangdan: "",
+      controls: { beats: "4", gakCount: "2", gakBeats: "", hwangPitch: "63", tempoBpm: "150",
+        tempoBpmGak: "150", playFromGak: "1", scoreView: true, wantJangdan: false, playSigimsae: true },
+      parts: parts.map(([instrument, melody, lyrics], i) => ({
+        id: i + 1, name: instrument, instrument, melody, lyrics, muted: false, cellStyles: {}
+      }))
+    };
+    if (!await jgbDoc.adopt(doc, false)) throw Error("발현 시각 시험 악보 열기 실패");
+    const { events } = jgbAudioEvents();
+    const sr = 48000, ms = sr / 1000;
+    const ctx = new OfflineAudioContext(1, events.length * 200 * ms, sr);
+    await jgbInstruments.prepare(ctx, events);
+    const notes = jgbInstruments.arrange(events);
+    notes.forEach((n, i) => {
+      const origin = i * .2 + .01 - n.t;
+      jgbInstruments.schedule(ctx, ctx.destination, n, origin, i % 2 ? 0 : n.t, n.t + .18);
+    });
+    const data = (await ctx.startRendering()).getChannelData(0);
+    return notes.map((n, i) => {
+      const from = (i * 200 + 10) * ms;
+      const power = Array.from({ length: 160 }, (_, j) => {
+        const pos = from + j * ms;
+        return data.subarray(pos, pos + ms).reduce((sum, x) => sum + x * x, 0);
+      });
+      const top = Math.max(...power);
+      // 1 ms 단위로 측정한 음량이 어택 최대 RMS의 절반에 도달한 첫 시각.
+      return [n.zone?.source, n.zone?.root, top > 1e-5 ? power.findIndex(p => p >= top * .25) : -1];
+    });
+  });
+  assert.deepEqual(attacks.map(([src, root]) => [src, root]), [
+    [2622, 46], [2622, 53], [2622, 68], [2545, 39], ...[58, 63, 65, 68, 70, 75, 77].map(k => [2693, k])
+  ]);
+  assert.ok(attacks.every(([, , t]) => t >= 0 && t <= 15), "발현 지연(ms) " + JSON.stringify(attacks));
+  console.log("✓ 가야금·양금의 박부터 발현까지(ms)", attacks.map(a => a[2]).join(" "));
+
   assert.equal(await page.locator("#webSound a").getAttribute("href"), "docs/jeongak-credits.html");
   await page.goto(site + "/docs/jeongak-credits.html");
   assert.equal(await page.locator('a[href*="gugak.go.kr/digitaleum/front/monotone/"]').count(), 10);

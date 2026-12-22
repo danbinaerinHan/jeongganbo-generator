@@ -26,7 +26,7 @@ const app = await loadApp(
    "gakBeatsMap", "beatsAt", "daegangTextFor", "parseDaegang", "parseMelodyOffsets",
    "groupRowTokens", "jangguSoundOn", "sigimsaeSoundOn", "stripSymBracket", "midiToFreq",
    "scaleNotes", "makeScale", "seqShare", "realizeMelody", "scoreViewOn", "buildAudioEvents",
-   "const:MELODY_PEAK", "const:SOFT_KNEE", "const:JANGGU_GAIN", "softClipCurve"],
+   "const:MELODY_PEAK", "const:SOFT_KNEE", "const:SOFT_CEILING", "const:JANGGU_GAIN", "softClipCurve"],
   { beats: "4", gakBeats: "", tempoBpm: "60", hwangPitch: "63", joPreset: "all",
     jangdan: "", wantJangdan: false, playJanggu: false, playSigimsae: true,
     scoreView: true },
@@ -155,6 +155,9 @@ console.log("\n③ 소프트 클립이 평소 소리엔 손을 안 대고 넘치
     ok(`${x} → ${soft(x).toFixed(3)} (1.0 미만으로 눌림)`, soft(x) < 1.0 && soft(x) > 0.8,
        `나온 값 ${soft(x).toFixed(4)}`);
   });
+  // 발현악기 세 파트의 특강표와 장구가 겹친 입력은 약 1.39까지 올랐다.
+  ok("강한 합주에도 출력 곡선에 여유를 둔다", Math.abs(soft(1.39)) <= 0.861 &&
+      CURVE.every(y => Math.abs(y) <= 0.861));
   let mono = true;
   for (let i = 1; i < CURVE.length; i++) if (CURVE[i] < CURVE[i - 1]) mono = false;
   ok("곡선이 단조 증가한다 (접히면 파형이 뒤집힌다)", mono);

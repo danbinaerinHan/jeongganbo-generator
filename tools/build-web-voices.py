@@ -168,6 +168,19 @@ def soften_drift(x):
     x *= np.interp(np.arange(len(x)), (np.arange(len(adj)) + 0.5) * hop, 10 ** (adj / 20))
 
 
+def strike_head(y, head):
+    # Residual ringing can cross the level threshold well before a fresh pluck.
+    # Confirm a late attack in both the broadband signal and its high partials.
+    # Preserve 5 ms of contact noise, and leave an already prompt attack alone.
+    segment = y[: round(R * 0.18)]
+    high = sg.sosfilt(sg.butter(3, 1200, btype="highpass", fs=R, output="sos"), segment)
+    energy = np.mean(np.stack((segment, high)).reshape(2, -1, R // 1000) ** 2, axis=2)
+    first = np.argmax(energy >= 0.24**2 * energy.max(axis=1, keepdims=True), axis=1)
+    if first.min() >= 25 and np.ptp(first) <= 5:
+        return max(head, (int(first.min()) - 5) / 1000)
+    return head
+
+
 def add(n, k, y, kind="기본음", sustain=False, rough=0, body=False, octave=0):
     y = y.astype(float)
     hit = name in ["gayageum", "geomungo", "yanggeum", "banghyang", "pyeonjong", "pyeongyeong"]
@@ -211,7 +224,9 @@ def add(n, k, y, kind="기본음", sustain=False, rough=0, body=False, octave=0)
         ref = np.median(env[lp[0] // width : lp[1] // width])
     else:
         ref = np.percentile(env, 69)
-    head = int(np.flatnonzero(env >= ref * 0.16)[0])
+    head = min(0.11, int(np.flatnonzero(env >= ref * 0.16)[0]) * 0.005)
+    if name in ("gayageum", "yanggeum") and kind in ("연주", "튕김"):
+        head = strike_head(y, head)
     # Match both the first beat and the loop in perceptual loudness, without
     # compressing the attack of a pluck. The editor lifts the two plucked lutes.
     first = meter.integrated_loudness(y[: round(R * 0.73)])
@@ -244,7 +259,7 @@ def add(n, k, y, kind="기본음", sustain=False, rough=0, body=False, octave=0)
         kind,
         round(tuning, 1),
         round(len(y) / R, 3),
-        head * 5,
+        round(head * 1000),
         round(ref * gain, 3),
         lp or "-",
         file=log,
@@ -255,7 +270,7 @@ def add(n, k, y, kind="기본음", sustain=False, rough=0, body=False, octave=0)
         source=n,
         cents=round(float(tuning), 2),
         frames=len(y),
-        head=min(0.11, head * 0.005),
+        head=head,
     )
     if body:
         z["body"] = True
