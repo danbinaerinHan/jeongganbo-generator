@@ -1,5 +1,7 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>우물사이 · 곡별 악기 사진</title>
-<link rel="stylesheet" href="css/listen-choose.css?v=ensemble2">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title data-en="Instrument Photos · Umulsai">우물사이 · 곡별 악기 사진</title>
+<link rel="stylesheet" href="css/listen-choose.css?v=en1">
+<link rel="stylesheet" href="css/language.css?v=en1">
+<script src="js/language.js?v=en1"></script>
 <style>*{box-sizing:border-box}
 body{--muted:#626c68;--accent:#19544b;margin:0;background:#fff;color:#202c29;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
 /* 합주 감상과 같은 상단바를 사용하고, 악기 사진으로 이동해도 제목이 가려지지 않도록 한다. */
@@ -136,40 +138,73 @@ body.dark{--muted:#c0c5be;--accent:#99dbca;background:#202825;color:#f3f2ec}
 .dark #album .downloads #savePNG{background:#dfb575;color:#202825}
 .dark :is(#range,#suites,#lib .photo-mode,#works) button:hover,.dark #album .downloads a:hover{background:#344b41;color:#fff}
 .dark :is(a,button):focus-visible{outline-color:var(--accent)}
+
+/* Compact labels leave room for the sticky return action in both languages. */
+@media(max-width:590px){.choose nav a:not(#returnToListen){display:none}}
+@media(max-width:359px){#returnToListen .destination{display:none}}
+@media(max-width:390px){
+ .choose nav #returnToListen{padding:0 10px;gap:4px}
+}
+html[lang="en"] #lib{word-break:normal}
+html[lang="en"] #works em{white-space:normal;overflow-wrap:anywhere}
+html[lang="en"] #strip button{overflow-wrap:anywhere;line-height:1.35}
+#strip small,#album #name small{display:block;font:500 12px/1.6 -apple-system,sans-serif;opacity:.8;letter-spacing:0}
+#album #name small{font-size:14px}
+html[lang="en"] #suites{gap:3px 15px}
+html[lang="en"] #suites button{font-size:14px}
+html[lang="en"] #works strong{font-size:13px}
+@media(max-width:760px){
+ html[lang="en"] #suites{gap:4px}
+ html[lang="en"] #suites button{font-size:13px;overflow-wrap:anywhere;text-wrap:balance}
+ html[lang="en"] #works button{flex-wrap:wrap;gap:4px}
+ html[lang="en"] #works span{line-height:1.45;padding-left:18px}
+ html[lang="en"] #strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html[lang="en"] #album .downloads a{padding:8px}
+}
+@media(max-width:500px){
+ html[lang="en"] #suites{grid-template-columns:1fr 1fr}
+ html[lang="en"] #lib h1{font-size:20px}
+}
+@media(max-width:370px){
+ html[lang="en"] #strip{grid-template-columns:1fr 1fr}
+ html[lang="en"] #lib .albumhead .photo-mode{margin:0}
+ html[lang="en"] #album .downloads a{font-size:11px;gap:4px;padding:8px 6px}
+}
 </style></head><body>
 <header class="choose">
 <div id="topBar">
   <div id="brandBox">
-    <a class="brand-home" href="index.html" aria-label="우물사이 첫 화면" title="우물사이 — 첫 화면으로">
+    <a class="brand-home" href="index.html" aria-label="우물사이 첫 화면" data-en-aria-label="Umulsai home" title="우물사이 — 첫 화면으로" data-en-title="Umulsai — Home">
       <img id="brandLogo" alt="" hidden>
       <span class="brand-word"></span>
     </a>
   </div>
-  <nav aria-label="우물사이">
-    <a href="index.html">첫 화면</a><a href="browse.html">공유마당</a>
+  <nav aria-label="우물사이" data-en-aria-label="Umulsai">
+    <a href="index.html" data-en="Home">첫 화면</a><a href="browse.html" data-en="Library">공유마당</a>
     <a id="returnToListen" href="listen.html">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
-      <span><span class="destination">감상으로 </span>돌아가기</span>
+      <span><span class="destination" data-en="">감상으로 </span><span data-en="Back">돌아가기</span><span class="destination" data-en=" to music"></span></span>
     </a>
+    <button type="button" data-language-switch>EN</button>
   </nav>
 </div>
 </header>
 <script src="js/doc-brand.js?v=mark2"></script>
-<main id="lib"><div class="albumhead"><h1>곡별 악기 사진</h1><div role="group" aria-label="편성 범위" class="switch" id="range"><button>개별 감상 악기</button><button>전체 편성</button><button>모든 악기</button></div></div>
-<div id="browsePhotos"><div id="suites" role="group" aria-label="모음곡"></div><div id="works" role="group" aria-label="동일 편성 악곡"></div></div><p id="count" aria-live="polite"></p><div id="strip"></div>
+<main id="lib"><div class="albumhead"><h1 data-en="Instrument Photos">곡별 악기 사진</h1><div role="group" aria-label="편성 범위" data-en-aria-label="Instruments to show" class="switch" id="range"><button data-en="Mixer parts">개별 감상 악기</button><button data-en="Ensemble">전체 편성</button><button data-en="All">모든 악기</button></div></div>
+<div id="browsePhotos"><div id="suites" role="group" aria-label="모음곡" data-en-aria-label="Suites"></div><div id="works" role="group" aria-label="동일 편성 악곡" data-en-aria-label="Pieces with the same instrumentation"></div></div><p id="count" aria-live="polite"></p><div id="strip"></div>
 
 <div id="album">
 <div class="selected">
 <img id="big" alt="">
-<button class="prev" aria-label="이전 사진" id="prev"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-<button class="next" aria-label="다음 사진" id="next"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+<button class="prev" aria-label="이전 사진" data-en-aria-label="Previous photo" id="prev"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<button class="next" aria-label="다음 사진" data-en-aria-label="Next photo" id="next"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
 </div>
 <aside>
 <div class="title"><h2 id="name" aria-live="polite"></h2><span id="info" aria-live="polite"></span></div>
-<div id="roll" role="group" aria-label="다른 사진"></div>
+<div id="roll" role="group" aria-label="다른 사진" data-en-aria-label="More photos"></div>
 <div class="meta">
-<small>사진　<a id="orig" target="_blank" rel="noopener">국립국악원, 2017</a> · <a href="https://www.kogl.or.kr/info/licenseType1.do" target="_blank" rel="noopener">공공누리 제1유형</a></small>
-<button id="backToStrip" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>악기 목록</button>
+<small><span data-en="Photo by ">사진　</span><a id="orig" target="_blank" rel="noopener" data-en="National Gugak Center, 2017">국립국악원, 2017</a> · <a href="https://www.kogl.or.kr/info/licenseType1.do" target="_blank" rel="noopener" data-en="KOGL Type 1">공공누리 제1유형</a></small>
+<button id="backToStrip" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg><span data-en="Back to instruments">악기 목록</span></button>
 <a id="save" download aria-label="현재 사진 저장" title="사진 저장"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
 </div>
 </aside>
@@ -182,6 +217,15 @@ if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
    const extra=await window.JGB_YANGGEUM.localCollection();
    extra.photos(rows);
  }catch(e){console.warn('추가 악기 편성을 읽을 수 없습니다.',e)}
+}
+const L=window.JGB_LANG,t=L.text;
+const display=name=>L.en?L.name(name):name;
+function instrumentLabel(node,name){
+ node.append(display(name));
+ if(L.en){
+  const original=el('small',name);
+  original.lang='ko';node.append(original);
+ }
 }
 const find=id=>document.getElementById(id);
 const base={'가야금':'풍류가야금','대금':'정악대금','장구':'정악장구','아쟁':'7현아쟁'};
@@ -216,7 +260,7 @@ suites.delete('그 밖의 곡');
 suites.set('그 밖의 곡',otherWorks);
 const selected=new Map([...suites].map(([name,works])=>[name,works.values().next().value]));
 for(let name of suites.keys()){
- const b=el('button',name);
+ const b=el('button',name);b.dataset.suite=name;
  b.onclick=()=>{suite=name;render()};
  find('suites').append(b)
 }
@@ -232,8 +276,8 @@ function groups(name,mode){
  const big=find('big'), save=find('save'), roll=find('roll'), strip=find('strip');
  const downloads=el('div'), png=el('a'), icon=save.querySelector('svg');
  downloads.className='downloads';
- png.id='savePNG';png.append(icon.cloneNode(true),'투명 PNG 저장');
- save.append('원본 저장');save.title='원본 사진 저장';save.setAttribute('aria-label',save.title);
+ png.id='savePNG';png.append(icon.cloneNode(true),el('span'));
+ save.append(el('span'));
  downloads.append(png,save);roll.after(downloads);
  const modes=[];
  let cut=true;
@@ -266,32 +310,34 @@ function groups(name,mode){
    if(save.hasAttribute('download'))big.src=photoURL(detail,currentPhoto);
  }
  refreshPhotos();
-function choose(name){
+function choose(name,index=rep[name]-1){
 detail=name;
 for(let b of find('strip').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===name);
-const d=lib[name];find('name').textContent=name;find('orig').setAttribute('aria-label',name+' 사진 출처 · 국립국악원, 2017 (새 창)');
+const d=lib[name],heading=find('name');
+heading.dataset.id=name;heading.replaceChildren();instrumentLabel(heading,name);
+find('orig').setAttribute('aria-label',t(name+' 사진 출처 · 국립국악원, 2017 (새 창)',display(name)+' photo source · National Gugak Center, 2017 (opens in a new tab)'));
 find('orig').href=d.url;find('roll').replaceChildren();
 function pick(j){
 currentPhoto=j;find('info').textContent=(j+1)+' / '+d.images.length;
 big.src=photoURL(name,j);save.href=d.images[j];
 png.href=cutoutURL(d.images[j],false);png.download=d.files[j].replace(/\.jpg$/,'_배경제거.png');
-find('big').alt=name+' 사진 '+(j+1);find('save').download=d.files[j];[...find('roll').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===j))
+find('big').alt=display(name)+t(' 사진 ',' photo ')+(j+1);find('save').download=d.files[j];[...find('roll').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===j))
 }
-d.images.forEach((url,j)=>{let b=el('button'),im=el('img');im.alt=name+' '+(j+1)+'번 사진';im.src=photoURL(name,j,true);b.onclick=()=>pick(j);b.append(im);find('roll').append(b)});pick(rep[name]-1)
+d.images.forEach((url,j)=>{let b=el('button'),im=el('img');im.alt=t(name+' '+(j+1)+'번 사진',display(name)+' photo '+(j+1));im.src=photoURL(name,j,true);b.onclick=()=>pick(j);b.append(im);find('roll').append(b)});pick(index)
 }
 function render(rebuild=true){
  const row=selected.get(suite);
  find('browsePhotos').hidden=scope===2;
  ranges.forEach((b,i)=>b.setAttribute('aria-pressed',i===scope));
- for(let b of find('suites').children)b.setAttribute('aria-pressed',b.textContent===suite);
+ for(let b of find('suites').children)b.setAttribute('aria-pressed',b.dataset.suite===suite);
  const strip=find('strip');strip.replaceChildren();
  function card(name,label){
-  const b=el('button'),im=el('img');b.dataset.id=name;b.title=name;im.src=photoURL(name,rep[name]-1,true);im.alt='';b.append(im,label);b.onclick=()=>{choose(name);if(find('album').getBoundingClientRect().top>innerHeight*.7)find('album').scrollIntoView({block:'start'})};strip.append(b)
+  const b=el('button'),im=el('img');b.dataset.id=name;b.title=display(name);im.src=photoURL(name,rep[name]-1,true);im.alt='';b.append(im);instrumentLabel(b,label);b.onclick=()=>{choose(name);if(find('album').getBoundingClientRect().top>innerHeight*.7)find('album').scrollIntoView({block:'start'})};strip.append(b)
  }
  if(scope===2){
   find('count').textContent='';
   for(const [family,names] of Object.entries(families)){
-   strip.append(el('h4',family));for(const n of names)card(n,n)
+   strip.append(el('h4',display(family)));for(const n of names)card(n,n)
   }
  }else{
   const key=lineup(row,scope);
@@ -300,8 +346,9 @@ function render(rebuild=true){
    for(const group of groups(suite,scope)){
     const b=el('button'),titles=el('span');
     b.dataset.key=group.key;
-    for(let title of group.names)titles.append(el('em',title));
-    b.append(el('strong',group.key.split('|').length+'종'),titles);
+    for(let title of group.names)titles.append(el('em',display(title)));
+    const count=group.key.split('|').length;
+    b.append(el('strong',count+t('종',count===1?' instrument':' instruments')),titles);
     b.onclick=()=>{selected.set(suite,group.r);render(false)};
     find('works').append(b)
    }
@@ -310,14 +357,14 @@ function render(rebuild=true){
   const same=[];
   for(let name of suites.keys())if(name!==suite){
    let g=groups(name,scope).find(x=>x.key===key);
-   if(g)same.push((name==='그 밖의 곡'||(g.names.length===1&&g.names[0]===name)?'':name+' ')+g.names.map(t=>'〈'+t+'〉').join(' '))
+   if(g)same.push((name==='그 밖의 곡'||(g.names.length===1&&g.names[0]===name)?'':display(name)+' ')+g.names.map(title=>t('〈'+title+'〉',display(title))).join(t(' ', ', ')))
   }
   const inst=scope===0?row.show:row.tracks;
-  find('count').textContent=same.length?'동일 편성 악곡　'+same.join(', '):'';
+  find('count').textContent=same.length?t('동일 편성 악곡　','Also played by this ensemble · ')+same.join(t(', ',' · ')):'';
   for(let n of inst){let id=photo(n,row);card(id,n)}
  }
  if(!strip.querySelector('button[data-id="'+detail+'"]'))detail=strip.querySelector('button').dataset.id;
- if(find('name').textContent!==detail)choose(detail);
+ if(find('name').dataset.id!==detail)choose(detail);
  else for(let b of strip.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===detail)
 }
 const q=new URLSearchParams(location.search);
@@ -330,7 +377,7 @@ const fromPlayer=source && source.origin===player.origin && source.pathname===pl
 if(wanted || fromPlayer){
  if(!fromPlayer || source.searchParams.get('mix')==='stems')player.searchParams.set('mix','stems');
  if(wanted)player.hash=wanted.num;
- back.href=player.href;
+ back.href=L.url(player.href);
 }
 if(fromPlayer && window.top===window){
  back.addEventListener('click',e=>{
@@ -352,7 +399,24 @@ if(wanted){
  const inst=q.get('instrument');
  if(inst && wanted.show.includes(inst))detail=photo(inst,wanted);
 }
-ranges.forEach((b,j)=>b.onclick=()=>{scope=j;render()});render();
+ranges.forEach((b,j)=>b.onclick=()=>{scope=j;render()});
+L.onChange(()=>{
+ const album=find('album'),previous=album.getBoundingClientRect().top;
+ const showing=find('name').dataset.id===detail;
+ for(const b of find('suites').children)b.textContent=display(b.dataset.suite);
+ for(const [button,useCut] of modes){
+   button.parentElement.setAttribute('aria-label',t('악기 사진 배경','Photo background'));
+   button.textContent=useCut?t('배경 제거','Cutout'):t('원본','Original');
+ }
+ png.lastChild.textContent=t('투명 PNG 저장','Save cutout');
+ save.lastChild.textContent=t('원본 저장','Save original');
+ save.title=t('원본 사진 저장','Save original photo');save.setAttribute('aria-label',save.title);
+ render();
+ if(showing){
+  choose(detail,currentPhoto);
+  if(scrollY>0 && previous<innerHeight/2)scrollBy(0,album.getBoundingClientRect().top-previous);
+ }
+});
 
 function movePhoto(step){
  const list=find('roll').children;

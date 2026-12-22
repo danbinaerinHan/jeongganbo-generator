@@ -285,3 +285,54 @@ body.video.initializing #topBar { align-self:stretch; justify-content:flex-start
 #concertLoad { margin:auto; padding:24px; text-align:center; color:var(--muted); font-size:1rem }
 #concertFallback { display:flex; justify-content:center; flex-wrap:wrap; align-items:center; gap:18px; margin-top:14px; color:var(--accent) }
 #concertRetry { padding-inline:16px; background:var(--accent); color:var(--panel) }
+
+/* The program picker is shared between the landing page and the video dialog. */
+#programHome [data-language-switch] { display:none }
+#toolsTitle { margin-right:auto }
+#toolsContent #related { flex-wrap:wrap }
+.bar [data-mode] :is(.long-ko,.only-en) { display:inline }
+html[lang="en"] .bar [data-mode] .long-ko,html[lang="ko"] .bar [data-mode] .only-en { display:none }
+.program-ko { display:inline-block; margin-left:3px; font-size:.78em; color:var(--muted); font-weight:500; word-break:keep-all }
+html[lang="en"] .program-heading { min-width:0; overflow-wrap:anywhere }
+html[lang="en"] .program-heading strong { letter-spacing:-.015em }
+html[lang="en"] h2 { font-family:Baskerville,Georgia,"Times New Roman",serif; letter-spacing:-.02em; overflow-wrap:anywhere }
+html[lang="en"] #chapters { grid-template-columns:repeat(auto-fit,minmax(min(100%,123px),1fr)) }
+.heading h2 small[lang="ko"] { display:inline-block; color:var(--muted); font:500 14px/1.4 var(--myeong); letter-spacing:0 }
+html[lang="en"] .foot { line-height:1.3 }
+@container(max-width:500px) {
+  html[lang="en"] #pos[data-brief] { font-size:0 }
+  html[lang="en"] #pos[data-brief]::after { content:attr(data-brief); font-size:12px }
+  html[lang="en"] .bar .ls-view button { padding-inline:7px; font-size:12px }
+}
+@container(max-width:416px) {
+  html[lang="en"] .bar .only-en > span { display:none }
+  html[lang="en"] .bar .ls-view button { padding-inline:5px }
+  html[lang="en"] .bar #ensembleLayout button { padding-inline:4px; min-width:0 }
+  html[lang="en"] .viewTools:has(#ensembleLayout[hidden]) #instrument { width:clamp(92px,100cqw - 184px,146px) }
+}
+@media(max-width:560px) {
+  html[lang="en"] .program-toolbar,#programDialog .program-toolbar {
+    display:grid; grid-template-columns:minmax(0,1fr) auto auto; row-gap:6px;
+  }
+  html[lang="en"] .program-search,#programDialog .program-search { grid-area:2/1/3/-1; width:100% }
+  html[lang="en"] .browsing #brandBox .brand-txt { display:none }
+  html[lang="en"] .browsing #related { font-size:12px; gap:10px }
+  body.video.browsing #topBar { gap:6px; padding-inline:10px }
+}
+@media(max-width:430px),(max-height:679px) and (orientation:landscape),(max-width:999px) and (min-aspect-ratio:6/5) {
+  body.video.compact #topBar { gap:4px; padding-inline:6px }
+  .compact #program svg { display:none }
+  .compact #program { padding-inline:4px; gap:3px }
+  html[lang="en"] .compact nav .ls-view button { padding-inline:7px; font-size:12px }
+  html[lang="en"] .compact #workName { font-size:13px }
+}
+@media(max-width:379px) {
+  html[lang="en"] .program-heading strong { font-size:15px }
+  html[lang="en"] .browsing #related { font-size:11px }
+}
+
+@media(min-width:520px) and (max-width:680px) and (orientation:landscape) {
+  .compact #program { justify-content:center }
+  .compact #program svg { display:block }
+  .compact #program .program-current,.compact #program::after { display:none }
+}

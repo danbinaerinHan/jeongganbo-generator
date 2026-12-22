@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script src="js/language.js?v=en1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>고정 템포 · 합주 감상 · 우물사이</title>
 <meta name="robots" content="noindex">
@@ -10,96 +11,99 @@
      색 변수·상단바 꼴은 편집기와 같은 styles.css에서 받는다(테마·다크도 js/doc-brand.js가 따라간다). 정간보는 editor.html?embed=1 을 끼워 그린다. -->
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/listen.css?v=lanes1">
-<link rel="stylesheet" href="css/listen-design.css?v=return1">
+<link rel="stylesheet" href="css/listen-design.css?v=en1">
+<link rel="stylesheet" href="css/language.css?v=en1">
 </head>
 <body class="listen loading">
 
 <!-- js/doc-brand.js에서 공통 문패와 화면 설정을 적용한다. -->
 <div id="topBar">
-  <div id="brandBox" title="우물사이 Umulsai — 합주 감상">
-    <a class="brand-home" href="index.html" aria-label="우물사이 첫 화면" title="우물사이 — 첫 화면으로">
+  <div id="brandBox" title="우물사이 Umulsai — 합주 감상" data-en-title="Umulsai — Listen &amp; Follow">
+    <a class="brand-home" href="index.html" aria-label="우물사이 첫 화면" data-en-aria-label="Umulsai home" title="우물사이 — 첫 화면으로" data-en-title="Umulsai — Home">
       <img id="brandLogo" alt="" hidden>
       <div class="brand-txt">
         <h1 class="brand-word"></h1>
-        <span>합주 감상 · 고정 템포</span>
+        <span data-en="Listen &amp; Follow">합주 감상 · 고정 템포</span>
       </div>
     </a>
   </div>
-  <button type="button" class="topbar-cmd" id="lsListToggle" aria-controls="lsList" aria-label="곡 목록" aria-expanded="true" title="곡 목록 열기·닫기">
+  <button type="button" class="topbar-cmd" id="lsListToggle" aria-controls="lsList" aria-label="곡 목록" data-en-aria-label="Pieces" aria-expanded="true" title="곡 목록 열기·닫기" data-en-title="Show or hide pieces">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
       <line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="14" y2="18"></line>
     </svg>
-    <span class="lbl">곡 목록</span>
+    <span class="lbl" data-en="Pieces">곡 목록</span>
   </button>
   <!-- 보기 방식 — 한 각씩, 재생에 맞춰 세로로 이어 보기, 악보 전체 -->
-  <div class="ls-view" role="group" aria-label="보기 방식">
-    <button type="button" data-view="focus" aria-label="각별 확대">각별<span> 확대</span></button>
-    <button type="button" data-view="follow" title="악보를 키워 재생 위치에 맞춰 아래로 이동합니다">따라보기</button>
-    <button type="button" data-view="sheet" aria-label="악보 전체"><span>악보 </span>전체</button>
+  <div class="ls-view" role="group" aria-label="보기 방식" data-en-aria-label="Score view">
+    <button type="button" data-view="focus" aria-label="각별 확대" data-en-aria-label="Focus on one column"><span class="view-name" data-en="Focus">각별</span><span class="view-more"> 확대</span></button>
+    <button type="button" data-view="follow" title="악보를 키워 재생 위치에 맞춰 아래로 이동합니다" data-en-title="Enlarge the score and follow playback automatically" data-en="Follow">따라보기</button>
+    <button type="button" data-view="sheet" aria-label="악보 전체" data-en-aria-label="Full score"><span class="view-more">악보 </span><span class="view-name" data-en="Full">전체</span><span class="view-detail" data-en=" score"></span></button>
   </div>
-  <button type="button" class="ls-bows" id="lsBows" aria-pressed="false" hidden>곁줄</button>
+  <button type="button" class="ls-bows" aria-label="악기 곁줄" data-en-aria-label="Instrument lanes" id="lsBows" aria-pressed="false" hidden data-en="Lanes">곁줄</button>
   <span class="ls-grow"></span>
-  <a class="ls-choose" href="listen.html" aria-label="감상 방식 선택으로 돌아가기">감상<span> 방식</span> 선택</a>
-  <button type="button" class="ls-credit" id="lsCredit">출처</button>
-  <a class="topbar-cmd" href="browse.html" title="공유마당" aria-label="공유마당">
+  <a class="ls-choose" href="listen.html" aria-label="감상 방식 선택으로 돌아가기" data-en-aria-label="Back to listening options"><strong data-en="Back">감상</strong><span> 방식</span><strong class="view-more"> 선택</strong></a>
+  <button type="button" class="ls-credit" id="lsCredit" aria-label="출처" data-en-aria-label="Credits" title="출처" data-en-title="Credits"><span data-en="Credits">출처</span><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.1"/></svg></button>
+  <a class="topbar-cmd" href="browse.html" title="공유마당" data-en-title="Score Library" aria-label="공유마당" data-en-aria-label="Score Library">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <rect x="3.5" y="4" width="7" height="7"></rect><rect x="13.5" y="4" width="7" height="7"></rect>
       <rect x="3.5" y="14" width="7" height="6"></rect><rect x="13.5" y="14" width="7" height="6"></rect>
     </svg>
-    <span class="lbl">공유마당</span>
+    <span class="lbl" data-en="Library">공유마당</span>
   </a>
-  <a class="topbar-cmd" href="editor.html" title="정간보 편집기" aria-label="정간보 편집기">
+  <a class="topbar-cmd" href="editor.html" title="정간보 편집기" data-en-title="Jeongganbo Editor (Korean)" aria-label="정간보 편집기" data-en-aria-label="Jeongganbo Editor (Korean)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M4 20h4L19 9l-4-4L4 16z"></path><line x1="13" y1="7" x2="17" y2="11"></line>
     </svg>
-    <span class="lbl">편집기</span>
+    <span class="lbl" data-en="Editor">편집기</span>
   </a>
+  <button type="button" data-language-switch></button>
 </div>
 <script src="js/doc-brand.js?v=mark2"></script>
 
 <dialog class="ls-credits" id="lsCredits" aria-labelledby="lsCreditsTitle">
-  <h2 id="lsCreditsTitle">음원과 정간보</h2>
-  <p><a id="lsCreditPhotos" href="instruments.html" target="_blank" rel="noopener">곡별 악기 사진과 출처 보기</a></p>
-  <h3>국립국악원 연주</h3>
-  <p>과학기술정보통신부와 한국지능정보사회진흥원(NIA)의 지원으로 구축한
-    <a href="https://www.aihub.or.kr/aihubdata/data/view.do?dataSetSn=71955" target="_blank" rel="noopener">AI Hub 「국악합주곡 디지털 음원 데이터」</a>를 사용했습니다.
-    음원은 감상용으로 제공하며 저장 및 재배포할 수 없습니다.</p>
-  <h3>국립국악원 정악보</h3>
-  <p>국립국악원 정악보의 광학 악보 인식(OMR) 결과를 정간보로 변환했습니다. 악보에 표시된 재생 위치와 실제 연주 시점에는 차이가 있을 수 있습니다.</p>
-  <p>해금과 아쟁의 활 방향, 가야금의 주법은 국립국악원 『해금정악보』, 『아쟁정악보』, 『가야금정악보』를 따랐습니다.</p>
-  <p id="lsYangNote" hidden>양금 선율은 국립국악원 『양금정악보』(2025)를 따랐습니다. <a id="lsYangBook" href="concert.html" target="_blank" rel="noopener">양금 악보 모아 보기</a></p>
+  <h2 id="lsCreditsTitle" data-en="Recordings and scores">음원과 정간보</h2>
+  <p><a id="lsCreditPhotos" href="instruments.html" target="_blank" rel="noopener" data-en="Instrument photos and credits by piece">곡별 악기 사진과 출처 보기</a></p>
+  <h3 data-en="National Gugak Center recordings">국립국악원 연주</h3>
+  <p><span data-en="These recordings come from">과학기술정보통신부와 한국지능정보사회진흥원(NIA)의 지원으로 구축한</span>
+    <a href="https://www.aihub.or.kr/aihubdata/data/view.do?dataSetSn=71955" target="_blank" rel="noopener" data-en="AI Hub’s Digital Recordings of Korean Ensemble Music">AI Hub 「국악합주곡 디지털 음원 데이터」</a><span data-en=", a dataset developed with support from the Ministry of Science and ICT and the National Information Society Agency (NIA). The recordings are for listening only. Saving or redistributing them is prohibited.">를 사용했습니다.
+    음원은 감상용으로 제공하며 저장 및 재배포할 수 없습니다.</span></p>
+  <h3 data-en="Scores from the National Gugak Center">국립국악원 정악보</h3>
+  <p data-en="We converted scores from the National Gugak Center to Jeongganbo using optical music recognition (OMR). The playback marker may not always match the performance.">국립국악원 정악보의 광학 악보 인식(OMR) 결과를 정간보로 변환했습니다. 악보에 표시된 재생 위치와 실제 연주 시점에는 차이가 있을 수 있습니다.</p>
+  <p data-en="The bowing directions for haegeum and ajaeng and the playing techniques for gayageum follow the National Gugak Center’s Haegeum Jeongakbo, Ajaeng Jeongakbo, and Gayageum Jeongakbo.">해금과 아쟁의 활 방향, 가야금의 주법은 국립국악원 『해금정악보』, 『아쟁정악보』, 『가야금정악보』를 따랐습니다.</p>
+  <p id="lsYangNote" hidden><span data-en="The yanggeum part follows the National Gugak Center’s Yanggeum Jeongakbo (2025).">양금 선율은 국립국악원 『양금정악보』(2025)를 따랐습니다.</span> <a id="lsYangBook" href="concert.html" target="_blank" rel="noopener" data-en="Browse yanggeum scores">양금 악보 모아 보기</a></p>
   <p lang="en">Kim, Han, Jeong &amp; Valero-Mas, <i>On the Automatic Recognition of Jeongganbo Music Notation</i> (2025) ·
     <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a><br>
     Han et al., <i>Six Dragons Fly Again</i> (2026)</p>
-  <form method="dialog"><button class="ls-btn">닫기</button></form>
+  <form method="dialog"><button class="ls-btn" data-en="Close">닫기</button></form>
 </dialog>
 <dialog id="lsLoopDialog" class="ls-credits">
-  <form id="lsRange"><h2>구간 반복</h2>
-    <div class="loop-input"><label>시작 <input id="lsA" inputmode="decimal" required></label>
-    <label>끝 <input id="lsB" inputmode="decimal" required></label></div>
-    <p>입력 형식　분:초(0:30) 또는 초(30)</p>
-    <div><button type="button" class="ls-btn" id="lsLoopOff">반복 해제</button>
-    <button type="button" class="ls-btn" id="lsCancel">취소</button>
-    <button class="ls-btn primary">반복 시작</button></div>
+  <form id="lsRange"><h2 data-en="Loop a passage">구간 반복</h2>
+    <div class="loop-input"><label><span data-en="Start">시작</span> <input id="lsA" inputmode="decimal" required></label>
+    <label><span data-en="End">끝</span> <input id="lsB" inputmode="decimal" required></label></div>
+    <p data-en="Enter minutes and seconds (0:30) or seconds (30).">입력 형식　분:초(0:30) 또는 초(30)</p>
+    <div><button type="button" class="ls-btn" id="lsLoopOff" data-en="Turn off">반복 해제</button>
+    <button type="button" class="ls-btn" id="lsCancel" data-en="Cancel">취소</button>
+    <button class="ls-btn primary" data-en="Start loop">반복 시작</button></div>
   </form>
 </dialog>
 <div class="ls-body">
   <!-- 곡 목록 — 정간보 곡별로 묶고, 그 아래에 장 단위 음원 -->
   <div id="lsScrim" hidden></div>
-  <nav class="ls-list" id="lsList" aria-label="곡 목록">
-    <div class="listtitle">곡 목록<span id="lsTotal"></span>
-      <button class="plain ls-dismiss" type="button" id="lsCloseList" aria-label="곡 목록 닫기"></button>
+  <nav class="ls-list" id="lsList" aria-label="곡 목록" data-en-aria-label="Pieces">
+    <div class="listtitle"><b data-en="Pieces">곡 목록</b><span id="lsTotal"></span>
+      <button class="plain ls-dismiss" type="button" id="lsCloseList" aria-label="곡 목록 닫기" data-en-aria-label="Close piece list"></button>
     </div>
-    <label class="search"><input id="lsSearch" type="search" aria-label="곡명 검색" placeholder="곡명 검색"></label>
-    <div id="lsGroups"><p class="ls-empty">곡 목록 불러오는 중…</p></div>
-    <div class="ls-links"><a href="listen.html">감상 방식 선택</a><a href="concert.html">공연 영상</a></div>
+    <label class="search"><input id="lsSearch" type="search" aria-label="곡명 검색" data-en-aria-label="Search pieces" placeholder="곡명 검색" data-en-placeholder="Search pieces"></label>
+    <div id="lsGroups"><p class="ls-empty" data-en="Loading pieces…">곡 목록 불러오는 중…</p></div>
+    <p class="ls-empty" id="lsNoMatches" role="status" hidden data-en="No matching pieces.">검색 결과가 없습니다.</p>
+    <div class="ls-links"><a href="listen.html" data-en="Listening options">감상 방식 선택</a><a href="concert.html" data-en="Concert videos">공연 영상</a></div>
   </nav>
 
   <main class="ls-main">
     <!-- 곡을 고르기 전 -->
     <div class="ls-welcome" id="lsWelcome">
-      <p class="ls-welcome-cap">합주 감상</p>
-      <p>곡 목록에서 곡을 선택하면<br>정간보와 악기별 음원을 불러옵니다.</p>
+      <p class="ls-welcome-cap" data-en="Listen &amp; Follow">합주 감상</p>
+      <p><span data-en="Choose a piece to load its score">곡 목록에서 곡을 선택하면</span><br><span data-en="and individual instrument tracks.">정간보와 악기별 음원을 불러옵니다.</span></p>
     </div>
 
     <section class="opening" hidden id="lsOpening">
@@ -109,19 +113,19 @@
           <h2>상령산<span>1장</span></h2>
           <p id="lsIntroDesc">정간보와 함께 합주 음원을 재생합니다.<br>‘악기별’에서 각 악기의 음량을 조절할 수 있습니다.</p>
           <div class="intro-actions">
-            <button type="button" class="go" id="lsStart"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 1L14 8 3 15z" fill="white"/></svg>감상 시작 <small id="lsStartLength"></small></button>
-            <button type="button" class="plain" id="lsBrowse" aria-controls="lsList">다른 곡 찾기</button>
+            <button type="button" class="go" id="lsStart"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 1L14 8 3 15z" fill="white"/></svg><span data-en="Play">감상 시작</span><small id="lsStartLength"></small></button>
+            <button type="button" class="plain" id="lsBrowse" aria-controls="lsList" data-en="More pieces">다른 곡 찾기</button>
           </div>
         </div>
         <div class="art" aria-hidden="true" id="lsArt"></div>
       </div>
-      <h3>악기 편성 <span id="lsHowMany"></span></h3>
+      <h3><b data-en="Instruments">악기 편성</b> <span id="lsHowMany"></span></h3>
       <div class="instrumentlist" id="lsPhotos"></div>
-      <a class="attribution" target="_blank" rel="noopener" href="instruments.html?song=0005">사진　국립국악원 · 공공누리 제1유형　↗</a>
+      <a class="attribution" target="_blank" rel="noopener" href="instruments.html?song=0005" data-en="Photos by the National Gugak Center · KOGL Type 1 ↗">사진　국립국악원 · 공공누리 제1유형　↗</a>
     </section>
     <!-- 곡 머리 — 위 작은 줄은 모음곡 이름, 아래 큰 줄은 곡·장 -->
     <header class="ls-head" id="lsHead" hidden>
-      <a class="ls-choose" href="listen.html" aria-label="감상 방식 선택으로 돌아가기">감상 선택</a>
+      <a class="ls-choose" href="listen.html" aria-label="감상 방식 선택으로 돌아가기" data-en-aria-label="Back to listening options" data-en="Back">감상 선택</a>
       <div class="ls-head-txt">
         <p class="ls-suite" id="lsSuite"></p>
         <h2 id="lsTitle"></h2>
@@ -129,11 +133,11 @@
       <span class="ls-gak" id="lsGak"></span>
       <!-- 이 정간보를 편집기에서 — 공유마당에 올라간 같은 악보(#v=)를 새 탭으로 연다(듣던 소리는 그대로).
            공유마당의 '▶ 합주 감상'과 짝이다. 게시물 id를 모르는 곡은 감춘다(listen.js). -->
-      <a class="ls-edit" id="lsEdit" target="_blank" rel="noopener" hidden title="정간보 편집 및 인쇄(새 탭)">
+      <a class="ls-edit" id="lsEdit" target="_blank" rel="noopener" hidden title="정간보 편집 및 인쇄(새 탭)" data-en-title="Edit and print this score in Korean (opens in a new tab)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 20h4L19 9l-4-4L4 16z"></path><line x1="13" y1="7" x2="17" y2="11"></line>
         </svg>
-        <span>편집기에서 열기</span>
+        <span data-en="Open editor">편집기에서 열기</span>
       </a>
       <button id="lsExpand" class="plain stage-toggle" type="button" aria-pressed="false" title="악보 집중 보기" aria-label="악보 집중 보기">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="expand" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><path class="reduce" d="M4 9h5V4m6 0v5h5M9 20v-5H4m16 0h-5v5"/></svg>
@@ -142,48 +146,48 @@
 
     <!-- 정간보 — 편집기 끼워 보기(읽기 전용) -->
     <section class="ls-score" id="lsScoreWrap" hidden>
-      <iframe id="lsScore" title="정간보" data-src="editor.html?embed=1&amp;v=follow1"></iframe>
+      <iframe id="lsScore" title="정간보" data-en-title="Jeongganbo score" data-src="editor.html?embed=1&amp;v=follow1-en1"></iframe>
     </section>
     <section class="ls-noscore" id="lsNoScore" hidden>
       <div>
-        <h3>악기별 감상</h3>
+        <h3 data-en="Listen by instrument">악기별 감상</h3>
         <p id="lsNoScoreText"></p>
         <div id="lsVoices" class="instrumentlist"></div>
-        <a id="lsVoiceCredit" class="attribution" target="_blank" rel="noopener" href="instruments.html">사진　국립국악원 · 공공누리 제1유형　↗</a>
+        <a id="lsVoiceCredit" class="attribution" target="_blank" rel="noopener" href="instruments.html" data-en="Photos by the National Gugak Center · KOGL Type 1 ↗">사진　국립국악원 · 공공누리 제1유형　↗</a>
       </div>
     </section>
 
-    <aside class="panel" id="lsPanel" hidden aria-label="악기 비교 및 음량 조절">
-      <button id="lsClosePanel" type="button" class="plain ls-dismiss" aria-label="악기 창 닫기">닫기</button>
+    <aside class="panel" id="lsPanel" hidden aria-label="악기 비교 및 음량 조절" data-en-aria-label="Compare and mix instruments">
+      <button id="lsClosePanel" type="button" class="plain ls-dismiss" aria-label="악기 창 닫기" data-en-aria-label="Close instrument panel"><span data-en="Close">닫기</span></button>
       <div id="lsGuide"></div>
-      <div class="panelhead" id="lsMixTitle"><b>악기별 음량</b><button class="plain reset" id="lsReset">초기화</button></div>
+      <div class="panelhead" id="lsMixTitle"><b data-en="Mixer">악기별 음량</b><button class="plain reset" id="lsReset"><span data-en="Reset">초기화</span></button></div>
       <div id="lsInstruments"></div>
-      <div id="lsYangVariant" class="tip" hidden>양금은 돌장부터, 나머지 악기는 1장부터 연주합니다. 양금 악보는 녹음 순서에 맞춰 배열했습니다.</div>
-      <a class="attribution" id="lsPhotosLink" target="_blank" rel="noopener" href="instruments.html">사진　국립국악원 · 공공누리 제1유형　↗</a>
+      <div id="lsYangVariant" class="tip" hidden data-en="The yanggeum starts at Doljang while the other instruments start at Section 1. The yanggeum score follows the order of the recording.">양금은 돌장부터, 나머지 악기는 1장부터 연주합니다. 양금 악보는 녹음 순서에 맞춰 배열했습니다.</div>
+      <a class="attribution" id="lsPhotosLink" target="_blank" rel="noopener" href="instruments.html" data-en="Photos by the National Gugak Center · KOGL Type 1 ↗">사진　국립국악원 · 공공누리 제1유형　↗</a>
     </aside>
     <!-- 재생 받침 — 재생·위치 / 악기별 섞기. 색은 음량 막대에만 쓴다(악기 색, js/listen.js INST_COLOR) -->
     <section class="ls-deck" id="lsDeck" hidden>
       <p id="lsNotice" role="status" hidden></p>
       <div class="ls-transport">
         <div class="skip">
-        <button type="button" id="lsPrev" class="plain" aria-label="이전 곡"></button>
-        <button type="button" id="lsPlay" class="ls-play" aria-label="재생" title="재생 · 일시정지 (Space)">
+        <button type="button" id="lsPrev" class="plain" aria-label="이전 곡" data-en-aria-label="Previous piece"></button>
+        <button type="button" id="lsPlay" class="ls-play" aria-label="재생" title="재생 · 일시정지 (Space)" data-en-title="Play or pause (Space)">
           <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg>
           <svg class="i-pause" viewBox="0 0 24 24"><rect x="7" y="5.5" width="3.6" height="13" fill="currentColor"></rect><rect x="13.4" y="5.5" width="3.6" height="13" fill="currentColor"></rect></svg>
         </button>
-        <button type="button" id="lsNext" class="plain" aria-label="다음 곡"></button>
+        <button type="button" id="lsNext" class="plain" aria-label="다음 곡" data-en-aria-label="Next piece"></button>
         </div>
         <span class="ls-time" id="lsNow">0:00</span>
-        <input type="range" id="lsSeek" min="0" max="1" step="0.1" value="0" aria-label="재생 위치">
+        <input type="range" id="lsSeek" min="0" max="1" step="0.1" value="0" aria-label="재생 위치" data-en-aria-label="Playback position">
         <span class="ls-time dim" id="lsDur">0:00</span>
-        <button class="loop plain" id="lsLoop" type="button" aria-label="구간 반복" aria-pressed="false">구간 반복</button>
-        <button class="mobile plain" id="lsMute" type="button" aria-label="전체 음소거" aria-pressed="false"></button>
+        <button class="loop plain" id="lsLoop" type="button" aria-label="구간 반복" data-en-aria-label="Loop a passage" aria-pressed="false"><span data-en="Loop">구간 반복</span></button>
+        <button class="mobile plain" id="lsMute" type="button" aria-label="전체 음소거" data-en-aria-label="Mute all" aria-pressed="false"></button>
       </div>
       <div class="ls-mixbar">
         <!-- 소리 — 완성 음원(마스터, 기본) 하나 / 악기별 녹음을 함께 틀기. 고른 쪽의 띠만 보인다 -->
-        <div class="ls-src" role="radiogroup" aria-label="음원">
-          <label><input type="radio" name="lsSrc" value="master" checked><span>완성 음원</span></label>
-          <label><input type="radio" name="lsSrc" value="stems"><span>악기별</span></label>
+        <div class="ls-src" role="radiogroup" aria-label="음원" data-en-aria-label="Audio source">
+          <label><input type="radio" name="lsSrc" value="master" checked><span data-en="Full mix">완성 음원</span></label>
+          <label><input type="radio" name="lsSrc" value="stems"><span data-en="Tracks">악기별</span></label>
         </div>
         <div id="lsMaster"><div class="ls-mixer" id="lsMixer"></div></div>
         <button class="mobile plain" id="lsShowPanel" type="button" aria-controls="lsPanel" aria-expanded="false">악기 비교</button>
@@ -218,7 +222,7 @@
 <script src="js/listen-timing.js?v=take1"></script>
 <script src="js/listen-sync.js?v=take1"></script>
 <script src="js/listen-player.js?v=copy1"></script>
-<script src="js/listen-bows.js?v=lanes1"></script>
-<script src="js/listen.js?v=return1"></script>
+<script src="js/listen-bows.js?v=en1"></script>
+<script src="js/listen.js?v=en1"></script>
 </body>
 </html>

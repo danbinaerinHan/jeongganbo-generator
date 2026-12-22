@@ -47,9 +47,12 @@
     } catch {}
     function sync() {
       button.setAttribute("aria-pressed", String(visible));
-      button.title = visible ? "총보에서 악기 곁줄 숨기기" : "총보에 악기 곁줄 표시";
+      button.title = root.JGB_LANG?.en
+        ? (visible ? "Hide annotation lanes in the full score" : "Show annotation lanes in the full score")
+        : (visible ? "총보에서 악기 곁줄 숨기기" : "총보에 악기 곁줄 표시");
     }
-    sync();
+    if (root.JGB_LANG) root.JGB_LANG.onChange(sync);
+    else sync();
     button.addEventListener("click", function () {
       visible = !visible;
       try { root.localStorage.setItem(key, visible ? "1" : "0"); } catch {}

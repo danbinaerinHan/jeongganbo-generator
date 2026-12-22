@@ -3,7 +3,15 @@
   <style>
     svg { color:#97662f }
     @media (prefers-color-scheme:dark) { svg { color:#f1cb97 } }
+    #english { display:none }
+    #english:target { display:block }
+    #english:target ~ g text { display:none }
   </style>
+  <g id="english" font-size="11.5">
+    <text x="2" y="34.7">Gayageum</text>
+    <text x="2" y="76.7" opacity=".37">Daegeum</text>
+    <text x="2" y="118.7">Janggu</text>
+  </g>
   <path d="M12 51H287M12 93H287" stroke="currentColor" opacity=".16"/>
   <g transform="translate(0 30)" opacity="1">
     <text x="12" y="4.7">가야금</text>

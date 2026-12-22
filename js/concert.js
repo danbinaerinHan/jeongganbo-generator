@@ -1,5 +1,8 @@
 'use strict';
 const $=s=>document.getElementById(s), sync=window.JGB_LISTEN_SYNC, frame=$('score');
+const lang=window.JGB_LANG, tr=lang.text;
+const nameOf=name=>lang.en?lang.name(name).replaceAll('·',' · '):name;
+const gakLabel=n=>tr(n+'각','Gak '+n);
 const programs=window.JGB_CONCERTS;
 const {timing,docs:originalDocs,voices:partTimings,isSuite,yeoneum,yanggeum}=window.JGB_CONCERT;
 window.YANGGEUM_SCORES=yanggeum;
@@ -27,25 +30,35 @@ const pieces=docs.map(doc=>({
 }));
 $('chapters').style.setProperty('--count',Math.min(4,pieces.length));
 const cheon=program.id==='YYGyC1qnr78';
-if(!cheon){
- document.querySelector('.heading h2').textContent=program.title;
- frame.title=program.title+' 정간보';
- const credit=program.event+'　'+program.date;
- document.querySelector('.credit span').textContent=credit;
- $('concertArchive').hidden=true;
-}
-if(program.chapters)$('chaptersTitle').textContent='장별 이동';
-else if(pieces.length===1)$('chaptersTitle').textContent='연주 시작';
-if(program.note){
- $('programNote').textContent=program.note;
- $('programNote').hidden=false;
-}
+$('concertArchive').hidden=!cheon;
+$('programNote').hidden=!program.note;
 $('voiceGuide').hidden=!yeoneum;
 const books=['해금','아쟁','가야금']
  .filter(name=>docs.some(doc=>doc.parts.some(p=>p.instrument===name&&p.lyrics?.includes('{'))))
  .map(name=>'『'+(cheon&&name==='해금'?'2021 ':'')+name+'정악보』');
-if(books.length)$('scoreCredit').append(' · 곁줄 '+books.join(', '));
-if(performer)$('scoreCredit').append(' · 양금 연주 '+performer+' · 국립국악원 『양금정악보』(2025)');
+function describeProgram(){
+ const list=window.JGB_CONCERT_LIST;
+ const heading=document.querySelector('.heading h2');
+ heading.textContent=$('workName').textContent=nameOf(program.title);
+ if(lang.en){
+   const original=document.createElement('small');
+   original.lang='ko';
+   original.textContent=program.title;
+   heading.append(' ',original);
+ }
+ $('program').title=lang.en?nameOf(program.title)+' · '+program.title:program.title;
+ frame.title=tr(program.title+' 정간보',nameOf(program.title)+' · Jeongganbo score');
+ const presenter=program.event.startsWith('국립부산')?'Busan National Gugak Center':'National Gugak Center';
+ document.querySelector('.credit span').textContent=tr(program.event+'　'+program.date,
+   presenter+' · '+list.eventName(program)+' · '+list.date(program));
+ $('chaptersTitle').textContent=program.chapters?tr('장별 이동','Sections'):pieces.length===1?
+   tr('연주 시작','Start of performance'):tr('곡별 이동','Pieces');
+ $('programNote').textContent=tr(program.note,program.noteEn)||'';
+ $('scoreCredit').textContent=tr('국립국악원 정악보 · 우물사이 편집','National Gugak Center scores · Edited in Umulsai');
+ if(books.length)$('scoreCredit').append(tr(' · 곁줄 ',' · Annotations from ')+books.join(', '));
+ if(performer)$('scoreCredit').append(tr(' · 양금 연주 '+performer+' · 국립국악원 『양금정악보』(2025)',
+   ' · Yanggeum by '+performer+' · National Gugak Center, 『양금정악보』 (2025)'));
+}
 if(timing.video!==id||timing.pieces.length!==pieces.length)throw Error('영상 정렬 자료 불일치');
 const rows=timing.pieces.flatMap((entry,i)=>{
  const p=pieces[i];
@@ -148,7 +161,6 @@ function setupTools(){
  place();
 }
 setupTools();
-$('workName').textContent=program.title;
 $('program').onclick=()=>{
  practice.stop(true);
  if(ready&&[1,3].includes(player.getPlayerState()))player.pauseVideo();
@@ -167,14 +179,20 @@ function draw(){
  sendView();
  send({type:'jgb-embed-doc',version:++version,doc:pieces[which].doc,lanes:laneControl.visible?null:pieces[which].plainLanes});
 }
-function warning(s){$('msg').textContent=s;$('msg').hidden=false}
+let warningText;
+function warning(ko,en){
+ warningText=[ko,en];
+ $('msg').textContent=tr(ko,en);
+ $('msg').hidden=false;
+}
 function updateSourceLink(t){
  const link=$('openVideo');
  const at=Math.floor(t);
  if(link.dataset.at===String(at))return;
  link.dataset.at=at;
  link.href='https://www.youtube.com/watch?v='+id+(at>0?'&t='+at+'s':'');
- link.textContent=$('retry').hidden&&!program.startAtScore?'국립국악원 YouTube ↗':fmt(at)+'부터 YouTube에서 보기 ↗';
+ link.textContent=$('retry').hidden&&!program.startAtScore?
+   tr('국립국악원 YouTube ↗','Watch on YouTube ↗'):tr(fmt(at)+'부터 YouTube에서 보기 ↗','YouTube from '+fmt(at)+' ↗');
 }
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
@@ -182,15 +200,26 @@ window.addEventListener('message',e=>{
  if(m.type==='jgb-embed-ready'){
    connected=true;draw();show(cursor);
  }else if(m.type==='jgb-embed-drawn'&&m.version===version){
-   if(m.error)return warning('정간보를 그릴 수 없습니다.');
+   if(m.error)return warning('정간보를 그릴 수 없습니다.','Could not display this score.');
    drawn=true;last='';show(cursor);
  }
 });
 function describe(){
  const g=Number($('pick').value),mark=starts[which]+g;
  const t=pieces[which].anchors[g].t;
- $('info').textContent=(edits[mark]==null?'기본 시각　':'조정한 시각　')+precise(t);
+ $('info').textContent=(edits[mark]==null?tr('기본 시각　','Original time '):tr('조정한 시각　','Adjusted time '))+precise(t);
  $('clear').disabled=edits[mark]==null;
+}
+function describePiece(keepSelection=false){
+ const p=pieces[which];
+ $('title').textContent=pieces.length===1?'':program.chapters?nameOf(p.name):
+   tr('제'+(which+1)+'곡 '+p.name,(which+1)+'. '+nameOf(p.name));
+ $('pieceName').textContent=$('title').textContent||window.JGB_CONCERT_LIST.date(program);
+ const old=$('pick').selectedIndex;
+ $('pick').replaceChildren(...p.anchors.map((a,g)=>new Option(a.end?
+   (program.chapters?tr('장 끝','End of section'):tr('곡 끝','End of piece')):gakLabel(g+1),g)));
+ if(keepSelection&&old>0&&old<p.anchors.length)$('pick').selectedIndex=old;
+ describe();
 }
 function show(t){
  cursor=t;updateSourceLink(t);
@@ -205,7 +234,7 @@ function show(t){
        book.href='시안/양금-시험/index.html?score='+encodeURIComponent(p.doc.controls.title);
        book.target='_blank';
      }else{
-       book.href='concert.html?v='+program.id+'&piece='+(index+1)+'&instrument=양금#practice';
+       book.href=lang.url('concert.html?v='+program.id+'&piece='+(index+1)+'&instrument=양금#practice');
        book.onclick=event=>{
          if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
          event.preventDefault();
@@ -216,10 +245,7 @@ function show(t){
        };
      }
    }
-   $('title').textContent=pieces.length===1?'':program.chapters?p.name:'제'+(index+1)+'곡 '+p.name;
-   $('pieceName').textContent=$('title').textContent||program.date;
-   $('pick').replaceChildren(...p.anchors.map((a,g)=>new Option(a.end?(program.chapters?'장 끝':'곡 끝'):(g+1)+'각',g)));
-   describe();
+   describePiece();
    [...$('chapters').children].forEach((b,i)=>{b.classList.toggle('active',i===index);b.setAttribute('aria-pressed',String(i===index))});
    draw();
  }
@@ -239,11 +265,15 @@ function show(t){
      const active=gak>=+b.dataset.start&&gak<=+b.dataset.end;
      if(b.getAttribute('aria-pressed')!==String(active))b.setAttribute('aria-pressed',String(active));
    }
-   $('pos').textContent=spot?(gak+1)+'각 '+(spot.cell+1)+'정간':t<p.anchors[0].t?'연주 시작 전':'연주 끝';
-   $('clock').textContent=(held?'악보 탐색 · ':pending!=null?'이동 중 · ':'')+fmt(t);
-   $('number').textContent=(gak+1)+' / '+p.beats.length+'각';
+   const pos=$('pos');
+   pos.textContent=spot?tr((gak+1)+'각 '+(spot.cell+1)+'정간',gakLabel(gak+1)+' · Cell '+(spot.cell+1)):
+     t<p.anchors[0].t?tr('연주 시작 전','Intro'):tr('연주 끝','End');
+   pos.dataset.brief=spot?(gak+1)+' · '+(spot.cell+1):pos.textContent;
+   pos.title=pos.textContent;
+   $('clock').textContent=(held?tr('악보 탐색 · ','Preview · '):pending!=null?tr('이동 중 · ','Seeking · '):'')+fmt(t);
+   $('number').textContent=(gak+1)+' / '+p.beats.length+tr('각','');
    const original=p.doc.sourceGaks?.[gak];
-   $('number').title=original?'원보 '+original+'각':'';
+   $('number').title=original?tr('원보 '+original+'각','Source gak '+original):'';
    $('back').disabled=which===0&&gak===0;
    $('next').disabled=which===pieces.length-1&&gak===p.beats.length-1;
    $('voiceState').hidden=!p.tracks;
@@ -252,12 +282,14 @@ function show(t){
  const status=$('voiceState');
  if(p.tracks){
    const resting=voices?p.cols.filter((col,i)=>voices[i].rest&&(!solo||col.name===solo.name)):[];
-   const label=resting.length===p.cols.length?'선율 쉼':resting.length?
-     resting.map(c=>c.name).join('·')+' 쉼':solo?solo.name+' 진행':'악기별 진행';
+   const label=resting.length===p.cols.length?tr('선율 쉼','Rest'):resting.length?
+     tr(resting.map(c=>c.name).join('·')+' 쉼','Resting · '+resting.map(c=>nameOf(c.name)).join(', ')):
+     solo?tr(solo.name+' 진행',nameOf(solo.name)):tr('악기별 진행','Instrument cues');
    if(status.textContent!==label){
      status.textContent=label;
      status.title=label;
-     status.dataset.brief=label.length>7?resting.length+'개 악기 쉼':label;
+     status.dataset.brief=lang.en?(resting.length?resting.length+' resting':solo?nameOf(solo.name):'Cues'):
+       label.length>7?resting.length+'개 악기 쉼':label;
    }
  }
  if(practice.enabled){practice.display(spot,voices);return}
@@ -282,7 +314,7 @@ function selectRange(i,start,end){
  url.searchParams.set('piece',i+1);
  url.searchParams.set('gak',start+1);
  url.hash=practice.enabled?'practice':'';
- history.replaceState(null,'',url);
+ history.replaceState(history.state,'',url);
  jump(cueTime(pieces[i],start));
  // 오류로 멈춘 영상에도 방금 고른 곡과 장을 적용한다.
  if(!ready&&!$('retry').hidden)reconnect();
@@ -303,8 +335,8 @@ function sections(){
    const end=(starts[j+1]??p.beats.length)-1;
    const b=document.createElement('button');
    b.dataset.start=start;b.dataset.end=end;
-   const range=(start+1)+'–'+(end+1)+'각';
-   b.textContent=byChapter?(j+1)+'장':range;
+   const range=tr('','Gak ')+(start+1)+'–'+(end+1)+tr('각','');
+   b.textContent=byChapter?tr((j+1)+'장','Section '+(j+1)):range;
    b.title=range+' · '+fmt(p.anchors[start].t);
    b.onclick=()=>selectRange(which,start,end);
    return b;
@@ -313,7 +345,8 @@ function sections(){
 function chapters(){
  $('chapters').replaceChildren(...pieces.map((p,i)=>{
    const b=document.createElement('button'), tm=document.createElement('time');
-   tm.textContent=fmt(p.anchors[0].t);b.append(p.name,tm);
+   tm.textContent=fmt(p.anchors[0].t);b.append(nameOf(p.name),tm);
+   if(lang.en)b.title=p.name;
    b.classList.toggle('active',i===which);b.setAttribute('aria-pressed',String(i===which));
    b.onclick=()=>selectRange(i,0,p.beats.length-1);return b;
  }));
@@ -330,7 +363,8 @@ $('pick').closest('details').ontoggle=e=>{if(e.target.open){$('pick').value=gak;
 function save(change){
  const next={...edits}, n=starts[which]+Number($('pick').value);
  if(change==null)delete next[n];else next[n]=change;
- if(!calibrate(next)){$('info').textContent='이전 각과 다음 각의 시작점 사이로 지정하세요.';return}
+ if(!calibrate(next)){$('info').textContent=tr('이전 각과 다음 각의 시작점 사이로 지정하세요.',
+   'Choose a time between the starts of the previous and next gak.');return}
  edits=next;chapters();sections();last='';show(cursor);describe();
  try{localStorage.setItem(key,JSON.stringify(edits))}catch{}
 }
@@ -357,7 +391,19 @@ const query=new URL(location.href).searchParams;
 const initialPiece=pieces[Number(query.get('piece'))-1];
 const initialGak=Number(query.get('gak')||1)-1;
 const initialTime=initialPiece?.anchors[initialGak];
-chapters();show(initialTime&&!initialTime.end?initialTime.t:program.startAtScore?pieces[0].cells[0]:0);
+// Refresh labels in place. Never cue the video, reload the score, or restart a practice loop.
+lang.onChange(()=>{
+ describeProgram();
+ chapters();
+ if(which<0)return;
+ delete $('openVideo').dataset.at;
+ if(warningText&&!$('msg').hidden)$('msg').textContent=tr(...warningText);
+ describePiece(true);
+ sections();
+ practice.localize();
+ last='';show(cursor);
+});
+show(initialTime&&!initialTime.end?initialTime.t:program.startAtScore?pieces[0].cells[0]:0);
 if(location.hash==='#practice'){
  const instrument=$('instrument');
  if([...instrument.options].some(o=>o.value===query.get('instrument')))instrument.value=query.get('instrument');
@@ -366,7 +412,7 @@ if(location.hash==='#practice'){
  if(initialPiece&&section)$('to').value=section.dataset.end;
  practice.updateLabel();
 }
-frame.src='editor.html?embed=1&practice=1&v=follow1';
+frame.src='editor.html?embed=1&practice=1&v=follow1-en1';
 let trackingFrame=0;
 const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)');
 function tick(){
@@ -397,7 +443,8 @@ function watchBuffering(){
    $('retry').hidden=$('startOver').hidden=false;
    delete $('openVideo').dataset.at;
    updateSourceLink(pending??cursor);
-   warning('영상 연결이 지연되고 있습니다. 위 링크에서 선택한 구간을 YouTube로 재생할 수 있습니다.');
+   warning('영상 연결이 지연되고 있습니다. 위 링크에서 선택한 구간을 YouTube로 재생할 수 있습니다.',
+     'The video is taking longer than expected. Use the link above to watch this section on YouTube.');
  },8000);
 }
 function videoError(code){
@@ -407,7 +454,8 @@ function videoError(code){
  ready=false;held=true;pending=null;$('mark').disabled=true;$('retry').hidden=$('startOver').hidden=false;
  delete $('openVideo').dataset.at;
  console.warn('YouTube',code);
- warning('영상 재생이 중단되었습니다. 다시 연결하거나 YouTube에서 재생하세요.');
+ warning('영상 재생이 중단되었습니다. 다시 연결하거나 YouTube에서 재생하세요.',
+   'Video playback stopped. Retry or watch on YouTube.');
  show(at);
 }
 function onYouTubeIframeAPIReady(){

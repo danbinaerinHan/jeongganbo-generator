@@ -1,0 +1,17 @@
+/* Keep the Korean wordmark. Menu outlines are Korean, so English titles use live text. */
+html[lang="en"] .brand-title > svg { display:none }
+html[lang="en"] .brand-title > span:not(:only-child) {
+  position:static; width:auto; height:auto; overflow:visible; clip-path:none; white-space:normal;
+}
+html[lang="en"] .brand-title {
+  font-family:Baskerville,Georgia,"Times New Roman",serif; font-weight:600; letter-spacing:-.022em;
+}
+button[data-language-switch] {
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  font:650 13px/1.2 -apple-system,BlinkMacSystemFont,sans-serif; letter-spacing:0; white-space:nowrap;
+  border:0; padding:0 4px; margin:0; background:transparent; color:var(--accent,#19544b);
+  min-width:40px; min-height:40px; border-radius:8px; cursor:pointer; touch-action:manipulation;
+}
+button[data-language-switch]:hover { background:color-mix(in srgb,currentColor 8%,transparent) }
+button[data-language-switch]:focus-visible { outline:2px solid currentColor; outline-offset:1px }
+@media(max-width:600px){ button[data-language-switch]{font-size:12px} }

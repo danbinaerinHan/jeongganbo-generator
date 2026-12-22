@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>공유마당 · 우물사이</title>
-<meta name="description" content="이용자 공유 악보, 국립국악원 정악보, 교과서 표준악보를 검색하고 편집할 수 있습니다.">
+<script src="js/language.js?v=en1"></script>
+<title data-en="Score Library · Umulsai">공유마당 · 우물사이</title>
+<meta name="description" data-en-content="Browse and edit community scores, National Gugak Center repertoire, and Korean music for school textbooks." content="이용자 공유 악보, 국립국악원 정악보, 교과서 표준악보를 검색하고 편집할 수 있습니다.">
 <meta name="author" content="한단비내린 (Danbinaerin Han)">
 <!-- 제목은 첫 화면과 같은 글꼴로 표시하고, 악보의 배경은 테마와 관계없이 흰색으로 유지한다. -->
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/brand-title.css?v=1">
-<link rel="stylesheet" href="css/browse.css?v=ink3">
+<link rel="stylesheet" href="css/browse.css?v=en1">
+<link rel="stylesheet" href="css/language.css?v=en1">
 </head>
 <body class="browse library">
 
 <!-- 맨 윗줄 — 문패는 첫 화면(index.html)으로 가는 길, [악보 작성]는 편집기(editor.html)로 -->
 <div class="sc-top">
-  <a class="sc-brandlink" href="index.html" aria-label="우물사이 첫 화면" title="우물사이 — 첫 화면으로">
+  <a class="sc-brandlink" href="index.html" aria-label="우물사이 첫 화면" data-en-aria-label="Umulsai home" title="우물사이 — 첫 화면으로" data-en-title="Umulsai home">
     <div id="brandBox">
       <img id="brandLogo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARIAAACACAMAAADwMBbtAAAA/1BMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD64ociAAAAVXRSTlMA89WPsSluTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////0MfptAAABetJREFUeNrtnNly5CAMRRut///Hg/GKWd1xKiMbPcykUumkOdZyJaA/n2HDhg0bNmzYsF8wBRgQIkPnHA8MuzG5gSQOGucGksjEDSRpGgk2UCxGK5FRcRaDlYjDASOUGrfboHEoNcF04DiUmhE2SakZRM6lZhDJEHE0eHwYXGSDCMdAhpdExXe0N+fiG0xG8R1EBpELxXco+ajzHUSycsSBnVrDKt705jd8liN2xkaM28MEvJFKIkesKDQ+JcDbWrJEjlhp9pJHeVe8my2+yaO8S2+bLb4bEbj57ZPRUsO4hznfySQpvibSCAtBFCpwX+wkRCykET2XGZb78sk5Y4OFNIKuafDz/GRJjZDrMLoJtw01oipI0GKCt+A21eb5vgarXIh/TAQMjhTrWYUuPuNzqbG5X9PItIAXqOhD5mfNXNtNRe0HTWGo8W0EyROC5kJJdiDXItD00Fldn9XHS2Q9aKKRIrheKwcDmN/gFG0XHSCcLNZ02FN8TQaNYGOMBMKHphnqOYWfUGmE6jVHKp1zImr1AZVGPwJVJJlccJxaY6X4Gq00whIdeumbvjLmFh4P+M3KM1RxjZKTl2Z7Upmih33jSA+RZ+SRaKMKF1a3b4NBOwP9/8qdt3TokUhFv1JVrkpJtdgLmiVpis8JqpEXnIXJyijtbFiLIxaLgnUZp5IvqKJRUZFzvdlrEOEqdBsTJ4sXJ9C/ax8LSAoTkkoVppPUgMlaWt9iqQFPgaablzLtUcRPNc2s6K6ZSTkyRTuo9xWcSmh8GpdSoUaXiJg8yMrTFpPzwgIofOXKkpx6JpAPOMiq08AjlFeYkXCxt6fPVSY2JZoEJFvon5BILgrk4akEz0j0U0qwlO9f6iM3g6EzZZA9PHxO0aIkxfxQ4HHBE6/NI5HipFBK/W/DUawdaYUGEi2XD8XO6Syaih5OkGCabCrSnLt21i2l2Wh8Oj3PFMnmR5VlzWDgEdHDJ99HSpFwd/8mT3AUpQQJ5dRcXzU93JJnDodV9l8PVrS9nrydckgCE7niJBIFVTiHL2a85NymUTZA+pgw2J7G55FAHkn4uabmokdcv+pFEjygcSCLn3HZKIOkcH059DXSkVytX7/qRzJrtoq8oIdc9c0h4XJ5qkDBp1wHv4RkWXfuiI1CU+AaGiBdQbJOSgCPZ3NWCVxLv2wmopJz7djKBlsLAChyPE5d62L4I2YvZ7WRFOdHWHMRsbPHlVGvPVWUhbr3J7YrPf5VbBAJUq+wWJKKKC86Po9EGFdXZDExIZCvkeg+MZDy8AAcAVUGDxaQQLf8hJ1DsQBH81mwIeSS9ArdXRvuHLDgJGpxXI8/Q0I7WK2OlAwdrcidM5Ju/5J96djlJBaawhwS7CWiu7/Ap8tJLMxSks8R6USiByJaSJtqc+8PvnvX0eCxVKTwTUgiIlRSaWjzDM5XDzIiIkW1QSZP8/E3e1DRaJrLL3gPEo3cH8qxQCaPan2BJCaCFamBj0eiSJPNszeS4/YmLV0/L6bepHAqR9Yf4vXHDaTX7FPnxoEJ6L8ImH01zNfjwk4prjZ9fpnewmx7UstmbPgbNNv+d8O/2YqjsrxS11+C+KMV/4CVf8dy3ZPC8sO6/ZIB/ujN/zabyY1an3k3HXNpnHN5IhqS4uwTzuf7PcY1Mo5RMrvOo7BINWPw8oVOuWEDsCDYMNESUWA4bmjLuZXokZApH+gFRSjNz8/0WRVflUm8o/d8PsismF5Bhjq3gWbZQe/wFl9uevbdlF4VO12fwqRIr8klQVd0hc9L0uxUc3yT0ecm9Kbo8WWnVYz1RbJ+7ZirxXhteY+Hs80t1G0dyfnq8fLtWbZ2DQrwWQ6wqXZcv4wmG3AgNo2xON//vawTXqW91DyGn55LluYV8eKMjcMQaY7FPwC0Rfw6xPP/5U+07aFxGGNsq96GfiFD3jOZbV6fumH1h7xXS3rZPPc3w2dObJlDIp0NCvPO7ZHJMhHmL6bpWST//2GK33yQNpHwQPL3SPjVSGQg+Ssv+Qeq+jgNONl53AAAAABJRU5ErkJggg==" alt="우물사이 로고">
       <div class="brand-txt">
@@ -25,7 +27,7 @@
              이 방식이 라이선스를 건드리지 않는다. 덤으로 3KB고 모든 OS에서 동일하게 나온다.
              다시 뜨려면: python3 tools/gen-wordmark.py (EBS훈민정음SB.otf 설치 필요).
              fill=currentColor라 다크모드는 --ink 색을 따라간다(로고 img의 invert와 무관). -->
-        <div class="brand-word"><svg id="brandWord" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4011 776" role="img" aria-label="우물사이"><path fill="currentColor" d="M0 553V456H835V553ZM489 650C489 669 482 687 469 700C455 715 438 722 418 722C396 722 380 715 366 700C353 687 346 669 346 650C346 630 353 614 366 599C380 586 396 578 418 578C438 578 455 586 469 599C482 614 489 630 489 650ZM304 199C304 214 307 228 313 240C319 254 326 265 337 274C347 284 359 292 374 297C387 303 402 305 418 305C433 305 448 303 462 297C476 292 487 284 498 274C508 265 516 254 522 240C528 228 531 214 531 199C531 185 528 172 522 158C516 145 508 134 498 124C487 114 476 107 462 101C448 95 433 92 418 92C402 92 387 95 374 101C359 107 347 114 337 124C326 134 319 145 313 158C307 172 304 185 304 199ZM204 199C204 172 210 146 222 121C232 98 248 77 267 58C287 41 309 26 335 15C360 6 388 0 418 0C447 0 474 6 500 15C525 26 548 41 568 58C587 77 603 98 614 121C625 146 631 172 631 199C631 226 625 252 614 275C603 301 587 322 568 339C548 358 525 372 500 382C474 393 447 398 418 398C388 398 360 393 335 382C309 372 287 358 267 339C248 322 232 301 222 275C210 252 204 226 204 199ZM1075 383V291H1910V383H1549C1553 393 1556 401 1556 407C1556 423 1549 436 1535 446H1861V654H1227V689H1861V776H1124V568H1758V533H1124V446H1449C1443 441 1438 435 1435 429C1431 423 1429 415 1429 407C1429 399 1431 391 1436 383ZM1153 247V14H1832V247ZM1256 155H1729V107H1256ZM2878 747H2775V19H2878ZM3056 337C3056 357 3050 373 3037 387C3023 401 3007 407 2987 407C2965 407 2949 401 2936 387C2923 373 2917 357 2917 337C2917 318 2923 302 2936 288C2949 274 2965 268 2987 268C3007 268 3023 274 3037 288C3050 302 3056 318 3056 337ZM2403 68 2684 582 2597 640 2403 271 2218 640 2131 582ZM4011 747H3908V19H4011ZM3225 349C3225 312 3231 277 3245 244C3256 213 3275 185 3298 162C3320 139 3348 120 3380 107C3411 94 3445 87 3482 87C3519 87 3554 94 3586 107C3617 120 3643 139 3667 162C3689 185 3707 213 3721 244C3734 277 3740 312 3740 349C3740 387 3734 422 3721 453C3707 486 3689 513 3667 536C3643 560 3617 578 3586 591C3554 604 3519 611 3482 611C3445 611 3411 604 3380 591C3348 578 3320 560 3298 536C3275 513 3256 486 3245 453C3231 422 3225 387 3225 349ZM3328 349C3328 372 3331 395 3339 414C3345 434 3355 452 3369 466C3382 482 3398 494 3417 501C3436 510 3457 514 3482 514C3506 514 3528 510 3547 501C3566 494 3582 482 3596 466C3610 452 3619 434 3627 414C3634 395 3638 372 3638 349C3638 326 3634 304 3627 284C3619 265 3610 247 3596 232C3582 217 3566 206 3547 197C3528 189 3506 184 3482 184C3457 184 3436 189 3417 197C3398 206 3382 217 3369 232C3355 247 3345 265 3339 284C3331 304 3328 326 3328 349Z"/></svg></div>
+        <div class="brand-word"><svg id="brandWord" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4011 776" role="img" aria-label="우물사이" data-en-aria-label="Umulsai"><path fill="currentColor" d="M0 553V456H835V553ZM489 650C489 669 482 687 469 700C455 715 438 722 418 722C396 722 380 715 366 700C353 687 346 669 346 650C346 630 353 614 366 599C380 586 396 578 418 578C438 578 455 586 469 599C482 614 489 630 489 650ZM304 199C304 214 307 228 313 240C319 254 326 265 337 274C347 284 359 292 374 297C387 303 402 305 418 305C433 305 448 303 462 297C476 292 487 284 498 274C508 265 516 254 522 240C528 228 531 214 531 199C531 185 528 172 522 158C516 145 508 134 498 124C487 114 476 107 462 101C448 95 433 92 418 92C402 92 387 95 374 101C359 107 347 114 337 124C326 134 319 145 313 158C307 172 304 185 304 199ZM204 199C204 172 210 146 222 121C232 98 248 77 267 58C287 41 309 26 335 15C360 6 388 0 418 0C447 0 474 6 500 15C525 26 548 41 568 58C587 77 603 98 614 121C625 146 631 172 631 199C631 226 625 252 614 275C603 301 587 322 568 339C548 358 525 372 500 382C474 393 447 398 418 398C388 398 360 393 335 382C309 372 287 358 267 339C248 322 232 301 222 275C210 252 204 226 204 199ZM1075 383V291H1910V383H1549C1553 393 1556 401 1556 407C1556 423 1549 436 1535 446H1861V654H1227V689H1861V776H1124V568H1758V533H1124V446H1449C1443 441 1438 435 1435 429C1431 423 1429 415 1429 407C1429 399 1431 391 1436 383ZM1153 247V14H1832V247ZM1256 155H1729V107H1256ZM2878 747H2775V19H2878ZM3056 337C3056 357 3050 373 3037 387C3023 401 3007 407 2987 407C2965 407 2949 401 2936 387C2923 373 2917 357 2917 337C2917 318 2923 302 2936 288C2949 274 2965 268 2987 268C3007 268 3023 274 3037 288C3050 302 3056 318 3056 337ZM2403 68 2684 582 2597 640 2403 271 2218 640 2131 582ZM4011 747H3908V19H4011ZM3225 349C3225 312 3231 277 3245 244C3256 213 3275 185 3298 162C3320 139 3348 120 3380 107C3411 94 3445 87 3482 87C3519 87 3554 94 3586 107C3617 120 3643 139 3667 162C3689 185 3707 213 3721 244C3734 277 3740 312 3740 349C3740 387 3734 422 3721 453C3707 486 3689 513 3667 536C3643 560 3617 578 3586 591C3554 604 3519 611 3482 611C3445 611 3411 604 3380 591C3348 578 3320 560 3298 536C3275 513 3256 486 3245 453C3231 422 3225 387 3225 349ZM3328 349C3328 372 3331 395 3339 414C3345 434 3355 452 3369 466C3382 482 3398 494 3417 501C3436 510 3457 514 3482 514C3506 514 3528 510 3547 501C3566 494 3582 482 3596 466C3610 452 3619 434 3627 414C3634 395 3638 372 3638 349C3638 326 3634 304 3627 284C3619 265 3610 247 3596 232C3582 217 3566 206 3547 197C3528 189 3506 184 3482 184C3457 184 3436 189 3417 197C3398 206 3382 217 3369 232C3355 247 3345 265 3339 284C3331 304 3328 326 3328 349Z"/></svg></div>
       </div>
     </div>
   </a>
@@ -33,11 +35,12 @@
        편집 중이던 악보가 있으면 '← 편집기로', 없으면 '악보 작성'. 처음엔 '악보 만들기'
        하나였는데, 그건 '새로 만들기'로 읽혀서 하던 작업을 이어가려는 사람이 누를 생각을 못 했다
        (문패를 눌러야 돌아가는 걸 알 길이 없다). 같은 곳으로 가는 버튼을 둘로 늘리지 말 것. -->
-  <nav class="sc-topnav" aria-label="우물사이">
-    <a class="sc-navlink sc-audio" href="listen.html">합주 감상</a>
+  <nav class="sc-topnav" aria-label="우물사이" data-en-aria-label="Umulsai">
+    <a class="sc-navlink sc-audio" href="listen.html" data-en="Listen">합주 감상</a>
     <!-- 문의·제안 — JGB_CLOUD.board가 켜져 있을 때만 js/browse.js가 띄운다 -->
-    <a class="sc-navlink" id="scBoard" href="board.html" hidden>문의·제안</a>
+    <a class="sc-navlink" id="scBoard" href="board.html" data-en="Help" data-en-title="Help and feedback (Korean)" hidden>문의·제안</a>
     <a class="sc-make" id="scBack" href="editor.html">악보 작성</a>
+    <button type="button" data-language-switch></button>
   </nav>
 </div>
 
@@ -60,35 +63,35 @@
     </defs>
     <image href="assets/brand/joseon/musin-l.webp" width="632" height="388" clip-path="url(#scCourt)" filter="url(#scPaper)"/>
   </svg>
-  <h1><span class="brand-title"><span>공유마당</span><svg aria-hidden="true" width="3.8310em" height="0.7970em" viewBox="0 0 3831 797"><path fill="currentColor" d="M0 427V335H835V427ZM330 257C330 239 336 223 350 211C362 200 378 194 396 194C414 194 429 200 443 211C455 223 462 239 462 257C462 276 455 291 443 303C429 314 414 320 396 320C378 320 362 314 350 303C336 291 330 276 330 257ZM757 19V267H654V111H78V19ZM293 626C293 649 305 668 328 683C351 698 381 706 418 706C454 706 484 698 508 683C530 668 542 649 542 626C542 602 530 583 508 567C484 553 454 545 418 545C381 545 351 553 328 567C305 583 293 602 293 626ZM194 626C194 602 200 579 212 558C223 537 238 519 258 503C278 488 302 476 329 466C356 459 385 454 418 454C449 454 479 459 506 466C533 476 556 488 577 503C596 519 612 537 624 558C635 579 641 602 641 626C641 651 635 673 624 693C612 715 596 732 577 748C556 763 533 776 506 784C479 793 449 797 418 797C385 797 356 793 329 784C302 776 278 763 258 748C238 732 223 715 212 693C200 673 194 651 194 626ZM975 553V456H1810V553ZM1279 199C1279 214 1282 228 1288 240C1294 254 1301 265 1312 274C1322 284 1334 292 1349 297C1362 303 1377 305 1393 305C1408 305 1423 303 1437 297C1451 292 1462 284 1473 274C1483 265 1491 254 1497 240C1503 228 1506 214 1506 199C1506 185 1503 172 1497 158C1491 145 1483 134 1473 124C1462 114 1451 107 1437 101C1423 95 1408 92 1393 92C1377 92 1362 95 1349 101C1334 107 1322 114 1312 124C1301 134 1294 145 1288 158C1282 172 1279 185 1279 199ZM1179 199C1179 172 1185 146 1197 121C1207 98 1223 77 1242 58C1262 41 1284 26 1310 15C1335 6 1363 0 1393 0C1422 0 1449 6 1475 15C1500 26 1523 41 1543 58C1562 77 1578 98 1589 121C1600 146 1606 172 1606 199C1606 226 1600 252 1589 275C1578 301 1562 322 1543 339C1523 358 1500 372 1475 382C1449 393 1422 398 1393 398C1363 398 1335 393 1310 382C1284 372 1262 358 1242 339C1223 322 1207 301 1197 275C1185 252 1179 226 1179 199ZM1618 652C1618 671 1611 688 1598 701C1585 715 1568 722 1548 722C1526 722 1510 715 1497 701C1484 688 1478 671 1478 652C1478 632 1484 616 1497 602C1510 589 1526 582 1548 582C1568 582 1585 589 1598 602C1611 616 1618 632 1618 652ZM1307 652C1307 671 1300 688 1288 701C1274 715 1258 722 1237 722C1216 722 1199 715 1187 701C1173 688 1167 671 1167 652C1167 632 1173 616 1187 602C1199 589 1216 582 1237 582C1258 582 1274 589 1288 602C1300 616 1307 632 1307 652ZM1980 630V97H2406V630ZM2082 533H2303V194H2082ZM2678 747H2575V19H2678ZM2856 337C2856 357 2850 373 2837 387C2823 401 2807 407 2787 407C2765 407 2749 401 2736 387C2723 373 2717 357 2717 337C2717 318 2723 302 2736 288C2749 274 2765 268 2787 268C2807 268 2823 274 2837 288C2850 302 2856 318 2856 337ZM3129 611C3129 585 3135 561 3147 537C3157 515 3173 496 3192 478C3212 463 3234 450 3260 440C3285 432 3313 427 3343 427C3372 427 3399 432 3425 440C3450 450 3473 463 3493 478C3512 496 3528 515 3539 537C3550 561 3556 585 3556 611C3556 638 3550 662 3539 685C3528 708 3512 727 3493 744C3473 760 3450 773 3425 782C3399 791 3372 795 3343 795C3313 795 3285 791 3260 782C3234 773 3212 760 3192 744C3173 727 3157 708 3147 685C3135 662 3129 638 3129 611ZM2974 378V134H2916V39H3372V134H3077V283H3391V378ZM3653 465H3550V0H3653ZM3228 611C3228 625 3231 637 3238 648C3244 659 3251 669 3262 677C3272 686 3284 692 3299 696C3312 701 3327 703 3343 703C3358 703 3373 701 3387 696C3401 692 3412 686 3423 677C3433 669 3441 659 3448 648C3454 637 3457 625 3457 611C3457 597 3454 586 3448 574C3441 563 3433 554 3423 545C3412 537 3401 530 3387 526C3373 522 3358 519 3343 519C3327 519 3312 522 3299 526C3284 530 3272 537 3262 545C3251 554 3244 563 3238 574C3231 586 3228 597 3228 611ZM3831 216C3831 236 3825 252 3812 266C3798 279 3782 286 3762 286C3740 286 3724 279 3711 266C3698 252 3692 236 3692 216C3692 197 3698 180 3711 167C3724 153 3740 146 3762 146C3782 146 3798 153 3812 167C3825 180 3831 197 3831 216Z"/></svg></span></h1>
+  <h1><span class="brand-title"><span data-en="Score Library">공유마당</span><svg aria-hidden="true" width="3.8310em" height="0.7970em" viewBox="0 0 3831 797"><path fill="currentColor" d="M0 427V335H835V427ZM330 257C330 239 336 223 350 211C362 200 378 194 396 194C414 194 429 200 443 211C455 223 462 239 462 257C462 276 455 291 443 303C429 314 414 320 396 320C378 320 362 314 350 303C336 291 330 276 330 257ZM757 19V267H654V111H78V19ZM293 626C293 649 305 668 328 683C351 698 381 706 418 706C454 706 484 698 508 683C530 668 542 649 542 626C542 602 530 583 508 567C484 553 454 545 418 545C381 545 351 553 328 567C305 583 293 602 293 626ZM194 626C194 602 200 579 212 558C223 537 238 519 258 503C278 488 302 476 329 466C356 459 385 454 418 454C449 454 479 459 506 466C533 476 556 488 577 503C596 519 612 537 624 558C635 579 641 602 641 626C641 651 635 673 624 693C612 715 596 732 577 748C556 763 533 776 506 784C479 793 449 797 418 797C385 797 356 793 329 784C302 776 278 763 258 748C238 732 223 715 212 693C200 673 194 651 194 626ZM975 553V456H1810V553ZM1279 199C1279 214 1282 228 1288 240C1294 254 1301 265 1312 274C1322 284 1334 292 1349 297C1362 303 1377 305 1393 305C1408 305 1423 303 1437 297C1451 292 1462 284 1473 274C1483 265 1491 254 1497 240C1503 228 1506 214 1506 199C1506 185 1503 172 1497 158C1491 145 1483 134 1473 124C1462 114 1451 107 1437 101C1423 95 1408 92 1393 92C1377 92 1362 95 1349 101C1334 107 1322 114 1312 124C1301 134 1294 145 1288 158C1282 172 1279 185 1279 199ZM1179 199C1179 172 1185 146 1197 121C1207 98 1223 77 1242 58C1262 41 1284 26 1310 15C1335 6 1363 0 1393 0C1422 0 1449 6 1475 15C1500 26 1523 41 1543 58C1562 77 1578 98 1589 121C1600 146 1606 172 1606 199C1606 226 1600 252 1589 275C1578 301 1562 322 1543 339C1523 358 1500 372 1475 382C1449 393 1422 398 1393 398C1363 398 1335 393 1310 382C1284 372 1262 358 1242 339C1223 322 1207 301 1197 275C1185 252 1179 226 1179 199ZM1618 652C1618 671 1611 688 1598 701C1585 715 1568 722 1548 722C1526 722 1510 715 1497 701C1484 688 1478 671 1478 652C1478 632 1484 616 1497 602C1510 589 1526 582 1548 582C1568 582 1585 589 1598 602C1611 616 1618 632 1618 652ZM1307 652C1307 671 1300 688 1288 701C1274 715 1258 722 1237 722C1216 722 1199 715 1187 701C1173 688 1167 671 1167 652C1167 632 1173 616 1187 602C1199 589 1216 582 1237 582C1258 582 1274 589 1288 602C1300 616 1307 632 1307 652ZM1980 630V97H2406V630ZM2082 533H2303V194H2082ZM2678 747H2575V19H2678ZM2856 337C2856 357 2850 373 2837 387C2823 401 2807 407 2787 407C2765 407 2749 401 2736 387C2723 373 2717 357 2717 337C2717 318 2723 302 2736 288C2749 274 2765 268 2787 268C2807 268 2823 274 2837 288C2850 302 2856 318 2856 337ZM3129 611C3129 585 3135 561 3147 537C3157 515 3173 496 3192 478C3212 463 3234 450 3260 440C3285 432 3313 427 3343 427C3372 427 3399 432 3425 440C3450 450 3473 463 3493 478C3512 496 3528 515 3539 537C3550 561 3556 585 3556 611C3556 638 3550 662 3539 685C3528 708 3512 727 3493 744C3473 760 3450 773 3425 782C3399 791 3372 795 3343 795C3313 795 3285 791 3260 782C3234 773 3212 760 3192 744C3173 727 3157 708 3147 685C3135 662 3129 638 3129 611ZM2974 378V134H2916V39H3372V134H3077V283H3391V378ZM3653 465H3550V0H3653ZM3228 611C3228 625 3231 637 3238 648C3244 659 3251 669 3262 677C3272 686 3284 692 3299 696C3312 701 3327 703 3343 703C3358 703 3373 701 3387 696C3401 692 3412 686 3423 677C3433 669 3441 659 3448 648C3454 637 3457 625 3457 611C3457 597 3454 586 3448 574C3441 563 3433 554 3423 545C3412 537 3401 530 3387 526C3373 522 3358 519 3343 519C3327 519 3312 522 3299 526C3284 530 3272 537 3262 545C3251 554 3244 563 3238 574C3231 586 3228 597 3228 611ZM3831 216C3831 236 3825 252 3812 266C3798 279 3782 286 3762 286C3740 286 3724 279 3711 266C3698 252 3692 236 3692 216C3692 197 3698 180 3711 167C3724 153 3740 146 3762 146C3782 146 3798 153 3812 167C3825 180 3831 197 3831 216Z"/></svg></span></h1>
 
   <!-- 목록 갈래(탭) — 사람들이 올린 악보와 국악원 정악보(OMR 데이터셋 69곡)를 가른다.
        가르는 열쇠는 지은이 한 값(js/browse.js의 NGC_AUTHOR = 게시 스크립트의 AUTHOR)이고,
        서버(list_scores의 p_author/p_author_not)가 거른다 — 69곡을 최신순에 섞으면 사람들이
        올린 악보가 통째로 묻혀서 선반을 따로 뒀다. 정렬(.sc-sorts)과 층위가 다르므로 탭 꼴. -->
   <div class="sc-tabs">
-    <button type="button" disabled class="sc-tab on" aria-pressed="true" data-tab="all">공유 악보</button>
-    <button type="button" disabled class="sc-tab" aria-pressed="false" data-tab="ngc">국악원 정악보</button>
+    <button type="button" disabled class="sc-tab on" aria-pressed="true" data-tab="all" data-en="Community">공유 악보</button>
+    <button type="button" disabled class="sc-tab" aria-pressed="false" data-tab="ngc" data-en="Gugak Center">국악원 정악보</button>
     <!-- 교과서 표준악보(2026-11-18) — 『교과서 표준악보집』(2022)의 단소·소금 정간보 42곡.
          tools/publish-edu-standard.mjs가 지은이 EDU_AUTHOR로 올린다(js/browse.js). -->
-    <button type="button" disabled class="sc-tab" aria-pressed="false" data-tab="edu">교과서 표준악보</button>
+    <button type="button" disabled class="sc-tab" aria-pressed="false" data-tab="edu" data-en="Textbooks">교과서 표준악보</button>
   </div>
 
   <!-- 탭마다 안내문이 다르다(js/browse.js가 표시를 갈아끼움). 국악원 탭의 출처·이용 조건
        표기는 CC BY-NC-SA가 요구하는 것이라 카드마다가 아니라 여기 한 번 적는다. -->
   <!-- '올라온 악보' 탭엔 안내문을 두지 않는다(사용자 확정, 2026-09-29 — 설명이 어색했다).
        국악원 탭의 안내문은 CC BY-NC-SA가 요구하는 출처 표기라 남긴다. -->
-  <p class="sc-lead" id="scLeadNgc" style="display:none">국립국악원 정악보를 광학 악보 인식(OMR)으로 변환한 자료입니다. 원본과 일부 차이가 있을 수 있습니다.<br>
-  <span class="sc-lead-src">자료 출처: Kim, Han, Jeong &amp; Valero-Mas, <i>On the Automatic Recognition of Jeongganbo Music Notation</i> (ACM JOCCH 18(3), 2025) · <b>CC BY-NC-SA 4.0</b> · 인코딩: Han et al., <i>Six Dragons Fly Again</i> (TISMIR 9(1), 2026)</span></p>
+  <p class="sc-lead" id="scLeadNgc" style="display:none"><span data-en="Digitized from National Gugak Center scores using optical music recognition (OMR). Some details may differ from the originals.">국립국악원 정악보를 광학 악보 인식(OMR)으로 변환한 자료입니다. 원본과 일부 차이가 있을 수 있습니다.</span><br>
+  <span class="sc-lead-src"><span data-en="Source">자료 출처</span>: Kim, Han, Jeong &amp; Valero-Mas, <i>On the Automatic Recognition of Jeongganbo Music Notation</i> (ACM JOCCH 18(3), 2025) · <b>CC BY-NC-SA 4.0</b> · <span data-en="Encoding">인코딩</span>: Han et al., <i>Six Dragons Fly Again</i> (TISMIR 9(1), 2026)</span></p>
 
-  <p class="sc-lead" id="scLeadEdu" style="display:none">국립국악원 『교과서 표준악보집』에 수록된 단소·소금 정간보입니다.<br>
-  <span class="sc-lead-src">자료 출처: 국립국악원, 『국악교육안내서 4: 2022 개정 교육과정 국립국악원 교과서 표준악보집』(2022)</span></p>
+  <p class="sc-lead" id="scLeadEdu" style="display:none"><span data-en="Danso and sogeum scores from the National Gugak Center’s collection for school textbooks.">국립국악원 『교과서 표준악보집』에 수록된 단소·소금 정간보입니다.</span><br>
+  <span class="sc-lead-src" data-en="Source: National Gugak Center, Korean Music Education Guide 4, textbook scores for the revised 2022 curriculum (2022).">자료 출처: 국립국악원, 『국악교육안내서 4: 2022 개정 교육과정 국립국악원 교과서 표준악보집』(2022)</span></p>
 
   <div class="sc-controls">
-    <input type="search" disabled id="scSearch" class="sc-search" aria-label="제목·지은이 검색" placeholder="제목·지은이 검색" autocomplete="off">
-    <div class="sc-sorts" role="group" aria-label="정렬">
-      <button type="button" disabled class="sc-sort on" aria-pressed="true" data-sort="recent">최신순</button>
-      <button type="button" disabled class="sc-sort" aria-pressed="false" data-sort="popular">조회순</button>
+    <input type="search" disabled id="scSearch" class="sc-search" aria-label="제목·지은이 검색" placeholder="제목·지은이 검색" data-en-aria-label="Search by title or author" data-en-placeholder="Search by title or author" autocomplete="off">
+    <div class="sc-sorts" role="group" aria-label="정렬" data-en-aria-label="Sort scores">
+      <button type="button" disabled class="sc-sort on" aria-pressed="true" data-sort="recent" data-en="Newest">최신순</button>
+      <button type="button" disabled class="sc-sort" aria-pressed="false" data-sort="popular" data-en="Most viewed">조회순</button>
     </div>
     <span id="scCount" class="sc-count" aria-live="polite"></span>
   </div>
@@ -97,33 +100,33 @@
 <div id="scStatus" class="sc-status" role="status" style="display:none;"></div>
 <div id="scGrid" class="sc-grid"></div>
 <div class="sc-morewrap">
-  <button type="button" id="scMore" class="sc-more" style="display:none;">더 보기</button>
+  <button type="button" id="scMore" data-en="Show more" class="sc-more" style="display:none;">더 보기</button>
 </div>
 
 <!-- 카드의 첫 쪽을 그대로 확대하므로 악보 조회가 발생하지 않는다. -->
 <dialog id="scPreview" aria-labelledby="scPreviewTitle">
   <div class="sc-preview-head">
     <h2 id="scPreviewTitle"></h2>
-    <button type="button" class="sc-close" aria-label="미리보기 닫기" autofocus>
+    <button type="button" data-language-switch></button>
+    <button type="button" class="sc-close" aria-label="미리보기 닫기" data-en-aria-label="Close preview" autofocus>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>
     </button>
   </div>
-  <div class="sc-sheet"><img id="scPreviewImg" alt="악보 첫 쪽"></div>
-  <a class="sc-make" id="scOpen">악보 열기</a>
+  <div class="sc-sheet"><img id="scPreviewImg" alt="악보 첫 쪽" data-en-alt="First page of the score"></div>
+  <a class="sc-make" id="scOpen" data-en="Open score" data-en-title="Open in the editor (Korean)">악보 열기</a>
 </dialog>
 
 <footer class="sc-foot">
-  게시한 악보의 저작권은 게시자에게 있습니다.
-  저작권 보호 기간 중인 대중음악의 채보는 게시할 수 없습니다.
-  <a href="mailto:report@umulsai.com?subject=%5B%EC%9A%B0%EB%AC%BC%EC%82%AC%EC%9D%B4%5D%20%EC%A0%80%EC%9E%91%EA%B6%8C%20%EC%B9%A8%ED%95%B4%20%EC%8B%A0%EA%B3%A0">권리 침해 신고</a>가 접수되면 해당 악보의 게시를 즉시 중단합니다.
-  <a href="policy.html">이용약관 및 저작권 정책 →</a>
-  <span class="sc-copy"><a href="https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=8693&amp;schM=view&amp;searchId=search" target="_blank" rel="noopener noreferrer">국립중앙박물관 · 〈무신년의 궁중 잔치〉</a> 부분 · <a href="https://www.kogl.or.kr/info/licenseType1.do" target="_blank" rel="noopener noreferrer">공공누리 제1유형</a></span>
-  <span class="sc-copy">© 2026 한단비내린</span>
+  <span data-en="Contributors retain copyright in the scores they post. Do not post transcriptions of popular music still under copyright.">게시한 악보의 저작권은 게시자에게 있습니다. 저작권 보호 기간 중인 대중음악의 채보는 게시할 수 없습니다.</span>
+  <a data-en="Report copyright infringement" href="mailto:report@umulsai.com?subject=%5B%EC%9A%B0%EB%AC%BC%EC%82%AC%EC%9D%B4%5D%20%EC%A0%80%EC%9E%91%EA%B6%8C%20%EC%B9%A8%ED%95%B4%20%EC%8B%A0%EA%B3%A0">권리 침해 신고</a><span data-en=". We take down reported scores immediately.">가 접수되면 해당 악보의 게시를 즉시 중단합니다.</span>
+  <a href="policy.html" data-en="Terms &amp; Copyright (Korean) →">이용약관 및 저작권 정책 →</a>
+  <span class="sc-copy"><a href="https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?relicId=8693&amp;schM=view&amp;searchId=search" target="_blank" rel="noopener noreferrer" data-en="National Museum of Korea · Court Banquet in the Year of Musin">국립중앙박물관 · 〈무신년의 궁중 잔치〉</a> <span data-en="(detail)">부분</span> · <a href="https://www.kogl.or.kr/info/licenseType1.do" target="_blank" rel="noopener noreferrer" data-en="KOGL Type 1">공공누리 제1유형</a></span>
+  <span class="sc-copy" data-en="© 2026 Danbinaerin Han">© 2026 한단비내린</span>
 </footer>
 
 <script src="js/analytics.js"></script>
 <script src="js/cloud-config.js"></script>
 <script src="js/listen-service.js"></script>
-<script src="js/browse.js?v=date2"></script>
+<script src="js/browse.js?v=en1"></script>
 </body>
 </html>

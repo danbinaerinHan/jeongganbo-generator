@@ -12,6 +12,8 @@
   const EDU_AUTHOR = "국립국악원 (교과서 표준악보집)";
 
   function $(id) { return document.getElementById(id); }
+  const language = window.JGB_LANG;
+  const t = language.text;
   function track(name, props) { try { if (window.jgbTrack) window.jgbTrack(name, props); } catch (e) {} }
 
   // ---------- 화면 설정(테마·다크)은 편집기를 따라간다 ----------
@@ -31,7 +33,10 @@
       let title = "";
       try { title = ((JSON.parse(raw).controls || {}).title || "").trim(); } catch (e) {}
       const r = $("hmResume");
-      r.textContent = title ? "작업 중인 악보 · 「" + title + "」" : "작성 중인 악보 계속 편집";
+      language.onChange(() => {
+        r.textContent = title ? t("작업 중인 악보 · 「" + title + "」", "Resume · " + title)
+          : t("작성 중인 악보 계속 편집", "Resume your score");
+      });
       r.hidden = false;
     }
   } catch (e) {}
@@ -46,10 +51,11 @@
   const homeTitle = document.title;
   function section(focus) {
     const editing = location.hash === "#edit";
-    document.title = editing ? "정간보 편집 · 우물사이" : homeTitle;
+    document.title = editing ? t("정간보 편집 · 우물사이", "Jeongganbo Editor · Umulsai")
+      : t(homeTitle, "Umulsai · Jeongganbo scores and Korean ensemble music");
     if (focus) $(editing ? "hmEditTitle" : "hmWrite").focus({ preventScroll: true });
   }
-  section(false);
+  language.onChange(() => section(false));
   addEventListener("hashchange", function () { section(true); });
 
   // 공유마당 곡 수
@@ -57,6 +63,16 @@
   function rpc(fn, body) {
     return fetch(API + fn, { method: "POST", headers: HEADERS, body: JSON.stringify(body || {}) })
       .then(function (res) { if (!res.ok) throw new Error(String(res.status)); return res.json(); });
+  }
+  let counts;
+  language.onChange(showCounts);
+  function showCounts() {
+    const lines = counts
+      ? [t("국립국악원 정악보 " + counts.ngc + "곡", counts.ngc + " National Gugak Center scores"),
+         t("이용자 공유 악보 " + counts.shared + "곡", counts.shared + " community score" + (counts.shared === 1 ? "" : "s"))]
+      : [t("국립국악원 정악보와", "Browse National Gugak Center"),
+         t("이용자 공유 악보 검색", "and community scores.")];
+    $("hmCounts").replaceChildren(lines[0], document.createElement("br"), lines[1]);
   }
   if (SERVER && CFG.browse !== false) {
     const base = { p_sort: "recent", p_q: "", p_limit: 1, p_offset: 0 };
@@ -66,8 +82,8 @@
     ]).then(function (rs) {
       const shared = Number(rs[0].total), ngc = Number(rs[1].total);
       if (shared > 0 && ngc > 0) {
-        $("hmCounts").replaceChildren("국립국악원 정악보 " + ngc + "곡", document.createElement("br"),
-          "이용자 공유 악보 " + shared + "곡");
+        counts = {ngc, shared};
+        showCounts();
       }
     }).catch(function () {});
   }

@@ -2922,6 +2922,8 @@
   }
   #embedFocus .ef-prev::before { content: "이전 각"; }
   #embedFocus .ef-next::before { content: "다음 각"; }
+  html[lang="en"] #embedFocus .ef-prev::before { content: "Previous"; }
+  html[lang="en"] #embedFocus .ef-next::before { content: "Next"; }
   body.dark.embed-focus #embedFocus { background:radial-gradient(ellipse at 50% 46%,#303a35,#252d29) }
   body.dark #embedFocus :is(.ef-prev,.ef-next)::before { color:#dde3db }
   body.dark #embedFocus .ef-next svg { opacity:.83 }
@@ -2979,6 +2981,7 @@
   body.embed-follow #embedFocus .ef-next { order:1; }
   body.embed-follow #embedFocus .ef-pane svg { box-shadow:none; opacity:1; }
   body.embed-follow #embedFocus .ef-prev svg { opacity:.65; }
+  html[lang="en"] body.embed-follow #embedFocus .ef-pane::before { content:"Gak " attr(data-gak); }
   body.embed-follow #embedFocus .ef-pane::before {
     content:attr(data-gak) "각"; position:static; display:block; text-align:center;
     font:600 12px/23px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;

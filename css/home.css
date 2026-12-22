@@ -201,3 +201,70 @@ body.home [hidden] { display:none!important }
 @media(prefers-reduced-motion:reduce) {
   .hm-door,.hm-door::after,.hm-bar,.hm-bar::after { transition:none; transform:none!important }
 }
+
+/* 홈의 한글 문패와 산수화는 두 언어에서 같다. */
+.hm-language {
+  position:absolute; z-index:1; right:max(15px,4vw,env(safe-area-inset-right)); top:calc(12px + env(safe-area-inset-top));
+  display:flex; align-items:center; font:600 13px/1.1 -apple-system,BlinkMacSystemFont,sans-serif;
+}
+.hm-language .hm-current { font-weight:700; color:var(--accent) }
+.hm-language button[data-language-switch] { font-weight:500; color:var(--muted) }
+.hm-language button[data-language-switch]:hover { color:var(--accent) }
+.hm-language [lang="ko"].hm-current { padding-right:10px; border-right:1px solid var(--line) }
+.hm-language [lang="en"].hm-current { padding-left:10px; margin-left:5px; border-left:1px solid var(--line) }
+.hm-latin,html[lang="en"] .hm-language [lang="ko"].hm-current,html[lang="ko"] .hm-language [lang="en"].hm-current { display:none }
+html[lang="en"] .hm-latin { display:block; font:500 17px/1.15 Georgia,serif; letter-spacing:.13em; color:var(--accent); margin-top:10px; text-indent:.13em }
+html[lang="en"] .hm-brand { padding-block:calc(36px + env(safe-area-inset-top)) 34px }
+html[lang="en"] .hm-word svg { height:clamp(26px,3.7svh,34px) }
+html[lang="en"] .hm-desc { letter-spacing:0; word-break:normal; text-wrap:balance }
+html[lang="en"] .hm-door .hm-desc { font-size:clamp(14px,1.35vw,16px); line-height:1.52 }
+html[lang="en"] .hm-bar .hm-desc { font-size:15px }
+@media(min-width:761px) and (max-width:990px) {
+  html[lang="en"] .hm-door .hm-name { font-size:1.38rem }
+  html[lang="en"] .hm-desc:not(#hmCounts) br { display:none }
+}
+@media(max-width:760px){
+  .hm-language { top:calc(4px + env(safe-area-inset-top)); right:max(14px,env(safe-area-inset-right)); font-size:12px }
+  html[lang="en"] .hm-brand { padding-block:calc(19px + env(safe-area-inset-top)) 29px }
+  html[lang="en"] .hm-word svg { height:22px }
+  html[lang="en"] .hm-latin { font-size:14px; margin-top:7px }
+  html[lang="en"] .hm-door .hm-name { font-size:1.36rem }
+  html[lang="en"] .hm-bar .hm-name { font-size:1.15rem }
+  html[lang="en"] .hm-desc { font-size:14px; text-wrap:pretty; line-height:1.45 }
+  html[lang="en"] .hm-foot { font-size:11.5px; gap:3px 10px }
+  html[lang="en"] .hm-home-credit { line-height:1.55 }
+}
+@media(max-width:760px) and (max-height:729px) {
+  html[lang="en"] .hm-brand { padding-block:calc(14px + env(safe-area-inset-top)) 20px }
+  html[lang="en"] :is(.hm-door,.hm-bar) { padding-block:10px; row-gap:3px }
+  html[lang="en"] .hm-doors .hm-desc { font-size:13px }
+  html[lang="en"] .hm-foot { padding-block:4px max(7px,env(safe-area-inset-bottom)) }
+  html[lang="en"] .hm-main::after { flex-basis:0 }
+  html[lang="en"] body.home { --mark:84px }
+  html[lang="en"] .hm-word svg { height:20px }
+  html[lang="en"] .hm-latin { margin-top:5px }
+}
+@media(max-width:369px) {
+  html[lang="en"] .hm-door .hm-name { font-size:19px }
+  html[lang="en"] .hm-doors .hm-desc { font-size:13px }
+  html[lang="en"] .hm-foot { font-size:11px; gap:2px 7px }
+}
+@media(max-width:369px) and (max-height:609px) {
+  html[lang="en"] .hm-brand { padding-block:calc(9px + env(safe-area-inset-top)) 12px }
+  html[lang="en"] .hm-word svg { height:18px }
+  html[lang="en"] .hm-doors { gap:7px }
+  html[lang="en"] .hm-door .hm-desc { font-size:12.5px }
+}
+@media(min-width:550px) and (max-height:500px), (min-width:550px) and (max-width:760px) and (max-height:680px) {
+  html[lang="en"] .hm-brand { padding-block:calc(6px + env(safe-area-inset-top)) 9px }
+  html[lang="en"] .hm-word svg { height:18px }
+  html[lang="en"] .hm-latin { margin:0; font-size:14px }
+  html[lang="en"] .hm-doors .hm-name { font-size:17px }
+  html[lang="en"] .hm-doors .hm-desc { font-size:12px }
+  html[lang="en"] .hm-doors .hm-desc:not(#hmCounts) br { display:none }
+}
+@media(min-width:550px) and (max-height:360px) {
+  html[lang="en"] body.home { --mark:64px }
+  html[lang="en"] .home:target .hm-foot { padding-block:0 max(3px,env(safe-area-inset-bottom)) }
+  html[lang="en"] .home .hm-edit .choice .details { padding-block:7px }
+}

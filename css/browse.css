@@ -40,6 +40,8 @@ body.browse:not(.si-page) [hidden] { display:none!important }
 .browse:not(.si-page) #brandBox img { height:30px }
 .browse:not(.si-page) .brand-word svg { height:17px }
 .sc-topnav { display:flex; align-items:center; gap:clamp(16px,2.4vw,34px); white-space:nowrap }
+/* The offline score bundle reuses this header without loading the language script. */
+.sc-topnav button[data-language-switch]:empty { display:none }
 .sc-navlink,.sc-make {
   display:inline-flex; align-items:center; justify-content:center; flex:none;
   text-decoration:none; font-size:.9375rem; color:var(--muted); min-height:42px;
@@ -278,4 +280,28 @@ body:has(#scPreview[open]) { overflow:hidden }
   .sc-head > h1 + .sc-lead { margin-bottom:6px; line-height:1.45 }
   .sc-tabs { margin-bottom:10px }
   .sc-tab { padding-block:9px }
+}
+
+/* 공유마당의 언어 버튼과 두 줄로 읽는 국악원 곡명. 다른 안내 화면의 문패는 그대로 둔다. */
+html[lang="en"] .library .sc-title:has([lang="ko"]) {
+  display:block; overflow:visible; word-break:normal; text-wrap:pretty; line-height:1.32;
+}
+html[lang="en"] .library :is(.sc-title,#scPreviewTitle) [lang="ko"] {
+  display:block; margin-top:4px; font-size:.87em; line-height:1.4;
+  color:var(--muted); font-weight:500; word-break:keep-all;
+}
+html[lang="en"] .library :is(.sc-meta,.sc-lead,.sc-foot,.sc-status) { word-break:normal }
+.library .sc-preview-head { gap:8px }
+.library #scPreviewTitle:has([lang="ko"]) { white-space:normal; overflow-wrap:anywhere; line-height:1.3 }
+@media(max-width:470px) {
+  .library .sc-topnav { gap:9px }
+  .library .sc-topnav .sc-make { padding-inline:9px }
+  html[lang="en"] .library .sc-tabs { gap:clamp(6px,3vw,14px) }
+  html[lang="en"] .library .sc-tab { font-size:clamp(.8125rem,3.65vw,.95rem) }
+}
+@media(max-width:365px) {
+  .browse.library .sc-top { gap:5px }
+  .library .sc-topnav { gap:5px }
+  .library .sc-topnav .sc-make { padding-inline:7px }
+  .library .sc-preview-head { gap:4px }
 }

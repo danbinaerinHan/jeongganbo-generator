@@ -10715,6 +10715,14 @@
       pane.geo = { C: C, W: W, top: top, nb: nb, jb: jb, jx: hasJd ? jx : null, cols: cols };
     }
     // 따라보기의 악기 이름은 악보와 같은 열 좌표로 맞추고 스크롤 영역 밖에 고정한다.
+    // 원보의 좁은 악기명 칸은 그대로 두고 조작 안내만 감상 화면 언어에 맞춘다.
+    let viewerLanguage;
+    function muteTitle(info) {
+      const name = info.name || "";
+      return viewerLanguage?.en
+        ? (info.dim ? "Unmute " : "Mute ") + viewerLanguage.name(name)
+        : name + (info.dim ? " 음소거 해제" : " 음소거");
+    }
     function efHeading(pane, cols) {
       const { C, jx } = pane.geo, view = pane.svg.viewBox.baseVal;
       ef.heading.replaceChildren();
@@ -10727,8 +10735,8 @@
         if (info.dim) el.className = "dim";
         if (info.toggle) {
           el.type = "button";
-          el.title = el.textContent + (info.dim ? " 음소거 해제" : " 음소거");
-          el.setAttribute("aria-label", el.textContent + " 음소거");
+          el.title = muteTitle(info);
+          el.setAttribute("aria-label", muteTitle({name: info.name}));
           el.setAttribute("aria-pressed", String(!!info.dim));
           el.addEventListener("click", () => sendToggle(pi));
         }
@@ -10762,7 +10770,7 @@
         }
         if (info.toggle) {
           const hit = svgMk("rect", { class: "ef-name ef-hit", x: c.x, y: -top, width: c.width, height: geo.nb * C + top });
-          const tip = svgMk("title"); tip.textContent = (info.name || "") + (info.dim ? " 음소거 해제" : " 음소거");
+          const tip = svgMk("title"); tip.textContent = muteTitle(info);
           hit.appendChild(tip);
           hit.addEventListener("click", function () { sendToggle(c.pi); });
           pane.over.appendChild(hit);   // 누르기는 맨 위
@@ -10849,7 +10857,7 @@
         const info = (cols && cols[it.pi]) || {};
         it.g.style.display = info.toggle ? "" : "none";
         it.veil.style.display = info.dim ? "" : "none";
-        it.tip.textContent = (info.name || "") + (info.dim ? " 음소거 해제" : " 음소거");
+        it.tip.textContent = muteTitle(info);
       });
     }
     // 각 경계에서만 이전 배치를 읽는다. 실제 악보 크기가 달라도 같은 각이 옮겨 가도록
@@ -10900,8 +10908,6 @@
         const backward = ef.prev === g && next === ef.gak;
         if (!ef.follow) turn = efTurn(forward ? 1 : backward ? -1 : 0);
         efDraw(ef.panes.cur, g, true);
-        const nm = gakNames && gakNames[g] ? "  ·  " + gakNameDisplay(gakNames[g]) : "";
-        ef.label.textContent = (g + 1) + "각" + nm;
         ef.gak = g;
         ef.namesKey = "";
       }
@@ -10919,6 +10925,8 @@
       }
       const key = JSON.stringify((d.cols || []).map(function (c) { return [c.name, c.color, c.dim, c.toggle]; }));
       if (key !== ef.namesKey || ef.follow && changed) {
+        const nm = gakNames && gakNames[g] ? "  ·  " + gakNameDisplay(gakNames[g]) : "";
+        ef.label.textContent = viewerLanguage?.en ? "Gak " + (g + 1) + viewerLanguage.name(nm) : (g + 1) + "각" + nm;
         efNames(ef.panes.cur, d.cols);
         if (ef.follow) {
           efHeading(ef.panes.cur, d.cols);
@@ -10934,6 +10942,13 @@
       if (ef.follow) efFollow(d, changed);
       if (turn) turn();
     }
+    document.addEventListener("jgb-language", function (event) {
+      viewerLanguage = event.detail;
+      ef.namesKey = "";
+      if (tog) tog.key = "";
+      if (viewMode === "focus" && lastHead) focusUpdate(lastHead);
+      else if (lastHead?.cols) sheetToggles(lastHead.cols);
+    });
     // 각별 확대 중에는 보이는 세 각만 갱신하고, 전체 쪽은 펼칠 때 그린다.
     function refreshLanes() {
       if (viewMode === "focus") {

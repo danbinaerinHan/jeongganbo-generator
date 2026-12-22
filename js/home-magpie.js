@@ -84,7 +84,9 @@
       hello = doc.createElement('button');
       hello.className = 'hm-magpie-hello'; hello.type = 'button'; hello.hidden = true;
       hello.setAttribute('aria-label','까치와 놀기');
+      hello.setAttribute('data-en-aria-label','Play with the magpie');
       hello.title = '누르면 까치가 무작위 행동을 해요';
+      hello.setAttribute('data-en-title','Click to see what the magpie does');
       container.appendChild(hello);
       motionToggle = doc.createElement('button');
       motionToggle.className = 'hm-magpie-toggle'; motionToggle.type = 'button'; motionToggle.hidden = true;
@@ -101,7 +103,9 @@
     function notify() {
       if (motionToggle) {
         motionToggle.hidden = !ready || !!failure || media.matches;
-        const action = current >= model.duration ? '까치 다시 보기' : wanted ? '까치 애니메이션 멈추기' : '까치 애니메이션 재생';
+        const action = global.JGB_LANG?.en
+          ? (current >= model.duration ? 'Replay magpie animation' : wanted ? 'Pause magpie animation' : 'Play magpie animation')
+          : (current >= model.duration ? '까치 다시 보기' : wanted ? '까치 애니메이션 멈추기' : '까치 애니메이션 재생');
         const symbol = wanted && current < model.duration ? 'Ⅱ' : '▶';
         if (motionToggle.textContent !== symbol) motionToggle.textContent = symbol;
         motionToggle.title = action;
@@ -318,6 +322,7 @@
       listening(motionToggle,'click',()=>{wanted && current < model.duration ? pause() : play();});
     }
     let observer;
+    if (motionToggle && global.JGB_LANG) removers.push(global.JGB_LANG.onChange(notify));
     if (global.IntersectionObserver) {
       observer = new global.IntersectionObserver(entries=>{
         account();inView=entries.some(e=>e.isIntersecting);cancel();
@@ -349,6 +354,7 @@
   if (logo) {
     const host=document.createElement('div');host.className='hm-magpie';
     host.setAttribute('role','group');host.setAttribute('aria-label','우물사이 로고');
+    host.setAttribute('data-en-aria-label','Umulsai logo');
     logo.parentNode.insertBefore(host,logo);host.appendChild(logo);
     const model=global.UmulsaiBirdModel.createVisit(Date.now());
     mount(host,{model,home:true});

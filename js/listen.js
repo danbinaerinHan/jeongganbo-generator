@@ -3,6 +3,20 @@
 (function () {
   "use strict";
   const $ = function (id) { return document.getElementById(id); };
+  const lang = window.JGB_LANG;
+  const text = (ko, en) => lang.text(ko, en);
+  const nameOf = ko => lang.en ? lang.name(ko) : ko;
+  // Keep track IDs, score keys and event handlers in their original form. Only labels change.
+  function bilingual(node, ko) {
+    const en = nameOf(ko);
+    node.textContent = en;
+    if (lang.en && en !== ko) {
+      const original = document.createElement("small");
+      original.lang = "ko";
+      original.textContent = ko;
+      node.append(original);
+    }
+  }
   const SYNC = window.JGB_LISTEN_SYNC, PLAYER = window.JGB_LISTEN_PLAYER;
   // 각 맞춤(손으로 각 시작을 짚어 정렬 정답 자료를 모으는 칸)은 **지금은 숨긴다**(2026-12-20 사용자 확정 —
   // 감상이 먼저고, 정렬 데이터는 나중에 따로 받아 온다). 코드·저장 창구(/nia/anchors)는 그대로라 true로 바꾸면
@@ -13,14 +27,27 @@
   // 감상 방식에서 '악기별로 듣기'를 명시한 경우만 악기별 믹서로 시작한다.
   // 공유마당의 곡 링크와 기존 북마크는 완성 음원으로 바로 열린다.
   let preferStems = new URL(location.href).searchParams.get("mix") === "stems";
-  if (preferStems) $("lsIntroDesc").innerHTML = "<b>독주</b>　선택한 악기만 재생<br><b>음소거</b>　선택한 악기를 제외하고 재생";
+  function introDescription() {
+    $("lsIntroDesc").innerHTML = preferStems
+      ? text("<b>독주</b>　선택한 악기만 재생<br><b>음소거</b>　선택한 악기를 제외하고 재생",
+             "Choose <b>Solo</b> to hear one instrument.<br>Choose <b>Mute</b> to play its part yourself.")
+      : text("정간보와 함께 합주 음원을 재생합니다.<br>‘악기별’에서 각 악기의 음량을 조절할 수 있습니다.",
+             "Follow the score as the ensemble plays.<br>Choose <b>Tracks</b> to adjust individual levels.");
+  }
   const laneControl = window.JGB_LISTEN_LANES.bind($("lsBows"), function () {
     if (!frameReady || !cur?.doc) return;
     frame.contentWindow.postMessage({ type: "jgb-embed-lanes", lanes: laneControl.visible ? null : cur.plainLanes }, location.origin);
   });
   $("lsCredit").addEventListener("click", () => $("lsCredits").showModal());
+  let lastNotice = "";
+  function audioError(message) {
+    return text(message, message.startsWith("요청이 많")
+      ? "Too many requests. Wait a moment and try again."
+      : "Could not load the audio. Try playing it again.");
+  }
   function notice(message) {
-    $("lsNotice").textContent = message || "";
+    lastNotice = message || "";
+    $("lsNotice").textContent = lastNotice ? audioError(lastNotice) : "";
     $("lsNotice").hidden = !message;
   }
   if (!ALIGN_UI) document.body.classList.add("no-align");
@@ -86,13 +113,16 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     }
     return box;
   }
+  function labelPhoto(a, name, song) {
+    a.href = lang.url("instruments.html?song=" + song.num + "&instrument=" + encodeURIComponent(name));
+    a.title = text(name + " 사진 보기", "See photos of " + nameOf(name) + " (opens in a new tab)");
+    a.setAttribute("aria-label", a.title);
+  }
   function photoLink(name, song) {
     const a = document.createElement("a");
     a.target = "_blank";
     a.rel = "noopener";
-    a.href = "instruments.html?song=" + song.num + "&instrument=" + encodeURIComponent(name);
-    a.title = name + " 사진 보기";
-    a.setAttribute("aria-label", a.title);
+    labelPhoto(a, name, song);
     a.append(photo(name, song));
     return a;
   }
@@ -156,7 +186,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     if (play && !cur.player.playing) togglePlay();
   }
   // 정간보가 없는 녹음도 작은 화면에서 음량 서랍을 열지 않고 악기를 비교한다.
-  function showInstruments(message) {
+  function showInstruments() {
     $("lsGak").hidden = $("lsScoreWrap").hidden = $("lsExpand").hidden = true;
     setReading(false);
     $("lsNoScore").hidden = false;
@@ -168,8 +198,6 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
       const button = document.createElement("button"), label = document.createElement("b");
       button.className = "plain";
       button.dataset.track = String(i);
-      button.setAttribute("aria-label", name + " 독주");
-      label.textContent = name;
       button.append(photo(name,cur.song),label);
       button.onclick = () => {
         if (cur.src === "stems" && cur.mix[i].solo) {
@@ -181,10 +209,22 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     }
     const hasTracks = !!list.childElementCount;
     $("lsNoScore").querySelector("h3").hidden = $("lsVoiceCredit").hidden = !hasTracks;
-    $("lsVoiceCredit").href = $("lsPhotosLink").href;
-    $("lsNoScoreText").textContent = message + (hasTracks ? " 악기 사진을 선택하면 해당 악기의 음원만 재생합니다." : "");
+    labelVoices();
     $("lsGuide").querySelector(".tip").hidden = true;
     updateSoloButtons();
+  }
+  function labelVoices() {
+    const list = $("lsVoices");
+    for (const button of list.children) {
+      const name = cur.tracks[button.dataset.track];
+      button.setAttribute("aria-label", text(name + " 독주", "Solo " + nameOf(name)));
+      bilingual(button.querySelector("b"), name);
+    }
+    const message = cur.song.score
+      ? text("정간보를 불러오지 못했습니다.", "Could not load the score.")
+      : text("이 곡은 음원만 제공합니다.", "Only audio is available for this piece.");
+    $("lsNoScoreText").textContent = message + (list.childElementCount
+      ? text(" 악기 사진을 선택하면 해당 악기의 음원만 재생합니다.", " Select a photo to hear that instrument on its own.") : "");
   }
   function updateSoloButtons() {
     for (const button of $("lsVoices").children) {
@@ -197,36 +237,42 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
       const i = cur.tracks.indexOf(name);
       return i >= 0 && !cur.hidden.has(i);
     });
-    $("lsPhotosLink").href = "instruments.html?song=" + song.num;
-    $("lsCreditPhotos").href = $("lsPhotosLink").href;
+    const album = lang.url("instruments.html?song=" + song.num);
+    $("lsPhotosLink").href = $("lsCreditPhotos").href = $("lsVoiceCredit").href = album;
     if (intro()) {
       $("lsStartLength").textContent = fmtShort(song.duration);
-      $("lsHowMany").textContent = names.length + "종";
+      $("lsHowMany").textContent = names.length + text("종", "");
       $("lsPhotos").style.setProperty("--instruments", names.length);
       $("lsPhotos").replaceChildren(...names.map(name => {
         const a = photoLink(name,song);
         const label = document.createElement("b");
-        label.textContent = name; a.append(label);
+        bilingual(label, name); a.append(label);
         return a;
       }));
     }
     const guide = $("lsGuide");
     const pair = names.includes("가야금") && names.includes("거문고") ? ["가야금","거문고"] :
       names.includes("피리") && names.includes("대금") ? ["피리","대금"] : names.slice(0,2);
-    guide.innerHTML = '<div class="kicker">' + icon("head") + ' 악기별 감상</div><h3></h3>' +
-      '<p>악기를 선택하면 해당 파트만 재생합니다. ‘구간 반복’을 설정하면 같은 대목에서 악기별 음색을 비교할 수 있습니다.</p>' +
-      '<div class="compare"></div><div class="tip"><b>악기별 음소거</b>정간보에서 악기명을 선택하면 음소거되고, 다시 선택하면 해제됩니다.</div>';
-    guide.querySelector("h3").textContent = pair.length > 1 ? pair.join("·") + " 음색 비교" : (pair[0] || "악기별") + " 독주";
+    guide.innerHTML = '<div class="kicker">' + icon("head") + text(" 악기별 감상", " Listen by instrument") + '</div><h3></h3>' +
+      text(
+        '<p>악기를 선택하면 해당 파트만 재생합니다. ‘구간 반복’을 설정하면 같은 대목에서 악기별 음색을 비교할 수 있습니다.</p>' +
+        '<div class="compare"></div><div class="tip"><b>악기별 음소거</b>정간보에서 악기명을 선택하면 음소거되고, 다시 선택하면 해제됩니다.</div>',
+        '<p>Choose an instrument to hear it on its own. Loop a passage to compare the sounds.</p>' +
+        '<div class="compare"></div><div class="tip"><b>Mute an instrument</b>Select its name on the score to mute it. Select it again to bring it back.</div>');
+    guide.querySelector("h3").textContent = pair.length > 1
+      ? text(pair.join("·") + " 음색 비교", "Compare " + pair.map(nameOf).join(" and "))
+      : text((pair[0] || "악기별") + " 독주", "Solo " + (nameOf(pair[0] || "") || "instruments"));
     for (const n of pair) {
       const b = document.createElement("button");
       b.className = "plain";
       const label = document.createElement("b");
-      label.textContent = "▶ " + n + " 독주";
+      label.textContent = text("▶ " + n + " 독주", "▶ " + nameOf(n));
+      b.setAttribute("aria-label", text(n + " 독주", "Solo " + nameOf(n)));
       b.append(photo(n, song),label);
       b.onclick = () => selectSolo(n);
       guide.querySelector(".compare").append(b);
     }
-    if (!song.score) guide.querySelector(".tip").hidden = true;
+    if (!song.score || !$("lsNoScore").hidden) guide.querySelector(".tip").hidden = true;
   }
   function arrangePanel() {
     const master = cur.src === "master";
@@ -236,7 +282,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     $("lsMixTitle").hidden = $("lsInstruments").hidden = master;
     const host = master ? $("lsMaster") : $("lsInstruments");
     if (host !== $("lsMixer").parentNode) host.append($("lsMixer"));
-    const label = master ? "악기 비교" : "악기별 음량";
+    const label = master ? text("악기 비교", "Compare") : text("악기별 음량", "Mixer");
     if ($("lsShowPanel").getAttribute("aria-label") !== label) {
       $("lsShowPanel").setAttribute("aria-label", label);
       $("lsShowPanel").innerHTML = icon(master ? "head" : "menu") + "<span>" + label + "</span>" + icon("right");
@@ -256,7 +302,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
   function setLoop(value) {
     loop = value;
     $("lsLoop").setAttribute("aria-pressed",String(!!loop));
-    $("lsLoop").title = loop ? fmt(loop.a) + " – " + fmt(loop.b) : "구간 반복";
+    $("lsLoop").title = loop ? fmt(loop.a) + " – " + fmt(loop.b) : text("구간 반복", "Loop a passage");
     $("lsLoopDialog").close();
   }
   $("lsLoop").onclick = () => {
@@ -279,7 +325,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     }
     const a = seconds($("lsA")), b = seconds($("lsB"));
     if (!(b-a >= 1 && b <= cur.song.duration + .05)) {
-      $("lsB").setCustomValidity("곡의 재생 범위 안에서 1초 이상 지정하세요.");
+      $("lsB").setCustomValidity(text("곡의 재생 범위 안에서 1초 이상 지정하세요.", "Choose at least one second within the recording."));
       $("lsB").reportValidity();
       return;
     }
@@ -288,22 +334,49 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     if (!cur.player.playing) togglePlay();
   };
   function filterList() {
-    const word = $("lsSearch").value.replace(/\s/g,"");
+    const word = $("lsSearch").value.trim();
     document.querySelectorAll(".ls-group").forEach(box => {
-      box.hidden = !box.textContent.replace(/\s/g,"").includes(word);
+      box.hidden = !!word && !lang.matches(box.dataset.search, word);
       const show = !!word || !!box.querySelector(".on");
       box.classList.toggle("expanded",show);
       box.querySelector("h4").setAttribute("aria-expanded",String(show));
     });
+    $("lsNoMatches").hidden = !word || !songs.length || !!$("lsGroups").querySelector(".ls-group:not([hidden])");
   }
   $("lsSearch").oninput = filterList;
 
   // ---------- 곡 목록 ----------
+  function labelList() {
+    if (!songs.length) {
+      const empty = $("lsGroups").querySelector(".ls-empty:not([data-en])");
+      if (empty) empty.textContent = empty.dataset.failed
+        ? text("곡 목록을 불러오지 못했습니다. 잠시 후 다시 시도하세요.", "Could not load the list of pieces. Please try again later.")
+        : text("재생 가능한 곡이 없습니다.", "No recordings available.");
+      return;
+    }
+    const byNumber = new Map(songs.map(song => [song.num, song]));
+    const groups = $("lsGroups").querySelectorAll(".ls-group");
+    $("lsTotal").textContent = groups.length + text("곡", groups.length === 1 ? " piece" : " pieces");
+    for (const box of groups) {
+      const key = box.dataset.key;
+      const h = box.querySelector("h4 span");
+      bilingual(h, key.replace(/^\(정간보 없음\) /, ""));
+      if (box.classList.contains("noscore")) h.prepend(text("(정간보 없음) ", "(Audio only) "));
+      for (const b of box.querySelectorAll(".ls-item")) {
+        const song = byNumber.get(b.dataset.num);
+        const part = (song.title.match(/(\d+장(?:\s*~\s*\d+장)?.*)$/) || [])[1] || song.title;
+        b.firstChild.textContent = nameOf(part);
+        b.lastChild.textContent = fmtShort(song.duration) + (song.anchored ? text(" · 맞춤", " · synced") : "");
+        b.title = song.num + " · " + nameOf(song.title);
+      }
+    }
+  }
   function renderList() {
     const nav = $("lsGroups");
     nav.textContent = "";
     if (!songs.length) {
-      nav.innerHTML = "<p class=\"ls-empty\">재생 가능한 곡이 없습니다.</p>";
+      nav.innerHTML = '<p class="ls-empty"></p>';
+      labelList();
       return;
     }
     const groups = new Map();
@@ -317,12 +390,13 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     });
     const priority = k => k === "평조회상 상령산" ? 0 : k.startsWith("평조회상") ? 1 : 2;
     keys.sort((a,b) => priority(a) - priority(b));
-    $("lsTotal").textContent = groups.size + "곡";
     keys.forEach(function (k) {
       const box = document.createElement("div");
       box.className = "ls-group" + (k.startsWith("(") ? " noscore" : "");
       const h = document.createElement("h4");
-      h.textContent = k;
+      box.dataset.key = k;
+      box.dataset.search = [k, ...groups.get(k).map(s => s.title)].join(" ");
+      h.append(document.createElement("span"));
       h.tabIndex = 0;
       h.setAttribute("role", "button");
       h.insertAdjacentHTML("beforeend",icon("right"));
@@ -334,16 +408,13 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
       groups.get(k).forEach(function (s) {
         const b = document.createElement("button");
         b.type = "button"; b.className = "ls-item"; b.dataset.num = s.num;
-        const part = (s.title.match(/(\d+장(?:\s*~\s*\d+장)?.*)$/) || [])[1] || s.title;
         b.innerHTML = "<span></span><small></small>";
-        b.firstChild.textContent = part;
-        b.lastChild.textContent = fmtShort(s.duration) + (s.anchored ? " · 맞춤" : "");
-        b.title = s.num + " · " + s.title;
         b.addEventListener("click", function () { openSong(s.num); });
         box.appendChild(b);
       });
       nav.appendChild(box);
     });
+    labelList();
     markCurrent();
   }
   function markCurrent() {
@@ -360,6 +431,31 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     const title = String(t || "").replace(/^현악영산회상\([^)]*\)\s+(?!중\s)/, "현악영산회상 중 ").replace(/^수제천\(빗가락정읍\)/,"수제천");
     const m = title.match(/^(.+?)(?:\([^)]*\))?\s+중\s+(.+)$/);
     return m ? { suite: m[1].trim(), title: m[2].trim() } : { suite: "", title };
+  }
+
+  function labelTitle(song) {
+    const tt = splitTitle(song.title);
+    tt.title = tt.title.replace(/accel\. 전까지/, "빨라지기 전까지").replace(/장\s*accel\. 부분/, "장 빨라지는 부분");
+    const chapter = tt.title.match(/^(.+?)\s+(\d+장.*)$/);
+    const title = chapter ? chapter[1] : tt.title;
+    const section = chapter ? nameOf(chapter[2]) : "";
+    $("lsSuite").textContent = lang.en ? [nameOf(tt.suite), title].filter(Boolean).join(" · ") : tt.suite;
+    $("lsTitle").textContent = nameOf(title);
+    if (chapter) {
+      const em = document.createElement("em");
+      em.textContent = " " + section;
+      $("lsTitle").append(em);
+    }
+    $("lsTitle").title = [nameOf(tt.suite), nameOf(tt.title)].filter(Boolean).join(" · ");
+    document.title = nameOf(tt.title) + text(" · 합주 감상 · 우물사이", " · Listen & Follow · Umulsai");
+    if (intro()) {
+      bilingual(document.querySelector(".intro-copy .kicker"), tt.suite);
+      const h = document.querySelector(".intro-copy h2");
+      h.textContent = nameOf(title);
+      const sub = document.createElement("span");
+      sub.textContent = lang.en ? [title, section].filter(Boolean).join(" · ") : section;
+      h.append(sub);
+    }
   }
 
   // ---------- 곡 열기 ----------
@@ -403,24 +499,14 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     $("lsHead").hidden = false;
     $("lsDeck").hidden = false;
     $("lsWelcome").hidden = true;
-    const tt = splitTitle(song.title);
-    tt.title = tt.title.replace(/accel\. 전까지/, "빨라지기 전까지").replace(/장\s*accel\. 부분/, "장 빨라지는 부분");
-    $("lsSuite").textContent = tt.suite;
-    const chapter = tt.title.match(/^(.+?)\s+(\d+장.*)$/);
-    $("lsTitle").textContent = chapter ? chapter[1] : tt.title;
-    if (chapter) {
-      const em = document.createElement("em");
-      em.textContent = chapter[2];
-      $("lsTitle").append(em);
-    }
-    document.title = tt.title + " · 합주 감상 · 우물사이";
+    labelTitle(song);
     $("lsEdit").hidden = !song.pub || (service.local && song.tracks.includes("양금") && !!window.YANGGEUM_SCORES);
     if (song.pub) $("lsEdit").href = "editor.html#v=" + encodeURIComponent(song.pub);
     $("lsDur").textContent = fmtShort(song.duration);
     $("lsSeek").max = String(song.duration);
     $("lsSeek").value = "0";
     $("lsNow").textContent = fmt(0);
-    $("lsGak").textContent = lastGakText = "–";
+    labelPosition(null);
     document.querySelector("input[name=lsSrc][value=" + cur.src + "]").checked = true;
     document.querySelector("input[name=lsSrc][value=master]").disabled = !hasMaster;
     renderMixer();
@@ -440,7 +526,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     $("lsScoreWrap").hidden = !song.score;
     $("lsExpand").hidden = !song.score;
     $("lsAlign").hidden = !ALIGN_UI || !song.score;
-    if (!song.score) return showInstruments("이 곡은 음원만 제공합니다.");
+    if (!song.score) return showInstruments();
     const original = service.local ? song.supplement || api("/nia/score/" + encodeURIComponent(song.score)) : service.score(song);
     Promise.all([
       Promise.resolve(original).then(doc => window.JGB_LISTEN_LANES.addGayageum(doc, gayageum[song.score])),
@@ -481,7 +567,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
 
   function scoreUnavailable() {
     laneControl.available(false);
-    showInstruments("정간보를 불러오지 못했습니다.");
+    showInstruments();
   }
 
   function useGuess() {
@@ -503,6 +589,23 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     tracks.forEach(function (n, i) { if (n !== "master" && !keep.has(n)) out.add(i); });
     return out;
   }
+  function labelTrack(row, name) {
+    const master = name === "master";
+    const label = master ? text("완성 음원", "Full mix") : nameOf(name);
+    const mute = row.querySelector(".mute"), solo = row.querySelector(".solo");
+    mute.title = text("음소거", "Mute");
+    mute.setAttribute("aria-label", text(label + " 음소거", "Mute " + label));
+    row.querySelector("input").setAttribute("aria-label", label + text(" 음량", " volume"));
+    if (master) row.querySelector(".nm").textContent = label;
+    else {
+      bilingual(row.querySelector(".nm"), name);
+      mute.textContent = mute.title;
+      solo.textContent = text("독주", "Solo");
+      solo.title = text("이 악기만 재생", "Play only this instrument");
+      solo.setAttribute("aria-label", text(name + " 독주", "Solo " + label));
+      labelPhoto(row.querySelector("a"), name, cur.song);
+    }
+  }
   function renderMixer() {
     const box = $("lsMixer");
     box.textContent = "";
@@ -515,24 +618,20 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
       row.className = "ls-track" + (isMaster ? " master" : "");
       row.style.setProperty("--ic", isMaster ? "#3a332c" : instColor(name));
       row.innerHTML = "<span class=\"nm\"></span><span class=\"mt\"><i></i></span>" +
-        "<button type=\"button\" class=\"mute\" title=\"음소거\">음소거</button>" +
-        (isMaster ? "" : "<button type=\"button\" class=\"solo\" title=\"이 악기만 재생\">독주</button>") +
-        "<input type=\"range\" min=\"0\" max=\"1\" step=\"0.05\" aria-label=\"음량\">";
-      row.querySelector(".nm").textContent = isMaster ? "완성 음원" : name;
+        "<button type=\"button\" class=\"mute\"></button>" +
+        (isMaster ? "" : "<button type=\"button\" class=\"solo\"></button>") +
+        "<input type=\"range\" min=\"0\" max=\"1\" step=\"0.05\">";
       const st = cur.mix[i];
       const mute = row.querySelector(".mute"), solo = row.querySelector(".solo"), vol = row.querySelector("input");
       if (isMaster) {
         mute.innerHTML = icon("vol");
-        mute.setAttribute("aria-label","완성 음원 음소거");
       } else {
-        mute.setAttribute("aria-label",name + " 음소거");
-        solo.setAttribute("aria-label",name + " 독주");
         const a = photoLink(name,cur.song);
         a.className = "instrument-link";
         row.append(a);
         row.style.order = String(Object.keys(art).indexOf(name));
       }
-      vol.setAttribute("aria-label",row.querySelector(".nm").textContent + " 음량");
+      labelTrack(row, name);
       vol.value = String(st.vol);
       mute.addEventListener("click", function () { st.mute = !st.mute; applyVolumes(); });
       if (solo) solo.addEventListener("click", function () { st.solo = !st.solo; applyVolumes(); });
@@ -657,7 +756,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
   function updatePlayBtn(playing) {
     const on = playing === undefined ? (cur && cur.player.playing) : playing;
     $("lsPlay").classList.toggle("on", !!on);
-    $("lsPlay").setAttribute("aria-label", on ? "일시정지" : "재생");
+    $("lsPlay").setAttribute("aria-label", on ? text("일시정지", "Pause") : text("재생", "Play"));
   }
   function togglePlay() {
     if (!cur) return;
@@ -666,7 +765,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     const player = cur.player;
     if (player.playing) player.pause();
     else player.play().catch(function (e) {
-      if (cur.player === player && e.name !== "AbortError") alert("음원 재생 오류 · " + e.message);
+      if (cur.player === player && e.name !== "AbortError") alert(text("음원 재생 오류 · " + e.message, audioError(e.message || "")));
     });
   }
   let seekDragging = false;
@@ -699,13 +798,24 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
   }
   // 정간보 쪽엔 칸을 칠하지 않고 **재생 막대**(jgb-embed-head)를 보낸다 — 정간 안 몫(frac)까지
   // 실어 보내므로 막대가 칸 단위로 뛰지 않고 위에서 아래로 흘러 내려간다.
-  let lastGakText = "";
+  const compactPosition = matchMedia("(max-width:600px)");
+  let lastGakText = "", currentSpot = null;
+  function labelPosition(sp) {
+    currentSpot = sp;
+    const full = sp ? text((sp.gak + 1) + "각 " + (sp.cell + 1) + "정간",
+                           "Gak " + (sp.gak + 1) + " · Cell " + (sp.cell + 1)) : "–";
+    const txt = sp && lang.en && compactPosition.matches ? (sp.gak + 1) + " · " + (sp.cell + 1) : full;
+    if (txt === lastGakText) return;
+    $("lsGak").textContent = lastGakText = txt;
+    $("lsGak").title = full;
+    $("lsGak").setAttribute("aria-label", full);
+  }
+  compactPosition.addEventListener("change", () => labelPosition(currentSpot));
   function showSpot(t, always) {
     if (!cur || !cur.beats) return;
     const pos = SYNC.posAt(t, cur.anchors, cur.beats, cur.anchors.length === 1 ? fallbackRate() : 0);
     const sp = pos == null ? null : SYNC.spotOfPos(pos, cur.beats);
-    const txt = sp ? (sp.gak + 1) + "각 " + (sp.cell + 1) + "정간" : "–";
-    if (txt !== lastGakText) { $("lsGak").textContent = txt; lastGakText = txt; }
+    labelPosition(sp);
     if (!frameReady || !cur.drawn) return;
     // 전주와 반복 사이에는 다음 시작 각, 끝 여운에는 마지막 각을 막대 없이 보여 준다.
     let preview, next;
@@ -820,9 +930,13 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     closeDrawer();
     document.body.classList.toggle("reading", on);
     $("lsExpand").setAttribute("aria-pressed", String(on));
-    $("lsExpand").title = on ? "기본 보기로 돌아가기" : "악보 집중 보기";
-    $("lsExpand").setAttribute("aria-label", $("lsExpand").title);
+    labelExpand();
     sendView();
+  }
+  function labelExpand() {
+    $("lsExpand").title = document.body.classList.contains("reading")
+      ? text("기본 보기로 돌아가기", "Exit expanded score") : text("악보 집중 보기", "Expand score");
+    $("lsExpand").setAttribute("aria-label", $("lsExpand").title);
   }
   $("lsExpand").onclick = () => setReading(!document.body.classList.contains("reading"));
   floatingList.addEventListener("change", refreshList);
@@ -974,6 +1088,26 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     else openSong("0005",true);
   });
 
+  // Relabel the live controls in place so playback, slider values, search and open drawers survive.
+  lang.onChange(() => {
+    introDescription();
+    labelList();
+    notice(lastNotice);
+    labelExpand();
+    updatePlayBtn();
+    if (!cur) {
+      document.title = text("고정 템포 · 합주 감상 · 우물사이", "Fixed tempo · Listen & Follow · Umulsai");
+      return;
+    }
+    labelTitle(cur.song);
+    labelPosition(currentSpot);
+    if (!loop) $("lsLoop").title = text("구간 반복", "Loop a passage");
+    for (const row of $("lsMixer").children) labelTrack(row, cur.tracks[row.dataset.i]);
+    guide();
+    arrangePanel();
+    if (!$("lsNoScore").hidden) labelVoices();
+  });
+
   // ---------- 시작 ----------
   const localParts = service.local ? import("./listen-yanggeum.js")
     .then(() => window.JGB_YANGGEUM.localCollection())
@@ -996,9 +1130,10 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
     $("lsGroups").innerHTML = "";
     const p = document.createElement("p");
     p.className = "ls-empty";
-    p.textContent = "곡 목록을 불러오지 못했습니다. 잠시 후 다시 시도하세요.";
+    p.dataset.failed = "true";
     $("lsWelcome").hidden = true;
     $("lsGroups").appendChild(p);
+    labelList();
     console.error(e);
   });
 })();

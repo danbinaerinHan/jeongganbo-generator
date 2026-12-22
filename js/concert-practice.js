@@ -18,8 +18,9 @@ function practicePanel(){
      ...col,pi:k,lane:lanes[k]?.[g],plainLanes:plainLanes[k]?.[g],cells:lines[k][g].split('|').map(x=>x.trim())
    }))}));
  });
- for(const col of pieces[0].cols)instrument.add(new Option(col.name+' 악보',col.name));
- if(playAlong&&measures.every(m=>m.parts.at(-1).extra))instrument.add(new Option('양금 · 연습용','양금'));
+ const partLabel=ko=>playAlong&&ko==='양금'?tr('양금 · 연습용','Yanggeum · Practice'):tr(ko+' 악보',nameOf(ko));
+ for(const col of pieces[0].cols)instrument.add(new Option(partLabel(col.name),col.name));
+ if(playAlong&&measures.every(m=>m.parts.at(-1).extra))instrument.add(new Option(partLabel('양금'),'양금'));
  const extraSelected=()=>playAlong&&instrument.value==='양금';
  const strips=Array.from({length:2},()=>{
    const strip=make('div','strip');
@@ -123,7 +124,7 @@ function practicePanel(){
      ?m.parts.filter(p=>p.name===instrument.value)
      :m.parts.filter(p=>!p.extra).map(p=>laneControl.visible?p:{...p,lane:p.plainLanes});
    const cap=make('span','cap');
-   cap.append(make('small','movement',pieces[m.i].name),make('b','',m.g+1+'각'),make('span','status'));
+   cap.append(make('small','movement',nameOf(pieces[m.i].name)),make('b','',lang.en&&instrument.value?String(m.g+1):gakLabel(m.g+1)),make('span','status'));
    const grid=make('span','grid'), paper=make('span','paper');
    const names=make('span','names'),notes=make('span','notes');
    const renderer=frame.contentWindow, ratio=renderer.jgbLaneRatio;
@@ -138,7 +139,7 @@ function practicePanel(){
    for(const p of selected){
      if(p.lane)names.append(make('i','lane'));
      const col=make('span','',p.name);
-     col.title=p.name;col.dataset.short=p.name[0];
+     col.lang='ko';col.title=tr(p.name,nameOf(p.name)+' · '+p.name);col.dataset.short=p.name[0];
      col.style.setProperty('--color',p.color);names.append(col);
    }
    for(let j=0;j<m.n;j++){
@@ -161,7 +162,8 @@ function practicePanel(){
    }
    paper.append(names,notes);grid.append(paper);el.replaceChildren(cap,grid);
    el.dataset.index=k;
-   el.setAttribute('aria-label',pieces[m.i].name+' '+(m.g+1)+'각으로 이동');
+   el.setAttribute('aria-label',tr(pieces[m.i].name+' '+(m.g+1)+'각으로 이동',
+     'Jump to '+nameOf(pieces[m.i].name)+', gak '+(m.g+1)));
    el.onclick=()=>{
      jump(cueTime(pieces[m.i],m.g));
      range();
@@ -197,7 +199,7 @@ function practicePanel(){
      el.classList.toggle('newPiece',m.i!==which&&m.g===0);
      el.setAttribute('aria-current',k===here?'step':'false');
      el.querySelector('.movement').hidden=m.i===which;
-     el.querySelector('.status').textContent=k===here?'현재':k===here+1?'다음':'';
+     el.querySelector('.status').textContent=k===here?tr('현재','Now'):k===here+1?tr('다음','Next'):'';
      if(k===here)activeNotes=el.querySelector('.notes');
    });
    const next=measures[slots.find(k=>k>here&&measures[k]?.i!==which)];
@@ -205,14 +207,16 @@ function practicePanel(){
    const take=instrument.value==='양금'&&window.JGB_LISTEN_API.local&&yg.recordingAt(title,gak,program.id);
    link.hidden=!take;
    if(take){
-     link.href='listen-audio.html?solo=양금&gak='+(take.gak+1)+'#'+take.num;
-     link.title='별도 녹음 · '+title+' '+(take.gak+1)+'각';
+     link.href=lang.url('listen-audio.html?solo=양금&gak='+(take.gak+1)+'#'+take.num);
+     link.title=tr('별도 녹음 · ','Separate recording · ')+nameOf(title)+' '+gakLabel(take.gak+1);
    }else link.removeAttribute('href');
-   $('tip').textContent=extraSelected()?'양금 연습용 악보 · 공연 편성표에는 양금이 명시되어 있지 않습니다.':
-     next?(program.chapters?'다음 장　':'다음 곡　')+pieces[next.i].name:
-     instrument.value?instrument.value+' 파트보　·　합주 음원 재생':
-     rolling?'각을 선택하면 해당 위치로 이동합니다.':
-     lines===1&&width===2?'홀수 각은 오른쪽에, 짝수 각은 왼쪽에 표시합니다.':'정간보는 오른쪽부터 읽습니다. 각을 선택하면 해당 위치로 이동합니다.';
+   $('tip').textContent=extraSelected()?tr('양금 연습용 악보 · 공연 편성표에는 양금이 명시되어 있지 않습니다.',
+     'Yanggeum practice part · The concert program does not list yanggeum.'):
+     next?tr(program.chapters?'다음 장　':'다음 곡　','Next · ')+nameOf(pieces[next.i].name):
+     instrument.value?nameOf(instrument.value)+tr(' 파트보　·　합주 음원 재생',' part · Ensemble audio'):
+     rolling?tr('각을 선택하면 해당 위치로 이동합니다.','Select a gak to jump to it.'):
+     lines===1&&width===2?tr('홀수 각은 오른쪽에, 짝수 각은 왼쪽에 표시합니다.','Odd-numbered gak appear on the right, even on the left.'):
+       tr('정간보는 오른쪽부터 읽습니다. 각을 선택하면 해당 위치로 이동합니다.','Read from right to left. Select a gak to jump to it.');
    fit();
  }
  function redraw(){
@@ -240,7 +244,7 @@ function practicePanel(){
  function range(){
    const n=pieces[which].beats.length;
    for(const select of [$('from'),$('to')]){
-     select.replaceChildren(...Array.from({length:n},(_,g)=>new Option((g+1)+'각',g)));
+     select.replaceChildren(...Array.from({length:n},(_,g)=>new Option(gakLabel(g+1),g)));
    }
    $('from').value=gak;
    $('to').value=Math.min(n-1,gak+3);
@@ -248,9 +252,32 @@ function practicePanel(){
    updateLabel();
  }
  function updateLabel(){
-   if(session)return;
-   const a=+$('from').value+1,b=+$('to').value+1;
-   $('startPractice').textContent=(a===b?a:a+'–'+b)+'각 연습';
+   const button=$('startPractice');
+   if(session?.counting&&session.left){
+     const count=session.left;
+     $('count').textContent=tr('예비박 ','Count-in ')+count;
+     button.textContent=tr('예비박 '+count+'　·　취소','Cancel ('+count+')');
+   }else if(session)button.textContent=tr('연습 정지','Stop');
+   else{
+     const a=+$('from').value+1,b=+$('to').value+1;
+     const span=a===b?String(a):a+'–'+b;
+     button.textContent=tr(span+'각 연습','Play '+span);
+   }
+ }
+ let currentNotice=['',''];
+ function notice(ko='',en=''){
+   currentNotice=[ko,en];
+   $('notice').textContent=tr(ko,en);
+ }
+ function localize(){
+   for(const option of instrument.options)if(option.value)option.textContent=partLabel(option.value);
+   for(const id of ['from','to']){
+     for(const option of $(id).options)option.textContent=gakLabel(+option.value+1);
+   }
+   notice(...currentNotice);
+   updateLabel();
+   previous=-1;
+   for(const el of buttons)delete el.dataset.index;
  }
  let lit=[];
  function display(spot,voices){
@@ -295,11 +322,11 @@ function practicePanel(){
    const rate=enabled?Number($('speed').value):1;
    if(player.getAvailablePlaybackRates().includes(rate)){
      expectedRate=rate;player.setPlaybackRate(rate);
-     $('notice').textContent='';
+     notice();
    }else{
      expectedRate=player.getPlaybackRate();
      $('speed').value=expectedRate;
-     $('notice').textContent='영상에서 지원하는 재생 속도를 적용했습니다.';
+     notice('영상에서 지원하는 재생 속도를 적용했습니다.','Using a playback speed supported by this video.');
    }
  }
  function updateAddress(){
@@ -327,10 +354,10 @@ function practicePanel(){
    speed();
    session={t,end,counting:$('lead').checked,seeking:true};
    $('startPractice').classList.add('playing');
-   $('startPractice').textContent='연습 정지';
+   updateLabel();
    const play=()=>{
      session.counting=false;session.requested=performance.now();$('count').textContent='';
-     $('startPractice').textContent='연습 정지';
+     updateLabel();
      held=false;pending=t;watchBuffering();player.seekTo(t,true);player.playVideo();
    };
    if(!session.counting){play();return}
@@ -340,8 +367,8 @@ function practicePanel(){
    let left=4;
    function cue(){
      if(!left){play();return}
-     $('count').textContent='예비박 '+left--;
-     $('startPractice').textContent='예비박 '+(left+1)+'　·　취소';
+     session.left=left--;
+     updateLabel();
      timer=setTimeout(cue,interval);
    }
    cue();
@@ -353,7 +380,7 @@ function practicePanel(){
      if(state!==1||Math.abs(t-session.t)>.65){
        if(performance.now()-session.requested<3000)return true;
        stop();pending=null;
-       $('notice').textContent='영상의 재생 위치를 확인하세요.';
+       notice('영상의 재생 위치를 확인하세요.','Check the playback position in the video.');
        return false;
      }
      session.seeking=false;
@@ -399,5 +426,5 @@ function practicePanel(){
    try{localStorage.setItem(followKey,size===1?'on':'off')}catch{}
    redraw();
  };
- return {display,redraw,stop,intercept,switchMode,speed,updateLabel,get enabled(){return enabled}};
+ return {display,redraw,stop,intercept,switchMode,speed,updateLabel,localize,get enabled(){return enabled}};
 }

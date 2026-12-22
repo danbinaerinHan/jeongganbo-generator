@@ -1,37 +1,40 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
+<script src="js/language.js?v=en1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>공연 영상 · 합주 감상 · 우물사이</title>
 <meta name="description" content="국립국악원 공연 영상과 정간보를 함께 제공합니다. 악기별 악보, 구간 반복, 재생 속도 조절을 지원합니다.">
 <link rel="stylesheet" href="css/styles.css?v=stage1">
 <link rel="stylesheet" href="css/listen.css?v=lanes1">
-<link rel="stylesheet" href="css/concert.css?v=stagehome1">
+<link rel="stylesheet" href="css/concert.css?v=en1">
 <link rel="stylesheet" href="css/concert-score.css?v=follow1">
 <link rel="stylesheet" href="css/concert-list.css?v=program2">
+<link rel="stylesheet" href="css/language.css?v=en1">
 </head>
 <body class="video initializing">
 <header id="topBar">
-<div id="brandBox"><a class="brand-home" href="index.html" aria-label="우물사이 첫 화면"><img id="brandLogo" hidden alt=""><div class="brand-txt"><h1 class="brand-word"></h1><span>합주 감상 · 공연 영상</span></div></a></div>
-<button type="button" class="program" id="program" aria-label="곡 목록 열기" aria-describedby="workName pieceName" aria-haspopup="dialog" aria-controls="programDialog">
+<div id="brandBox"><a class="brand-home" href="index.html" aria-label="우물사이 첫 화면" data-en-aria-label="Umulsai home"><img id="brandLogo" hidden alt=""><div class="brand-txt"><h1 class="brand-word"></h1><span data-en="Concert Videos">합주 감상 · 공연 영상</span></div></a></div>
+<button type="button" class="program" id="program" aria-label="곡 목록 열기" data-en-aria-label="Choose a concert" aria-describedby="workName pieceName" aria-haspopup="dialog" aria-controls="programDialog">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h10M3 19h10"/><path fill="currentColor" stroke="none" d="M16 11q0-1 1-.5l5.5 4q.8.6 0 1.2l-5.5 4q-1 .5-1-.6Z"/></svg>
-  <span class="program-caption">곡 목록</span>
+  <span class="program-caption" data-en="Concerts">곡 목록</span>
   <span class="program-current"><strong id="workName"></strong><small id="pieceName"></small></span>
 </button>
-<nav><div id="related"><a href="listen.html">감상 방식 선택</a>
-<a id="yangBook" href="#practice" rel="noopener" hidden>양금 악보</a><a href="listen-audio.html?mix=stems">고정 템포</a></div>
-<div class="ls-view" role="group" aria-label="감상과 연습"><button id="listenMode" aria-pressed="true" class="on">감상</button><button id="practiceMode" aria-pressed="false">연습</button></div>
+<nav><div id="related"><a href="listen.html" data-en="Listen &amp; Follow">감상 방식 선택</a>
+<a id="yangBook" href="#practice" rel="noopener" hidden data-en="Yanggeum score">양금 악보</a><a href="listen-audio.html?mix=stems" data-en="Instrument Mixer">고정 템포</a></div>
+<div class="ls-view" role="group" aria-label="감상과 연습" data-en-aria-label="Listen or practice"><button id="listenMode" aria-pressed="true" class="on" data-en="Listen">감상</button><button id="practiceMode" aria-pressed="false" data-en="Practice">연습</button></div>
 </nav>
+<button type="button" data-language-switch></button>
 </header>
 <script src="js/doc-brand.js?v=mark2"></script>
 <section id="concertLoad" role="status">
   <p id="concertStatus">공연 목록 불러오는 중…</p>
   <div id="concertFallback" hidden>
-    <button type="button" id="concertRetry">다시 시도</button>
-    <a href="concert.html">곡 목록</a>
-    <a href="listen.html">감상 방식 선택</a>
-    <a id="concertDirect" target="_blank" rel="noopener">유튜브에서 보기</a>
+    <button type="button" id="concertRetry" data-en="Retry">다시 시도</button>
+    <a href="concert.html" data-en="Concerts">곡 목록</a>
+    <a href="listen.html" data-en="Listen &amp; Follow">감상 방식 선택</a>
+    <a id="concertDirect" target="_blank" rel="noopener" data-en="Watch on YouTube">유튜브에서 보기</a>
   </div>
 </section>
 <div id="programHome" role="main" hidden>
@@ -40,17 +43,18 @@
       <h2 id="programTitle">공연 영상</h2>
       <label class="program-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
-        <input type="search" id="programSearch" placeholder="곡명·악기·연도" aria-label="곡명·악기·공연 연도 검색" aria-controls="programList" autocomplete="off" enterkeyhint="search">
+        <input type="search" id="programSearch" placeholder="곡명·악기·연도" data-en-placeholder="Title, instrument or year" aria-label="곡명·악기·공연 연도 검색" data-en-aria-label="Search by title, instrument or year" aria-controls="programList" autocomplete="off" enterkeyhint="search">
       </label>
-      <button type="button" id="closeProgram" aria-label="곡 목록 닫기" autofocus hidden>
+      <button type="button" data-language-switch></button>
+      <button type="button" id="closeProgram" aria-label="곡 목록 닫기" data-en-aria-label="Close concert list" autofocus hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
       </button>
     </div>
     <div class="program-results">
       <ul id="programList"></ul>
       <div id="programEmpty" hidden>
-        <p>검색 결과가 없습니다.</p>
-        <button type="button" id="clearProgramSearch">전체 목록 보기</button>
+        <p data-en="No matching concerts.">검색 결과가 없습니다.</p>
+        <button type="button" id="clearProgramSearch" data-en="Show all concerts">전체 목록 보기</button>
       </div>
     </div>
     <span id="programCount" role="status" class="program-sr"></span>
@@ -64,93 +68,94 @@
 <div class="film"><div id="yt"></div></div>
 <div class="quick">
  <div class="stepper">
-  <button id="back" aria-label="이전 각" title="이전 각" disabled><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button id="back" aria-label="이전 각" data-en-aria-label="Previous gak" title="이전 각" data-en-title="Previous gak" disabled><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
   <span id="number"></span>
-  <button id="next" aria-label="다음 각" title="다음 각" disabled><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  <button id="next" aria-label="다음 각" data-en-aria-label="Next gak" title="다음 각" data-en-title="Next gak" disabled><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
  </div>
  <button type="button" id="showTools" aria-haspopup="dialog" aria-controls="toolsDialog">
   <svg viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="6" r="2.4"/><circle cx="14" cy="17" r="2.4"/></svg>
-  <span class="listeningOnly">곡·구간</span><span class="practiceOnly">설정</span>
-  <span class="errorLabel">연결 확인</span>
+  <span class="listeningOnly" data-en="Sections">곡·구간</span><span class="practiceOnly" data-en="Settings">설정</span>
+  <span class="errorLabel" data-en="Video help">연결 확인</span>
  </button>
  <button class="practiceOnly" id="startPractice" disabled>선택 구간 연습</button>
 </div>
 <div id="toolsSlot">
 <div class="controls" id="controls">
 <div class="credit"><span>국립국악원 토요명품공연　2016. 4. 9.</span><a id="openVideo" href="https://www.youtube.com/watch?v=YYGyC1qnr78" target="_blank" rel="noopener">국립국악원 YouTube ↗</a></div>
-<p id="msg" role="status" hidden></p><button id="retry" hidden>선택 위치 다시 연결</button> <button id="startOver" hidden>영상 처음부터 연결</button>
+<p id="msg" role="status" hidden></p><button id="retry" hidden data-en="Retry from selection">선택 위치 다시 연결</button> <button id="startOver" hidden data-en="Restart video">영상 처음부터 연결</button>
 <b id="chaptersTitle">곡별 이동</b>
 <div id="chapters" role="group" aria-labelledby="chaptersTitle"></div>
-<div id="sections" role="group" aria-label="구간 이동" hidden></div>
-<section id="practiceTools" class="practiceOnly" aria-label="연습 설정">
+<div id="sections" role="group" aria-label="구간 이동" data-en-aria-label="Jump to a section" hidden></div>
+<section id="practiceTools" class="practiceOnly" aria-label="연습 설정" data-en-aria-label="Practice settings">
  <div class="setting">
-  <label>재생 속도 <select id="speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label>
-  <label><input type="checkbox" id="lead"> 예비박 4회</label>
+  <label><span data-en="Speed">재생 속도</span> <select id="speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label>
+  <label><input type="checkbox" id="lead"> <span data-en="4-beat count-in">예비박 4회</span></label>
  </div>
  <div class="setting">
-  <div class="range"><select id="from" aria-label="시작 각"></select> – <select id="to" aria-label="마지막 각"></select></div>
-  <label><input type="checkbox" id="loop"> 구간 반복</label>
+  <div class="range"><select id="from" aria-label="시작 각" data-en-aria-label="First gak"></select> – <select id="to" aria-label="마지막 각" data-en-aria-label="Last gak"></select></div>
+  <label><input type="checkbox" id="loop"> <span data-en="Loop">구간 반복</span></label>
  </div>
  <div class="setting" id="zoomSetting" hidden>
-  <label><input type="checkbox" id="largeNotes" aria-describedby="zoomHelp"> 작은 정간 확대</label>
-  <span id="zoomHelp">재생 위치에 따라 악보가 자동으로 이동합니다.</span>
+  <label><input type="checkbox" id="largeNotes" aria-describedby="zoomHelp"> <span data-en="Enlarge small cells">작은 정간 확대</span></label>
+  <span id="zoomHelp" data-en="The score scrolls with the music.">재생 위치에 따라 악보가 자동으로 이동합니다.</span>
  </div>
  <div id="notice" role="status"></div>
 </section>
-<details id="timingControls" hidden><summary>각 시작점 조정</summary>
-<p>각을 선택한 후 해당 각의 연주가 시작될 때 ‘지금 위치로 맞추기’를 누릅니다. 설정은 현재 브라우저에만 저장됩니다.</p>
-<div class="tune"><select aria-label="조정할 각" id="pick"></select><button id="mark" disabled>지금 위치로 맞추기</button><button id="clear" disabled>이 위치 초기화</button></div>
+<details id="timingControls" hidden><summary data-en="Adjust timing">각 시작점 조정</summary>
+<p data-en="Choose a gak and select “Set start here” as it begins. Changes are saved in this browser only.">각을 선택한 후 해당 각의 연주가 시작될 때 ‘지금 위치로 맞추기’를 누릅니다. 설정은 현재 브라우저에만 저장됩니다.</p>
+<div class="tune"><select aria-label="조정할 각" data-en-aria-label="Gak to adjust" id="pick"></select><button id="mark" disabled data-en="Set start here">지금 위치로 맞추기</button><button id="clear" disabled data-en="Reset start">이 위치 초기화</button></div>
 <p id="info" role="status"></p></details>
-<details class="sources"><summary>연주와 정간보 출처</summary>
-<p id="concertArchive">국립국악원 정악단 · <a href="https://archive.gugak.go.kr/portal/detail/searchAudioDetail?clipid=27020&amp;recording_type_code=A&amp;system_id=AA" target="_blank" rel="noopener">국악아카이브 공연 기록 A023451 ↗</a></p>
+<details class="sources"><summary data-en="Performance and score credits">연주와 정간보 출처</summary>
+<p id="concertArchive"><span data-en="National Gugak Center Court Music Orchestra">국립국악원 정악단</span> · <a href="https://archive.gugak.go.kr/portal/detail/searchAudioDetail?clipid=27020&amp;recording_type_code=A&amp;system_id=AA" target="_blank" rel="noopener" data-en="Gugak Archive · A023451 ↗">국악아카이브 공연 기록 A023451 ↗</a></p>
 <p id="programNote" hidden></p>
-<p id="voiceGuide" hidden>총보의 화살표는 합주 위치를, 색상은 악기별 연주 위치를 표시합니다. 쉼표 구간에는 해당 악기의 색상이 표시되지 않습니다.</p>
+<p id="voiceGuide" hidden data-en="The arrows mark the ensemble’s position. Each color follows one instrument and disappears during rests.">총보의 화살표는 합주 위치를, 색상은 악기별 연주 위치를 표시합니다. 쉼표 구간에는 해당 악기의 색상이 표시되지 않습니다.</p>
 <p id="scoreCredit">국립국악원 정악보 · 우물사이 편집</p>
 <p>Kim, Han, Jeong &amp; Valero-Mas, <i>On the Automatic Recognition of Jeongganbo Music Notation</i> (2025) · Han et al., <i>Six Dragons Fly Again</i> (2026) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
-<p><a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 이용약관</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a></p>
+<p><a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener" data-en="YouTube Terms of Service">YouTube 이용약관</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" data-en="Google Privacy Policy">Google 개인정보처리방침</a></p>
 </details>
 </div>
 </div>
 </article>
 <aside><div class="bar"><div class="position"><b id="pos">정간보 불러오는 중</b><span id="clock"></span><span id="voiceState" hidden></span></div>
-<button type="button" class="ls-bows" id="lsBows" aria-pressed="false" hidden>곁줄</button>
-<div class="ls-view listeningOnly" role="group" aria-label="악보 보기">
- <button data-mode="focus" aria-label="각별 확대" aria-pressed="true" class="on">각별<span> 확대</span></button>
- <button data-mode="follow" aria-pressed="false" title="악보를 키워 재생 위치에 맞춰 아래로 이동합니다">따라보기</button>
- <button data-mode="sheet" aria-label="악보 전체" aria-pressed="false"><span>악보 </span>전체</button>
+<button type="button" class="ls-bows" id="lsBows" aria-pressed="false" hidden data-en="Lanes">곁줄</button>
+<div class="ls-view listeningOnly" role="group" aria-label="악보 보기" data-en-aria-label="Score view">
+ <button data-mode="focus" aria-label="각별 확대" data-en-aria-label="Focus on one gak" aria-pressed="true" class="on"><span class="long-ko">각별<span> 확대</span></span><span class="only-en">Focus</span></button>
+ <button data-mode="follow" aria-pressed="false" title="악보를 키워 재생 위치에 맞춰 아래로 이동합니다" data-en-title="Enlarge the score and scroll with the music" data-en="Follow">따라보기</button>
+ <button data-mode="sheet" aria-label="악보 전체" data-en-aria-label="Full score" aria-pressed="false"><span class="long-ko"><span>악보 </span>전체</span><span class="only-en">Full<span> score</span></span></button>
 </div>
 <div class="practiceOnly viewTools">
- <select id="instrument" aria-label="악보에 표시할 악기"><option value="">합주 총보</option></select>
- <div class="ls-view" id="ensembleLayout" role="group" aria-label="총보 배열">
-   <button data-count="2" aria-pressed="false">2각</button><button data-count="4" class="on" aria-pressed="true">4각</button>
-   <button data-count="1" aria-pressed="false" title="악보를 키워 재생 위치에 맞춰 아래로 이동합니다">따라보기</button>
+ <select id="instrument" aria-label="악보에 표시할 악기" data-en-aria-label="Choose a part"><option value="" data-en="Full score">합주 총보</option></select>
+ <div class="ls-view" id="ensembleLayout" role="group" aria-label="총보 배열" data-en-aria-label="Full score layout">
+   <button data-count="2" aria-pressed="false" data-en="2 gak">2각</button><button data-count="4" class="on" aria-pressed="true" data-en="4 gak">4각</button>
+   <button data-count="1" aria-pressed="false" title="악보를 키워 재생 위치에 맞춰 아래로 이동합니다" data-en-title="Enlarge the score and scroll with the music" data-en="Follow">따라보기</button>
  </div>
- <select id="grouping" aria-label="파트보 배열" hidden>
-   <option value="1">따라보기</option>
-   <option value="2">2각 번갈아 보기</option><option value="4">4각 한 줄</option><option value="8" selected>8각 한 줄</option>
-   <option value="4x2">4각씩 두 줄</option><option value="2x2">2각씩 두 줄</option>
+ <select id="grouping" aria-label="파트보 배열" data-en-aria-label="Part layout" hidden>
+   <option value="1" data-en="Follow">따라보기</option>
+   <option value="2" data-en="Alternate 2">2각 번갈아 보기</option><option value="4" data-en="4 per row">4각 한 줄</option><option value="8" selected data-en="8 per row">8각 한 줄</option>
+   <option value="4x2" data-en="2 rows of 4">4각씩 두 줄</option><option value="2x2" data-en="2 rows of 2">2각씩 두 줄</option>
  </select>
 </div></div>
-<div id="board" class="practiceOnly" aria-label="연습 정간보"></div>
-<div class="practiceOnly foot"><span id="tip">정간보는 오른쪽부터 읽습니다. 각을 선택하면 해당 위치로 이동합니다.</span><a id="yangRecording" hidden>해당 각 양금 독주 →</a><b id="count" aria-live="polite"></b></div>
+<div id="board" class="practiceOnly" aria-label="연습 정간보" data-en-aria-label="Practice score"></div>
+<div class="practiceOnly foot"><span id="tip">정간보는 오른쪽부터 읽습니다. 각을 선택하면 해당 위치로 이동합니다.</span><a id="yangRecording" hidden data-en="Yanggeum solo →">해당 각 양금 독주 →</a><b id="count" aria-live="polite"></b></div>
 <iframe id="score" title="천년만세 정간보"></iframe>
 </aside>
 </main>
 <dialog id="toolsDialog" aria-labelledby="toolsTitle">
  <div class="sheet-heading">
-  <h2 id="toolsTitle"><span class="listeningOnly">곡과 구간</span><span class="practiceOnly">구간과 연습 설정</span></h2>
-  <button type="button" id="closeTools" autofocus>완료</button>
+  <h2 id="toolsTitle"><span class="listeningOnly" data-en="Pieces and sections">곡과 구간</span><span class="practiceOnly" data-en="Practice settings">구간과 연습 설정</span></h2>
+  <button type="button" data-language-switch></button>
+  <button type="button" id="closeTools" autofocus data-en="Done">완료</button>
  </div>
  <div id="toolsContent"></div>
 </dialog>
 <script src="js/listen-service.js?v=lanes1"></script>
 <script src="js/listen-sync.js"></script>
 <script src="js/listen-yanggeum.js"></script>
-<script src="js/listen-bows.js?v=lanes1"></script>
+<script src="js/listen-bows.js?v=en1"></script>
 <script src="js/concert-voices.js"></script>
-<script src="js/concert-catalog.js?v=program2"></script>
-<script src="js/concert-list.js?v=program2"></script>
-<script src="js/concert-practice.js?v=follow1"></script>
-<script src="js/concert-load.js?v=follow1"></script>
+<script src="js/concert-catalog.js?v=en1"></script>
+<script src="js/concert-list.js?v=en1"></script>
+<script src="js/concert-practice.js?v=en1"></script>
+<script src="js/concert-load.js?v=en1"></script>
 </body>
 </html>
