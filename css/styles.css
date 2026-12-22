@@ -2501,6 +2501,8 @@
   #tourFx .fx-sel { fill: rgba(91,141,239,.22); stroke: #3a6fd8; stroke-width: 1.5; opacity: 0;
     transition: opacity .2s ease, height .22s ease; }
   #tourFx .fx-sel.on { opacity: 1; }
+  #tourFx .fx-loop { fill: rgba(33,151,118,.16); stroke: #147d67; }
+  #tourFx .fx-playing { fill: rgba(255,113,77,.4); stroke: #c03a20; }
   #tourFx .fx-badge, #tourFx .fx-card { opacity: 0; transform: translateY(4px); transform-box: fill-box;
     transition: opacity .2s ease, transform .2s ease; }
   #tourFx .fx-badge.on, #tourFx .fx-card.on { opacity: 1; transform: none; }
@@ -2552,6 +2554,17 @@
   .tour-opt .to-main small { font-size: 12.5px; color: var(--muted); word-break: keep-all; }
   .tour-opt .to-n { flex: 0 0 auto; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
   .tour-opt-plain { justify-content: center; font-size: 13.5px; color: var(--muted); padding: 10px 14px; }
+  .tour-shortcuts { display: grid; grid-column: 1 / -1; margin-top: 16px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .tour-shortcuts::before { content: "기능별 바로 보기"; margin: 6px 0 4px; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .tour-shortcuts button { display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 3px; text-align: left; font: inherit; font-size: 13px; font-weight: 600;
+    color: var(--ink); background: transparent; border: none; cursor: pointer; }
+  .tour-shortcuts button::after { content: "›"; font-size: 17px; line-height: 1; color: var(--accent); }
+  .tour-shortcuts button:hover { color: var(--accent); background: var(--soft); }
+  @media (min-width: 861px) and (max-height: 780px) {
+    #tourCard.tour-panel .tour-opt { padding-block: 8px; }
+    .tour-shortcuts { margin-top: 8px; }
+  }
   /* 카드가 차례로 떠오른다 — 한꺼번에 '툭' 깔리지 않게 */
   #tourCard.tour-panel .tour-opt { animation: tbIn .4s cubic-bezier(.2,.7,.2,1) both; }
   #tourCard.tour-panel .tour-opt:nth-of-type(2) { animation-delay: .05s; }
@@ -2561,6 +2574,7 @@
     #tourLayer { --tour-in-x: 0px; --tour-in-y: 28px; }
     body.tour-active #tourCard h4 { font-size: 18px; margin: 4px 0 10px; }
     /* 장 고르기 — 아래 띠에선 두 줄 두 칸으로 넷이 한눈에 */
+    body.tour-active #tourCard.tour-panel { height: auto; max-height: min(92dvh, 720px); }
     #tourCard.tour-panel #tourBody { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     #tourCard.tour-panel .tour-panel-sub { grid-column: 1 / -1; margin: -4px 0 4px; }
     #tourCard.tour-panel .tour-opt { margin: 0; padding: 10px 12px; }
@@ -2584,7 +2598,7 @@
   @media (max-width: 600px) {
     body.tour-active { padding-bottom: 0; }
     body.tour-active #tourCard {
-      inset: auto 6px 6px 6px; height: auto; max-height: min(54dvh, 460px);
+      inset: auto 6px 6px 6px; height: auto; max-height: min(54dvh, 460px, var(--tour-room, 460px));
       padding: 14px 16px; border-radius: 10px;
       transition: top .25s ease, bottom .25s ease;
     }
@@ -2726,6 +2740,17 @@
   #helpModal .help-head, #helpModal .help-foot { background: var(--panel); }
   #helpModal .help-tab { border-radius: 6px; }
   #helpModal .help-tab.active { background: var(--panel); box-shadow: inset 2px 0 0 var(--accent), 0 1px 2px rgba(0,0,0,.04); }
+  @media (max-width: 600px) {
+    #helpModal .help-body { flex-direction: column; }
+    #helpModal .help-tabs { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 5px; border-right: none; border-bottom: 1px solid var(--line); }
+    #helpModal .help-tab { text-align: center; padding: 8px 1px; min-height: 36px; word-break: keep-all; }
+    #helpModal .help-tab.active { box-shadow: inset 0 -2px var(--accent); }
+    #helpModal .help-panes { min-height: 0; }
+    #helpModal .help-pane { padding: 14px; }
+    #helpModal .help-pane td, #helpModal .help-pane th { padding: 5px 4px; }
+    .tour-shortcuts { margin-top: 4px; }
+  }
   /* 다섯 이름은 같은 두 줄 높이에 놓고, 단어 중간에서는 줄바꿈하지 않는다. */
   body.ribbon-left #paletteTabs .ribbon-btn { height: 68px; padding-top: 5px; padding-bottom: 5px; }
   body.ribbon-left #paletteTabs .ribbon-btn .palette-tab-label {

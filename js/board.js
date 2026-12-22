@@ -454,20 +454,22 @@
   function faqTerms(q) {
     return String(q || "").toLowerCase().split(/[\s,.?!·]+/).filter(Boolean);
   }
-  // 낱말 하나가 걸리나 — 조사가 붙은 말('가사를'·'빨간색으로')도 걸리게 끝 글자를 두 자까지
-  // 떼어 본다. 두 글자보다 짧게는 안 줄인다('가'만 남으면 어디에나 걸린다).
-  function faqHit(hay, t) {
-    for (let k = 0; k <= 2 && t.length - k >= 2; k++) {
-      if (hay.indexOf(t.slice(0, t.length - k)) >= 0) return true;
+  // ‘각 번호’의 ‘각’처럼 한 글자도 그대로 찾는다. 조사가 붙은 말은 끝을 두 자까지
+  // 줄이되 한 글자만 남기지 않는다. 목록 필터와 강조가 같은 부분을 찾도록 일치한 말을 반환한다.
+  function faqMatch(hay, t) {
+    if (hay.includes(t)) return t;
+    for (let k = 1; k <= 2 && t.length - k >= 2; k++) {
+      const word = t.slice(0, t.length - k);
+      if (hay.includes(word)) return word;
     }
-    return false;
+    return "";
   }
 
   function filterFaq() {
     const terms = faqTerms($("bdFaqSearch").value);
     let shown = 0;
     FAQ_ITEMS.forEach(function (d, i) {
-      const ok = terms.every(function (t) { return faqHit(FAQ_HAY[i], t); });
+      const ok = terms.every(function (t) { return faqMatch(FAQ_HAY[i], t); });
       d.hidden = !ok;
       if (ok) shown++;
     });
@@ -492,12 +494,10 @@
     const lower = text.toLowerCase();
     const hit = new Array(text.length).fill(false);
     terms.forEach(function (t) {
-      for (let k = 0; k <= 2 && t.length - k >= 2; k++) {
-        const w = t.slice(0, t.length - k);
-        let at = lower.indexOf(w);
-        if (at < 0) continue;
-        while (at >= 0) { for (let x = at; x < at + w.length; x++) hit[x] = true; at = lower.indexOf(w, at + 1); }
-        break;
+      const word = faqMatch(lower, t);
+      if (!word) return;
+      for (let at = lower.indexOf(word); at >= 0; at = lower.indexOf(word, at + 1)) {
+        for (let x = at; x < at + word.length; x++) hit[x] = true;
       }
     });
     // 글자는 span 하나 안에 담는다 — summary가 격자(번호 | 질문 | 표시)라, 조각이 맨몸으로 들어가면
@@ -606,7 +606,7 @@
     if (!terms.length) return [];
     return FAQ_ITEMS.map(function (d, i) {
       const n = terms.reduce(function (sum, t) {
-        return sum + (faqHit(FAQ_HEAD[i], t) ? 3 : faqHit(FAQ_HAY[i], t) ? 1 : 0);
+        return sum + (faqMatch(FAQ_HEAD[i], t) ? 3 : faqMatch(FAQ_HAY[i], t) ? 1 : 0);
       }, 0);
       return { d: d, n: n };
     }).filter(function (x) { return x.n >= 3; })
