@@ -99,19 +99,30 @@ async function check(p) {
   await p.tap('#hmWrite');
   await p.waitForSelector('#hmEditTitle');
   assert.ok(!await p.isVisible('#hmListen'));
-  assert.deepEqual(await menu('.hm-edit .hm-door'),['editor.html','percussion.html']);
+  const homeMark = async () => p.locator('.choose .brand-home').evaluate(a=>{
+    const logo=a.querySelector('img'), word=a.querySelector('.brand-word svg');
+    const {x,y,width,height}=a.getBoundingClientRect();
+    if(!logo.naturalWidth || !logo.offsetWidth || !word.getBoundingClientRect().width || x>innerWidth*.1 || y>24)
+      throw Error('Expected visible top-left home logo');
+    return [x,y,width,height];
+  });
+  const editMarks = [];
+  assert.deepEqual(await menu('.hm-edit .choice'),['editor.html','percussion.html']);
   for(const size of sizes){
     await resize(size);
-    await geometry('.hm-edit .hm-door','.hm-edit .brand-title svg','.hm-return');
+    editMarks.push(await homeMark());
+    await geometry('.hm-edit .choice','.hm-edit .brand-title svg','.hm-edit .hm-stamp > svg','.hm-edit .action','.hm-edit .brand-home');
   }
   await resize(phone);
-  await p.tap('.hm-return');
+  await p.tap('.hm-edit .brand-home');
+  await p.waitForSelector('#hmWrite');
   await p.tap('#hmListen');
   await p.waitForSelector('.choice');
   assert.deepEqual(await menu('.choice'),['concert.html','listen-audio.html?mix=stems']);
-  for (const size of sizes) {
+  for (const [i,size] of sizes.entries()) {
     await resize(size);
-    await geometry('.choice.concert','.choice.stems','.choice .action','.choose main .brand-title svg');
+    assert.deepEqual(await homeMark(),editMarks[i]);
+    await geometry('.brand-home','.choice.concert','.choice.stems','.choice .action','.choose main .brand-title svg');
     await p.locator('.choice .preview img').evaluateAll(async previews=>{
       await Promise.all(previews.map(img=>img.decode()));
       for (const img of previews) {
@@ -122,6 +133,9 @@ async function check(p) {
     });
   }
   await resize(phone);
+  await p.tap('.listen .brand-home');
+  await p.waitForSelector('#hmWrite');
+  await p.tap('#hmListen');
   await p.tap('.choice.stems');
   await p.waitForSelector('#lsArt svg');
   assert.ok(await p.isChecked('input[name=lsSrc][value=stems]'));

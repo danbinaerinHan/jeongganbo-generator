@@ -1,14 +1,26 @@
-/* 합주 감상. 두 카드에서 용도와 연습 방법을 같은 순서로 보여 준다. */
-body.listen.choose {
+/* 정간보 편집과 합주 감상의 공통 상단바·제목·선택 카드 */
+body.listen.choose,body.home:target {
   height:auto; min-height:100vh; min-height:100svh; overflow:auto; background:var(--panel);
-  -webkit-user-select:text; user-select:text; word-break:keep-all;
+  -webkit-text-size-adjust:100%; -webkit-user-select:text; user-select:text; word-break:keep-all;
+  --safe-bottom:env(safe-area-inset-bottom,0px); --panel:#fff;
+  --ink:#202c29; --muted:#626c68; --accent:#19544b; --accent-tint:#e4efea; --bronze:#815828;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);
 }
-body.listen.choose:not(.dark,.theme-celadon,.theme-crystal) { --panel:#fff }
-body.choose #topBar { justify-content:space-between; border:0; padding:14px max(24px,4vw) }
+body.listen.choose.dark,body.home.dark:target {
+  --ink:#f3f2ec; --muted:#c0c5be; --accent:#99dbca; --accent-tint:#28473f; --bronze:#dfb575; --panel:#202825;
+}
+.choose #brandBox { flex:none; margin:0; padding:0 }
+.choose #brandBox .brand-home { min-height:42px }
+.choose #brandBox img { height:30px }
+@media(max-width:720px), (max-height:540px) {
+  .choose #brandBox img { height:23px }
+  .choose #brandBox .brand-home { gap:6px }
+}
+.choose #topBar { position:sticky; top:0; z-index:2; justify-content:space-between; flex-wrap:nowrap; gap:8px; border:0; padding:14px max(24px,4vw) }
 .choose #brandBox .brand-word { display:block; margin:0; line-height:0 }
 .choose #brandBox .brand-word svg { height:17px; width:auto }
 .choose nav { display:flex; align-items:center; gap:clamp(16px,2.4vw,34px) }
-.choose a { text-decoration:none; color:inherit; -webkit-tap-highlight-color:transparent }
+.choose a { touch-action:manipulation; text-decoration:none; color:inherit; -webkit-tap-highlight-color:transparent }
 .choose nav a { display:flex; align-items:center; min-height:42px; font-size:.9375rem; color:var(--muted) }
 .choose nav a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:4px }
 .choose a:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
@@ -22,21 +34,21 @@ body.choose #topBar { justify-content:space-between; border:0; padding:14px max(
   --scene-tone:url(#ensembleWash) saturate(.74) contrast(1.15);
 }
 /* 같은 장면의 왼쪽과 오른쪽을 한 번만 내려받아 제목 양옆에 나눠 표시한다. */
-.choose h1::before,.choose h1::after {
+.listen.choose h1::before,.listen.choose h1::after {
   content:""; position:absolute; pointer-events:none; top:50%; transform:translateY(-50%);
   width:var(--scene-width); aspect-ratio:528/350;
   background:url("../assets/brand/joseon/giyeong.webp") no-repeat left center / 200% 100%;
   mask-image:radial-gradient(ellipse 52% 51%,#000 51%,transparent 97%);
   filter:var(--scene-tone); opacity:.9; mix-blend-mode:multiply;
 }
-.choose h1::before { left:max(0px,22% - var(--scene-width)/2) }
-.choose h1::after { right:max(0px,22% - var(--scene-width)/2); background-position:right center }
+.listen.choose h1::before { left:max(0px,22% - var(--scene-width)/2) }
+.listen.choose h1::after { right:max(0px,22% - var(--scene-width)/2); background-position:right center }
 .choose.dark h1::before,.choose.dark h1::after {
   filter:var(--scene-tone) invert(1) hue-rotate(180deg) saturate(.66); mix-blend-mode:screen; opacity:.7;
 }
 .listen-credit {
-  padding:6px 12px max(16px,var(--safe-bottom)); font-size:.8125rem; text-align:center;
-  color:var(--muted); line-height:1.5; text-wrap:balance;
+  padding-inline:12px; font-size:.8125rem; text-align:center;
+  color:var(--muted); line-height:32px; text-wrap:balance;
 }
 .choose .listen-credit a { text-decoration:underline; text-underline-offset:3px }
 .choose .listen-credit a:hover { color:var(--ink) }
@@ -46,17 +58,18 @@ body.choose #topBar { justify-content:space-between; border:0; padding:14px max(
   box-shadow:0 2px 5px rgb(33 41 36/.025),0 9px 24px rgb(33 41 36/.045); overflow:hidden;
   transition:border-color .17s,box-shadow .17s,transform .17s;
 }
-.concert { --tone:var(--accent); --tint:var(--accent-tint) }
-.stems { --tone:var(--bronze); --tint:color-mix(in srgb,var(--bronze) 10%,var(--panel)) }
+.concert,.melody { --tone:var(--accent); --tint:var(--accent-tint) }
+.stems,.rhythm { --tone:var(--bronze); --tint:color-mix(in srgb,var(--bronze) 10%,var(--panel)) }
 .preview {
   display:grid; place-items:center; color:var(--tone); background:linear-gradient(color-mix(in srgb,var(--tint) 37%,transparent),transparent);
   padding:clamp(19px,3vh,30px) 14px 0; height:clamp(145px,20vh,184px);
 }
 .preview img { width:100%; height:100%; min-width:0; min-height:0; display:block; object-fit:contain; max-width:min(300px,96%); color-scheme:light }
 body.dark .preview img { color-scheme:dark }
-.details { flex:1; display:flex; flex-direction:column; padding:26px clamp(22px,3vw,36px) 30px }
-.details h2 { margin:0; font-size:1.75rem; line-height:1.35 }
+.details { min-width:0; flex:1; display:flex; flex-direction:column; padding:26px clamp(22px,3vw,36px) 30px }
+.details h2 { display:flex; align-items:center; min-height:1.15em; gap:8px; margin:0; font-size:1.75rem; line-height:1.35 }
 .details p { font-size:1.0625rem; line-height:1.65; color:var(--muted); margin:6px 0 24px; letter-spacing:-.018em; text-wrap:balance }
+.details p:not(.when) { max-width:22em }
 .details .when { color:var(--tone); font-weight:650; margin:16px 0 0 }
 .action {
   display:flex; justify-content:center; align-items:center; margin-top:auto; gap:8px; border-radius:10px; min-height:48px; padding:12px 14px;
@@ -75,7 +88,7 @@ body.dark .preview img { color-scheme:dark }
   .details p { font-size:1rem }
 }
 @media(max-height:760px) and (min-width:701px) {
-  body.choose #topBar { padding-block:8px; min-height:54px }
+  .choose #topBar { padding-block:8px; min-height:54px }
   .choose main { padding-block:4.5svh 15px }
   .preview { height:128px; padding:12px 12px 0 }
   .choose h1 { margin-bottom:5.5svh; --scene-width:min(28%,21svh) }
@@ -84,15 +97,15 @@ body.dark .preview img { color-scheme:dark }
   .details .when { margin-top:10px }
 }
 @media(max-width:700px) {
-  body.choose #topBar { padding:6px 18px }
+  .choose #topBar { padding:6px 18px }
   .choose #brandBox .brand-word svg { height:15px }
   .choose nav { gap:14px }
   .choose nav a { font-size:.875rem }
   .choose nav a:first-child { display:none }
   .choose main { width:min(100%,510px); padding:22px 16px 16px }
   .choose h1 { font-size:2rem; margin-bottom:24px; --scene-width:min(50% - 2.4em,126px) }
-  .choose h1::before { left:0 }
-  .choose h1::after { right:0 }
+  .listen.choose h1::before { left:0 }
+  .listen.choose h1::after { right:0 }
   .listen-credit { font-size:.75rem }
   .choices { grid-template-columns:minmax(0,1fr) }
   .choice { display:grid; position:relative; border-radius:16px }
@@ -105,7 +118,7 @@ body.dark .preview img { color-scheme:dark }
 }
 @media(max-width:365px){
   .choose main { padding:12px }
-  body.choose #topBar { padding-inline:12px }
+  .choose #topBar { padding-inline:12px }
   .choose nav { gap:10px }
   .details { padding-inline:15px }
   .preview { right:10px; width:91px }
@@ -113,7 +126,7 @@ body.dark .preview img { color-scheme:dark }
 @media(max-width:700px) and (max-height:650px) {
   .choose main { padding-block:8px 5px }
   .choose h1 { font-size:1.75rem; margin-bottom:15px }
-  .choose h1::before,.choose h1::after { max-width:13svh }
+  .listen.choose h1::before,.listen.choose h1::after { max-width:13svh }
   .choices { gap:12px }
   .details { padding-block:12px }
   .details .when { margin-top:10px }
@@ -123,18 +136,18 @@ body.dark .preview img { color-scheme:dark }
 @media(max-width:549px) and (max-height:550px) {
   .choose main { padding-block:3px 5px }
   .choose h1 { font-size:1.5rem; margin-bottom:8px }
-  .choose h1::before,.choose h1::after { max-width:54px }
+  .listen.choose h1::before,.listen.choose h1::after { max-width:54px }
   .details { padding-block:10px }
   .details p { font-size:.9375rem; margin-block:2px 9px }
   .details .when { margin-top:7px }
   .preview { top:2px; height:42px }
 }
 @media(min-width:550px) and (max-height:560px) {
-  body.choose #topBar { padding:3px 18px; min-height:48px }
+  .choose #topBar { padding:3px 18px; min-height:48px }
   .choose main { width:min(100%,940px); padding:12px 16px 8px }
   .choose h1 { font-size:1.6rem; margin-bottom:14px; --scene-width:80px }
-  .choose h1::before { left:auto; right:calc(50% + 3.3em) }
-  .choose h1::after { right:auto; left:calc(50% + 3.3em) }
+  .listen.choose h1::before { left:auto; right:calc(50% + 3.3em) }
+  .listen.choose h1::after { right:auto; left:calc(50% + 3.3em) }
   .choices { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
   .choice { display:flex; position:relative; border-radius:14px }
   .preview { position:absolute; top:6px; right:12px; width:94px; height:40px; padding:0; background:none }
@@ -154,15 +167,20 @@ body.dark .preview img { color-scheme:dark }
 @media(prefers-reduced-motion:reduce) {
   .choice { transition:none; transform:none!important }
 }
+/* 편집기 선택. 카드마다 실제 악보 기호를 한 정간씩 표시한다. */
+.hm-edit h1 { outline:0 }
+.hm-edit .hm-stamp > svg { display:block; width:clamp(66px,9svh,86px); height:auto }
+.hm-edit .rhythm .hm-stamp { color:var(--sun) }
+#hmResume { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#hmResume:not([hidden]) + span { display:none }
+.listen-credit,.home:target .hm-foot { padding-block:4px max(12px,var(--safe-bottom)) }
 @media(max-height:650px) {
-  .listen-credit { padding-block:2px max(5px,var(--safe-bottom)); font-size:.72rem }
+  .listen-credit { font-size:.72rem }
+  .listen-credit,.home:target .hm-foot { padding-block:0 max(3px,var(--safe-bottom)) }
 }
-
 /* 화면이 좁거나 낮을 때는 제목 옆에 간결한 기호를 보인다. */
 @media(max-width:700px),(max-height:560px) {
+  .hm-edit .hm-stamp > svg { width:32px }
   .preview { width:70px; justify-items:end }
   .preview img { width:auto; max-width:100%; object-position:right center }
-}
-@media(min-width:701px) and (min-height:561px) {
-  .details p:not(.when) { max-width:22em }
 }

@@ -71,7 +71,7 @@ body.home [hidden] { display:none!important }
   word-break:keep-all; overflow-wrap:anywhere; text-wrap:pretty;
 }
 .hm-door .hm-desc { width:100%; margin-bottom:clamp(17px,2.8svh,30px); font-size:clamp(.9375rem,1.42vw,1.0625rem) }
-.hm-door::after,.hm-bar::after,.hm-return::before {
+.hm-door::after,.hm-bar::after {
   content:""; flex:none; display:block; width:26px; height:16px; background:var(--accent);
   clip-path:polygon(0 46%,88% 46%,64% 6%,69% 0,100% 50%,69% 100%,64% 94%,88% 54%,0 54%);
   transition:transform .2s ease;
@@ -86,39 +86,13 @@ body.home [hidden] { display:none!important }
 .hm-bar .hm-name { font-size:1.34rem; flex:none }
 .hm-bar .hm-desc { margin:0 0 0 8px; font-size:.98rem }
 .hm-bar::after { margin-left:auto }
-.hm-edit { display:none; position:relative; text-align:center; width:min(790px,var(--content)) }
-.home:target .hm-main>.hm-doors { display:none }
-.home:target .hm-edit { display:block }
-.home:target .hm-brand { padding-bottom:25px }
-.home:target .hm-scenery { display:none }
-.hm-edit h2 { display:flex; align-items:center; justify-content:center; font-size:1.55rem; min-height:1.35em; margin:0 0 24px; outline:0 }
-.hm-edit .hm-doors { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)) }
-/* 편집기의 황종과 장구 덩을 한 정간에 담는다. 공간이 좁으면 이름 왼쪽으로 옮긴다. */
-.hm-edit .hm-name { column-gap:10px }
-.hm-stamp { display:flex; align-items:center; color:var(--accent); flex:none }
-.hm-edit .hm-door[href="percussion.html"] .hm-stamp { color:var(--sun) }
-.hm-stamp > svg { display:block; width:1.16em; height:1.16em; margin:auto }
-/* 두 열로 나란히 배치할 때만 기호를 제목 위로 올린다. */
-@media (min-width:761px) and (min-height:681px) and ((height < 970px) or (aspect-ratio > 4/5)) {
-  .hm-edit .hm-door { padding-block:clamp(21px,3.4svh,33px) clamp(17px,3.15svh,30px) }
-  .hm-edit .hm-name { flex-wrap:wrap; justify-content:center; width:100%; row-gap:15px }
-  .hm-stamp { width:100% }
-  .hm-stamp > svg { width:45px; height:45px }
-}
-@media(max-width:470px), (max-height:600px) {
-  .hm-edit .hm-name { column-gap:7px }
-}
+.hm-edit,.home:target .hm-main { display:none }
+.home:target .hm-edit { display:flex; flex-direction:column; flex:1 0 auto }
 .hm-beta {
   display:inline-block; font:650 .69rem/1.5 -apple-system,sans-serif; color:var(--sun);
   background:color-mix(in srgb,var(--sun) 10%, transparent); padding:2px 6px; border-radius:4px;
   letter-spacing:.05em;
 }
-.hm-extra { color:var(--accent); margin:-8px 0 16px; font-size:.875rem; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.home .hm-return {
-  display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:6px 16px; margin-top:16px;
-  color:var(--muted); font-size:.9375rem; font-weight:550;
-}
-.hm-return::before { transform:rotate(180deg); width:18px; height:11px }
 .hm-foot {
   display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 18px;
   padding:12px 16px max(20px,env(safe-area-inset-bottom)); color:var(--muted);
@@ -135,7 +109,7 @@ body.home [hidden] { display:none!important }
   }
   .hm-door:hover::after,.hm-bar:hover::after { transform:translateX(4px) }
   .hm-door:hover .hm-name,.hm-bar:hover .hm-name { color:var(--accent) }
-  .hm-foot a:hover,.home .hm-return:hover { text-decoration:underline; text-underline-offset:4px; color:var(--ink) }
+  .hm-foot a:hover { text-decoration:underline; text-underline-offset:4px; color:var(--ink) }
   .home .hm-magpie-toggle:hover { opacity:1 }
 }
 .hm-door:active,.hm-bar:active {
@@ -152,7 +126,7 @@ body.home [hidden] { display:none!important }
   .hm-word { margin-top:9px }
   .hm-word svg { height:clamp(22px,6.5vw,28px) }
   .hm-scenery { height:min(40vw,123%); bottom:-5vw }
-  .hm-doors,.hm-edit .hm-doors { grid-template-columns:minmax(0,1fr); gap:13px }
+  .hm-doors { grid-template-columns:minmax(0,1fr); gap:13px }
   .hm-door,.hm-bar {
     display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center;
     gap:6px 16px; padding:clamp(16px,2.4svh,26px) clamp(18px,5.5vw,32px); text-align:left; border-radius:15px;
@@ -163,9 +137,6 @@ body.home [hidden] { display:none!important }
   .hm-bar > svg { display:none }
   .hm-bar .hm-desc { font-size:.875rem; text-wrap:balance }
   .hm-bar .hm-name { font-size:1.19rem }
-  .hm-edit { width:var(--content) }
-  .hm-edit h2 { margin-bottom:18px; font-size:1.3rem }
-  .hm-extra { margin:0; grid-column:1; font-size:.8125rem }
   .hm-foot { font-size:.75rem; gap:4px 12px; padding:10px 12px max(14px,env(safe-area-inset-bottom)) }
 }
 @media(min-width:761px) and (max-aspect-ratio:4/5) and (min-height:970px) {
@@ -200,19 +171,17 @@ body.home [hidden] { display:none!important }
 }
 @media(min-width:761px) and (max-height:680px) {
   body.home { --mark:clamp(70px,14svh,90px) }
-  .hm-brand,.home:target .hm-brand { padding-block:18px }
+  .hm-brand { padding-block:18px }
   .hm-doors { gap:14px }
   .hm-door { padding-block:20px }
   .hm-door .hm-desc { margin-block:7px 14px }
   .hm-bar { padding-block:12px }
-  .hm-edit h2 { margin-bottom:14px }
-  .home .hm-return { margin-top:7px }
   .hm-foot { padding-block:4px 9px }
 }
 @media(min-width:550px) and (max-height:500px), (min-width:550px) and (max-width:760px) and (max-height:680px) {
   body.home { --mark:54px; --pad:max(16px,env(safe-area-inset-left),env(safe-area-inset-right)); --content:min(930px,100% - var(--pad)*2) }
   .hm-main::after { flex:.25 0 4px }
-  .hm-brand,.home:target .hm-brand { flex-direction:row; gap:16px; padding:10px 0 14px }
+  .hm-brand { flex-direction:row; gap:16px; padding:10px 0 14px }
   .hm-word { margin:0 }
   .hm-word svg { height:22px }
   .hm-doors { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
@@ -222,18 +191,12 @@ body.home [hidden] { display:none!important }
   .hm-bar { display:flex; gap:12px; padding:9px 14px }
   .hm-door::after,.hm-bar::after { margin:auto 0 0; width:18px; height:11px }
   .hm-bar::after { margin:auto 0 auto auto }
-  .hm-edit { width:min(720px,var(--content)) }
-  .hm-edit .hm-doors { grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .hm-edit h2 { margin:0 0 8px; font-size:1.125rem }
-  .home .hm-return { margin-top:2px }
-  .hm-extra { margin:0; font-size:.8rem }
   .hm-foot { font-size:.75rem; gap:4px 16px; padding:3px 15px max(6px,env(safe-area-inset-bottom)) }
 }
 @media(min-width:550px) and (max-height:360px) {
   body.home { --mark:48px }
-  .hm-brand,.home:target .hm-brand { padding-block:5px 8px }
+  .hm-brand { padding-block:5px 8px }
   .hm-door,.hm-bar { padding-block:7px }
-  .home:target .hm-foot { padding:0 }
 }
 @media(prefers-reduced-motion:reduce) {
   .hm-door,.hm-door::after,.hm-bar,.hm-bar::after { transition:none; transform:none!important }

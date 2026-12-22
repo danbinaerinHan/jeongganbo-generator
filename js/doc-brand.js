@@ -5,7 +5,8 @@
 // 못 가져와도 글 읽기는 그대로다(이름 글씨만 안 보인다).
 (function () {
   "use strict";
-  fetch("editor.html").then(function (r) { return r.text(); }).then(function (h) {
+  // 편집·감상 선택 화면처럼 문패가 이미 있으면 화면 설정만 적용한다.
+  if (!document.querySelector(".brand-word svg")) fetch("editor.html").then(function (r) { return r.text(); }).then(function (h) {
     const doc = new DOMParser().parseFromString(h, "text/html");
     const img = doc.getElementById("brandLogo");
     const word = doc.getElementById("brandWord");
