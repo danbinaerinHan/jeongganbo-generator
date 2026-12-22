@@ -50,14 +50,14 @@ function sliceBalanced(src, from) {
   throw new Error("괄호가 안 닫혔습니다");
 }
 
-function takeFn(name) {
+export function takeFn(name) {
   const at = SRC.indexOf("\n  function " + name + "(");
   if (at < 0) throw new Error(`js/app.js에서 function ${name}을 못 찾았습니다`);
   return SRC.slice(at, sliceBalanced(SRC, SRC.indexOf("{", SRC.indexOf(")", at))));
 }
 
 // const NAME = { … } / [ … ] / new Set(…) / 한 줄짜리 식
-function takeConst(name) {
+export function takeConst(name) {
   const at = SRC.indexOf("\n  const " + name + " = ");
   if (at < 0) throw new Error(`js/app.js에서 const ${name}을 못 찾았습니다`);
   let open = SRC.indexOf("=", at) + 1;
@@ -102,7 +102,7 @@ export async function loadApp(names, fields, prelude) {
     const SYM_SND = SYM_REG.sound;
     const ORN_LIST = SYM_REG.ornList;
     const ORN_CAT = {}; ORN_LIST.forEach(function (o) { ORN_CAT[o.s] = o.c; });
-    const ORN_KO = {};
+    ${takeConst("ORN_KO")}
     ORN_LIST.forEach(function (o) { if (!(o.k in ORN_KO)) ORN_KO[o.k] = o.s; });
     let melodyFull = "";
     let lyricsFull = "";   // 활성 파트의 곁줄 작업 사본 — 오선보 가사 검사가 setLyrics로 채운다

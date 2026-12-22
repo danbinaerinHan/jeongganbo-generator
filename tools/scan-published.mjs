@@ -155,7 +155,8 @@ const ORN_CAT = {};
 const liveToks = (row) => tokenizeNotes(row).filter(app.fn("occupiesBeat"));
 const groupsOf = (row) => groupRowTokens(liveToks(row));
 // 붙임 시김새가 낀 그룹이 있으면 손대지 않는다(위 ★). 쉼표·이음은 ORN_CAT에 없어 그대로 다룬다.
-const hasOrn = (row) => groupsOf(row).some((g) => g.main.sym != null && ORN_CAT[g.main.sym]);
+const hasOrn = (row) => groupsOf(row).some((g) =>
+  (g.main.sym != null && ORN_CAT[g.main.sym]) || g.att.some(a => a.leading));
 
 // 한 분박(공백 없는 조각)을 그룹 경계에서 갈라 스페이스로 잇는다.
 // 앞에서부터 '그룹 하나가 되는 가장 긴 조각'을 떼는 식이라, 경계를 직접 세지 않는다.

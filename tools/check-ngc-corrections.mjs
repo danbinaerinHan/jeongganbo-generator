@@ -45,13 +45,67 @@ const app = await loadApp([
   const drawGlyph = (svg, tk, x, y, w) => svg.push({name: tk.base || tk.literal, x, y, w});
   const drawSymImage = (svg, name, x, y, w) => svg.push({name, x, y, w});
 `);
-function draw(text) {
+function drawAll(text) {
   const out = [];
   out.appendChild = t => out.push(t);
   app.fn("drawCell")(out, 0, 0, 100, text, 0, 0, 0);
+  return out;
+}
+function draw(text) {
+  const out = drawAll(text);
   return name => out.find(o => o.name === name);
 }
 const realize = t => app.fn("realizeMelody")(63, t, {});
+// 분박 첫머리의 떠이어표 두 개 모두 오른쪽에 붙여 쓴 것과 크기가 같다.
+const leading = "{떠이어표}청임청황 {떠이어표}청남{니나} 청임";
+const trailing = "청임{떠이어표}청황 청남{떠이어표}{니나} 청임";
+const rolls = text => drawAll(text).filter(o => o.name === "roll");
+const front = rolls(leading);
+assert.equal(front.length, 2);
+assert.deepEqual(front.map(o => o.w), rolls(trailing).map(o => o.w));
+assert.ok(front.every(o => o.x < 15 && o.w < draw(leading)("임").w));
+const primary = draw(leading);
+assert.ok(primary("roll").x + primary("roll").w/2 < primary("임").x - primary("임").w/2);
+assert.equal(primary("임").x,primary("남").x);
+assert.equal(primary("황").x,primary("nina-dur").x);
+assert.deepEqual(realize(leading), realize(trailing));
+assert.deepEqual(realize(leading).map(s => s.dur), [1/6,1/6,1/6,1/6,1/3]);
+assert.deepEqual(realize(leading).map(s => s.kind), Array(5).fill("note"));
+assert.deepEqual(realize(leading).map(s=>s.pre.length), [2,0,2,0,0]);
+assert.deepEqual(realize("{떠이어표} 청임").map(s => s.kind), ["rest","note"]);
+assert.deepEqual(realize("임{떠이어표}중 태"),realize("{떠이어표}임중 태"));
+assert.deepEqual(realize("{떠이어표}<청임 청황").map(s=>s.kind), ["rest","note","note"]);
+assert.deepEqual(realize("{떠이어표}임"),realize("임{떠이어표}"));
+assert.deepEqual(realize("[떠이어표]임"),realize("(떠이어표)임"));
+assert.deepEqual(realize("{떠이어표@75,3,-4}임"),realize("임{떠이어표}"));
+assert.deepEqual(realize("{흘림표}임 황").map(s=>s.kind),["rest","note","note"]);
+const beforeNote = draw("{떠이어표}청임 청황")("roll");
+assert.equal(beforeNote.w, draw("청임{떠이어표} 청황")("roll").w);
+assert.equal(draw("{떠이어표}")("roll").w, 30 * 1.06);
+const manual = draw("{떠이어표@75,3,-4}청임 청황")("roll");
+assert.equal(manual.w, beforeNote.w * 0.75);
+assert.equal(manual.x, beforeNote.x + 3);
+assert.equal(manual.y, beforeNote.y - 4);
+// 염불도드리 해금. 같은 각 직전 정간의 임을 반 정간 연장한다.
+app.fields.beats = "2";
+const h = realize("임{흘림표} | - 중{미는표}");
+assert.deepEqual(h.map(s => [s.kind, s.beat, s.dur]), [["note", 0, 1], ["hold", 1, .5], ["note", 1.5, .5]]);
+assert.deepEqual(h[2].seq, [68]);
+app.fields.beats = "1";
+// 피리 지공 표시는 태에 붙고, 작은 배임은 황의 앞꾸밈음이다.
+const piri = "배임 -태{3} 작은배임황{루러표}";
+const slots = realize(piri);
+assert.deepEqual(slots, realize(piri.replace("{3}", "{s03}")));
+assert.deepEqual(slots.map(s => s.dur), [1/3, 1/6, 1/6, 1/3]);
+assert.deepEqual(slots.map(s => s.seq), [[58], [], [65], [63]]);
+assert.deepEqual(slots.map(s => s.pre), [[], [], [], [58]]);
+assert.deepEqual(slots[2].syms, ["sigimsae-03"]);
+assert.deepEqual(slots[3].syms, ["between-up"]);
+assert.deepEqual(app.fn("realizeMelody")(63, piri, {plain:true})[3].pre, []);
+assert.equal(realize("작은청임황")[0].pre[0], 82);
+const low = draw("배임 -태{3} 작은배중황{루러표}");
+assert.ok(low("중").w < low("황").w && low("중").x < low("황").x && low("중").y < low("황").y);
+assert.ok(low("태").x < low("sigimsae-03").x && low("황").x < low("between-up").x);
 const notes = realize("태 - 임{노}");
 assert.deepEqual(notes.map(s => s.kind), ["note", "hold", "note", "note"]);
 assert.deepEqual(notes.flatMap(s => s.seq || []), [65, 70, 68]);

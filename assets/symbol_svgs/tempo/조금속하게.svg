@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 340">
-<text x="80" y="90" text-anchor="middle" font-family="'Apple SD Gothic Neo','Malgun Gothic',sans-serif" font-weight="700" font-size="90" fill="#000000">ㅈ</text>
-<circle cx="80" cy="170" r="9" fill="#000000"/>
-<text x="80" y="300" text-anchor="middle" font-family="'Apple SD Gothic Neo','Malgun Gothic',sans-serif" font-weight="700" font-size="90" fill="#000000">ㅅ</text>
+<g transform="translate(80 64)"><path d="M-32 -26H32M0 -26C0 1 -11 18 -33 26M0 -10Q5 13 33 26" fill="none" stroke="#000" stroke-width="13.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(80 276)"><path d="M0 -29C0 -2 -10 14 -34 26M0 -15Q4 12 34 26" fill="none" stroke="#000" stroke-width="13.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<circle cx="80" cy="170" r="11" fill="#000"/>
 </svg>

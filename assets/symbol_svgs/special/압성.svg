@@ -1,4 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 116" preserveAspectRatio="xMidYMid meet">
-  <title>가야금 압성</title>
-  <path fill="#000" d="M6 6H102L56 82L73 99L63 110L22 68L32 57L45 70L76 20H6Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 116">
+<path d="M6 13H89L47.5 80M27 60L69 103" fill="none" stroke="#000" stroke-width="13" stroke-linecap="butt" stroke-linejoin="miter"/>
 </svg>

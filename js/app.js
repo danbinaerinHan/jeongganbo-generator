@@ -673,6 +673,11 @@
     while (i < a.length) {
       const ch = a[i];
       if (ch === "|" || ch === "-" || ch === "<" || /\s/.test(ch)) { i += 1; continue; }
+      // '작은'은 같은 분박에 꾸밈음과 본음이 연달아 있을 때만 허용한다.
+      if (ch === "작" && a[i + 1] === "은" &&
+          tokenizeNotes(a.slice(i, i + 10).join(""))[0]?.grace) {
+        i += 2; continue;
+      }
       const ornClose = ORN_BRACKET_CLOSE[ch];
       if (ornClose) {   // {..}·[..]·(..) 시김새 이름 — 이름을 모르면 괄호째 표시, 짝이 없으면 여는 괄호만 표시
         let j = i + 1, name = "";
@@ -732,8 +737,8 @@
   //     "황 태"(상하 둘)  ○      "황태 황"(첫 분박이 좌우)  ○      "황태"(상하 없이 좌우)  ✗
   // 곧 **좌우로 놓으려면 스페이스가 적어도 한 번은 있어야 한다.**
   //
-  // ★ 시김새를 **음표 앞**에 쓰면 여기 걸린다(`{흘림표}황`). 앞에 쓰면 붙지 않고 제 칸을
-  //   열어 좌우 두 칸이 되기 때문이다(실측). 종류와 무관하게 시김새는 **음표 뒤**에 쓴다:
+  // 보통 붙임표는 음표 뒤에 쓴다. 예외로 분박 첫머리의 {떠이어표}청임은
+  //   청임 왼쪽에 붙고 자리를 나누지 않는다. 띄어 쓰면 각각 한 분박이다.
   //     중{흘림표} · 중{니레} · 중{퇴성} → 한 칸(붙음)      {흘림표}중 → 두 칸(갈림)
   //   홀로 선 시김새(`{니레}`)는 제 분박을 차지하는 독립 시김새라 한 칸이고 걸리지 않는다.
   //
@@ -2728,7 +2733,8 @@
   }
   const ATT_SYM_SCALE = SYM_REG.attScale;
   // 한글 이름 → 파일 stem (토큰을 한글로 쓰기 위함). 이름이 중복되면 먼저 나온 것 우선.
-  const ORN_KO = {};
+  // 피리정악보 17쪽의 지공 三. 기존 {s03}과 {3}은 같은 붙임표다.
+  const ORN_KO = { "3": "sigimsae-03" };
   ORN_LIST.forEach(function (o) { if (!(o.k in ORN_KO)) ORN_KO[o.k] = o.s; });
 
   // 시김새 추가 모드(직접 입력) — 붙임표(wo/both) 시김새에 숫자 단축키(1~9,0) 배정.
@@ -2818,12 +2824,15 @@
   // 재생(buildAudioEvents)이 같은 규칙을 공유해야 화면과 소리가 어긋나지 않는다.
   function groupRowTokens(toks) {
     const groups = [];
-    toks.forEach(function (tk) {
+    // 분박 첫머리의 떠이어표는 뒤 율명의 장식이다. 원문 순번과 조정값을 그대로 둔다.
+    const prefix = toks[0]?.leading && toks[1]?.base ? toks[0] : null;
+    for (let i = prefix ? 1 : 0; i < toks.length; i++) {
+      const tk = toks[i];
       const cat = tk.sym ? ORN_CAT[tk.sym] : null;
       const attach = (cat === "wo") || (cat === "both" && groups.length > 0);
       if (attach && groups.length) groups[groups.length - 1].att.push(tk);
-      else groups.push({ main: tk, att: [] });
-    });
+      else groups.push({ main: tk, att: prefix && i === 1 ? [prefix] : [] });
+    }
     return groups;
   }
 
@@ -2883,6 +2892,21 @@
       if (PRE1D.indexOf(one) >= 0 && BASESET.has(a[i + 1])) { out.push({ base: a[i + 1], oct: -1 }); i += 2; continue; }
       if (BASESET.has(one)) { out.push({ base: one, oct: 0 }); i += 1; continue; }
       out.push({ literal: one }); i += 1;   // 한자/기호 등 그대로 통과
+    }
+    // 숨표나 빠르기 기호를 걷어 내기 전에, 실제로 율명에 맞붙은 경우만 표시한다.
+    if (out[0]?.sym === "roll" && out[1]?.base) out[0].leading = true;
+    // 작은배임황 → 㑣을 黃 앞에 짧게 붙인다. 둘은 한 자리를 쓰며
+    // 음역과 특수 율명을 포함한 두 음 모두 위의 같은 규칙으로 읽는다.
+    if (str.includes("작은")) {
+      const merged = [];
+      for (let j = 0; j < out.length; j++) {
+        if (out[j].literal === "작" && out[j + 1]?.literal === "은" &&
+            out[j + 2]?.base && out[j + 3]?.base) {
+          merged.push({ ...out[j + 3], grace: out[j + 2] });
+          j += 3;
+        } else merged.push(out[j]);
+      }
+      return merged;
     }
     return out;
   }
@@ -4172,7 +4196,7 @@
   // 한 칸(정간) 그리기: 공백=줄바꿈(행, 위→아래 / 2분박·3분박…), 붙임=가로 배치(왼→오른쪽)
   function drawCell(svg, x, yTop, cell, content, gakIdx, cellIdx, pageIdx, bellPart = false) {
     // 정악보 33쪽에서 늘임표는 왼쪽, 점과 획이 붙은 길이표는 오른쪽에 놓인다.
-    const onLeftOfNote = t => t.sym === "len-double" || t.sym === "fermata-long" ||
+    const onLeftOfNote = t => t.leading || t.sym === "len-double" || t.sym === "fermata-long" ||
       (bellPart && t.sym === "fermata");
     const rows = content.split(/\s+/).filter(Boolean);
     if (!rows.length) return;
@@ -4232,6 +4256,12 @@
     let gs = (cell * 0.90) / ROWS_REF;
     if (maxCols > 1) gs = Math.min(gs, (cell * 0.86) / maxCols);
     const gsBase = gs;    // 시김새 기준 크기 — 율명 크기 배율(noteScaleCur)을 타지 않도록 배율 적용 전 값을 남겨둠
+    // 율명 앞뒤의 떠이어표가 같은 붙임표 배율과 두 음 사이의 폭 한도를 쓴다.
+    const attBase = gsBase * 0.55, insideLimit = cell * 0.18;
+    function attachmentBox(sym, base) {
+      const scale = ORN_CAT[sym] === "wo" && !ATT_SCALE_KEEP.has(sym) ? ATT_EXTRA_SCALE : 1;
+      return base * scale * (ATT_SYM_SCALE[sym] || 1);
+    }
     gs *= noteScaleCur;   // 율명 크기 배율 — 이제 음표 글자(drawGlyph)에만 적용됨
     // 넘침 방지 캡은 배율 적용 뒤에도 다시 건다 — 안 걸면 배율을 키웠을 때
     // 가로 두 글자(하하배임 둘 등)가 정간 좌우 선을 침범한다(이 경우에만 글자가 줄어듦)
@@ -4275,36 +4305,43 @@
       // 20% 좁힌다 — 정간 가로 중심을 기준으로 두 중심을 그만큼만 벌린다.
       // 두 글자 사이에 시김새가 있으면 가운데 여백을 확보한다. 좌우가 모두
       // 차 있거나 사용자가 직접 조정한 행은 정해 둔 기준점을 유지한다.
+      const leftRoll = groups[0]?.att[0]?.leading;
       const insideRight = n === 2 && groups[0].att.some(t => !onLeftOfNote(t));
       const insideLeft = n === 2 && groups[1].att.some(onLeftOfNote);
-      const automatic = !toks.some(t => t.adj);
+      // 앞붙임을 끌어 옮겨도 두 율명의 기준점은 움직이지 않게 한다.
+      const automatic = !toks.some(t => t.adj && !t.leading);
       const spread = automatic && insideRight !== insideLeft;
       // 둘째 율명의 오른쪽도 차면 끝에 기호 한 칸을 남긴다. 첫 율명의 왼쪽에
       // 덧길이표까지 있는 행은 양끝에 똑같이 자리를 둔다.
       const outerRight = automatic && n === 2 && groups[1].att.some(t => !onLeftOfNote(t));
       const bothEnds = outerRight && groups[0].att.some(onLeftOfNote);
       const shiftLeft = outerRight && !bothEnds ? (spread ? 0.06 : 0.04) : 0;
-      const pairCenter = x + cell * (0.5 - shiftLeft);
-      const pairScale = spread ? (bothEnds ? 0.88 : 1) : PAIR_GAP_SCALE;
+      // 두 율명의 간격은 유지하면서 첫 율명 왼쪽에 작은 떠이어표 한 자리만 남긴다.
+      const pairCenter = x + cell * (0.5 - shiftLeft + (leftRoll && !bothEnds ? 0.05 : 0));
+      const pairScale = spread ? (bothEnds || leftRoll ? 0.88 : 1) : PAIR_GAP_SCALE;
       const twoColHalfGap = (colW / 2) * pairScale;
-      const maxGlyph = bothEnds ? 0.25 : outerRight && spread ? 0.275 : 0.30;
+      const maxGlyph = bothEnds || (leftRoll && spread) ? 0.25 : outerRight && spread ? 0.275 : 0.30;
       for (let gi = 0; gi < groups.length; gi++) {
         const g = groups[gi];
-        // 세 칸을 나눈 행에서 오른쪽 표가 율명을 가리지 않게 한 칸 안에서만 조정한다.
-        const tight = n === 3 && !g.main.sym && g.att.length === 1 &&
-          !g.att[0].adj && !onLeftOfNote(g.att[0]);
-        const glyphSize = tight ? Math.min(gs, colW * 0.62)
-          : spread || outerRight ? Math.min(gs, cell * maxGlyph) : gs;
+        // 세 칸을 나눈 행은 기호가 붙은 쪽에 여백을 둔다.
+        const tightLeft = n === 3 && gi === 0 && leftRoll;
+        const tight = tightLeft || (n === 3 && !g.main.sym && g.att.length === 1 &&
+          !g.att[0].adj && !onLeftOfNote(g.att[0]));
+        const glyphSize = g.main.grace ? Math.min(gs, colW * 0.31)
+          : tight ? Math.min(gs, colW * 0.62)
+          : spread || outerRight || (leftRoll && n === 2) ? Math.min(gs, cell * maxGlyph) : gs;
         const cx = n === 2
           ? pairCenter + (gi === 0 ? -twoColHalfGap : twoColHalfGap)
-          : x + colW * (gi + (tight ? 0.33 : 0.5));
+          : x + colW * (gi + (tightLeft ? 0.67 : tight ? 0.33 : 0.5));
+        // 본음은 중앙에 남기고 작은 율명은 같은 행의 왼쪽 위에 둔다.
+        if (g.main.grace) drawGlyph(svg, g.main.grace, cx - glyphSize * 1.03,
+          cyc - glyphSize * 0.29, glyphSize * 0.62);
         if (g.main.sym != null) {
           // 음길이가 있는(독립 칸을 차지하는) 시김새는 조금 작게 그림 — 시김새(ORN_CAT에 있는 것)는
           // 율명 크기 배율을 안 타도록 gsBase(배율 적용 전) 기준으로 그린다. ORN_CAT에 없는 기호
           // (쉼 등)는 음표와 같은 취급이라 여전히 gs(배율 적용) 기준.
           const symBase = ORN_CAT[g.main.sym] ? gsBase : gs;
-          const mainBox = symBase * 1.06 * (ORN_CAT[g.main.sym] === "with" ? 0.8 : 1)
-            * (SYM_EXTRA_SCALE[g.main.sym] || 1);
+          const mainBox = symBase * 1.06 * (ORN_CAT[g.main.sym] === "with" ? 0.8 : 1) * (SYM_EXTRA_SCALE[g.main.sym] || 1);
           drawAdjSym(svg, g.main, cx, cyc, mainBox, cell, gakIdx, cellIdx, pageIdx, g.main.k);
         }
         else drawGlyph(svg, g.main, cx, cyc, tieOnly ? gs * TIE_ROW_GLYPH : glyphSize);
@@ -4316,15 +4353,13 @@
           const loneNote = nRows === 1 && groups.length === 1 && g.main.sym == null;
           const groupRight = x + colW * (gi + 1);
           const groupLeft = x + colW * gi;
-          const saBase = Math.min(gsBase * 0.55, colW * (tight ? 0.25 : 0.34));
+          const saBase = Math.min(attBase, colW * (tight ? 0.25 : 0.34));
           const items = g.att.map(function (tk) {
-            // 확대는 붙임표(wo류)에만 적용 — 퇴성·추성처럼 붙어오는 것들은 원래 크기 유지
-            const scale = (ORN_CAT[tk.sym] === "wo" && !ATT_SCALE_KEEP.has(tk.sym)) ? ATT_EXTRA_SCALE : 1;
-            const baseBox = saBase * scale * (ATT_SYM_SCALE[tk.sym] || 1);
+            const baseBox = attachmentBox(tk.sym, saBase);
             const left = onLeftOfNote(tk);
             const inside = spread && (left ? gi === 1 : gi === 0);
             const outer = outerRight && gi === 1 && !left;
-            const box = inside ? Math.min(baseBox, cell * (bothEnds ? 0.15 : 0.18))
+            const box = (inside || (tk.leading && n > 1)) ? Math.min(baseBox, bothEnds ? cell * 0.15 : insideLimit)
               : outer && baseBox < cell * 0.3 ? Math.min(baseBox, cell * 0.14) : baseBox;
             return { tk: tk, box: box, k: tk.k, left: left, inside: inside,
               corner: loneNote && ATT_CORNER.has(tk.sym) };
@@ -4352,7 +4387,8 @@
             const leftInset = spread && gi === 0 ? 0.30 : 0.55;
             // 林처럼 오른쪽 획이 긴 율명도 붙임표와 맞닿지 않도록 띄운다.
             const gap = automatic && n === 1 ? gs * 0.60 : gs * 0.47;
-            const ax = list[0].inside ? pairCenter : onLeft
+            const ax = list[0].inside ? pairCenter : list[0].tk.leading
+              ? Math.max(cx - glyphSize * 0.51 - sa * 0.5, groupLeft + sa * 0.55) : onLeft
               ? Math.max(cx - gs * 0.47 - sa * 0.5, groupLeft + sa * leftInset)
               : outerRight && gi === 1 ? groupRight - sa * 0.60
               : Math.min(cx + gap + sa * 0.5, groupRight - sa * 0.55);
@@ -6591,6 +6627,7 @@
       }
 
       const pre = [], post = [];
+      if (!plain && tk.grace) pre.push(hwangMidi + SCALE.indexOf(tk.grace.base) + tk.grace.oct * 12);
       atts.forEach(function (a) {
         if (a.pre) a.pre.forEach(function (d) { pre.push(sc.pitch(ref, d)); });
         if (a.post) a.post.forEach(function (d) { post.push(sc.pitch(ref, d)); });
@@ -11921,6 +11958,7 @@
     "· 스페이스 = 한 정간 안 소박(음 여러 개)\n" +
     "· 음 뒤 < = 숨표\n" +
     "· 시김새 = 음 뒤 괄호 {}·[]·() 중 아무거나\n" +
+    "· 분박 첫머리에서 {떠이어표}청임은 청임 왼쪽에 붙여 한 음으로 연주합니다.\n" +
     "예: 황 태|협<|임  (정간 3개 — 1번째는 황·태 소박, 2번째는 협+숨표)";
   function applyInputMode() {
     const direct = inputMode === "direct";
