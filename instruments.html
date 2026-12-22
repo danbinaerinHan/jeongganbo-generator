@@ -11,7 +11,14 @@ header{position:sticky;top:0;z-index:2;background:inherit;color:var(--muted)}
 #brandWord{display:block}
 .brand-word:empty::before{content:"우물사이";font:600 16px/1 sans-serif}
 @media(max-width:700px),(max-height:760px){html{scroll-padding-top:58px}}
-@media(max-width:310px){.choose nav a:last-child{display:none}}
+.choose nav #returnToListen{gap:6px;padding:0 15px;border-radius:10px;background:var(--accent);color:white;font-weight:650;white-space:nowrap}
+.choose nav #returnToListen:hover{background:#103f37;text-decoration:none}
+.dark .choose nav #returnToListen{color:#202825}
+.dark .choose nav #returnToListen:hover{background:#b8ecdf}
+#returnToListen svg,#backToStrip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:440px){.choose nav a:not(#returnToListen){display:none}}
+@media(max-width:345px){.choose nav #returnToListen{padding:0 10px;font-size:13px;gap:4px}}
+@media(max-width:310px){#returnToListen .destination{display:none}}
 main{width:min(92%,1110px);margin:auto}
 main{padding:28px 0 48px}
 h1,h2{font:700 26px/1.4 AppleMyungjo,"Nanum Myeongjo",serif;margin:0;letter-spacing:-.6px}
@@ -69,9 +76,12 @@ aside{padding:clamp(16px,3vw,36px);align-self:center}aside h3{font:700 26px Appl
 #roll{margin:23px 0;gap:10px}
 #roll button{overflow:hidden;border-radius:4px}
 #roll img{display:block}
-.meta{border-top:1px solid #e9e5dc;padding-top:12px;color:#6b655b}
+.meta{border-top:1px solid #e9e5dc;padding-top:6px;color:#6b655b;flex-wrap:wrap;gap:0 8px}
 .meta a{margin:0;font-size:inherit}
 .meta small{font-size:12px}
+#backToStrip{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-size:13px;padding:0 4px;min-height:40px;flex:none}
+#backToStrip:hover{background:none;text-decoration:underline;text-underline-offset:4px}
+#backToStrip svg{width:15px;height:15px}
 #save{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f6f4ee;flex:none}
 @media(max-width:760px){main{padding:20px 0 30px}h1,h2{font-size:22px}#strip{grid-template-columns:repeat(3,1fr)}#roll{gap:8px;margin:16px 0}#range{width:100%}#range button{flex:1;padding:10px 2px;font-size:13px}.meta small{font-size:11px}#album{margin-top:18px}.selected button{width:34px;height:34px}.prev{left:7px}.next{right:7px}}
 
@@ -135,7 +145,13 @@ body.dark{--muted:#c0c5be;--accent:#99dbca;background:#202825;color:#f3f2ec}
       <span class="brand-word"></span>
     </a>
   </div>
-  <nav aria-label="우물사이"><a href="index.html">첫 화면</a><a href="listen.html">합주 감상</a><a href="browse.html">공유마당</a></nav>
+  <nav aria-label="우물사이">
+    <a href="index.html">첫 화면</a><a href="browse.html">공유마당</a>
+    <a id="returnToListen" href="listen.html">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      <span><span class="destination">감상으로 </span>돌아가기</span>
+    </a>
+  </nav>
 </div>
 </header>
 <script src="js/doc-brand.js?v=mark2"></script>
@@ -153,6 +169,7 @@ body.dark{--muted:#c0c5be;--accent:#99dbca;background:#202825;color:#f3f2ec}
 <div id="roll" role="group" aria-label="다른 사진"></div>
 <div class="meta">
 <small>사진　<a id="orig" target="_blank" rel="noopener">국립국악원, 2017</a> · <a href="https://www.kogl.or.kr/info/licenseType1.do" target="_blank" rel="noopener">공공누리 제1유형</a></small>
+<button id="backToStrip" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>악기 목록</button>
 <a id="save" download aria-label="현재 사진 저장" title="사진 저장"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
 </div>
 </aside>
@@ -305,6 +322,31 @@ function render(rebuild=true){
 }
 const q=new URLSearchParams(location.search);
 const wanted=rows.find(x=>x.num===q.get('song'));
+// 사진을 둘러보며 다른 편성을 골라도 처음 들어온 감상 곡으로 돌아간다.
+const back=find('returnToListen');
+const source=document.referrer && new URL(document.referrer);
+const player=new URL('listen-audio.html',location.href);
+const fromPlayer=source && source.origin===player.origin && source.pathname===player.pathname;
+if(wanted || fromPlayer){
+ if(!fromPlayer || source.searchParams.get('mix')==='stems')player.searchParams.set('mix','stems');
+ if(wanted)player.hash=wanted.num;
+ back.href=player.href;
+}
+if(fromPlayer && window.top===window){
+ back.addEventListener('click',e=>{
+  if(e.button!==0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey)return;
+  e.preventDefault();
+  if(window.navigation?.canGoBack ?? history.length>1){history.back();return}
+  // 새 탭만 닫아 원래 재생 위치와 음량을 보존한다. 탭 닫기가 막히면 같은 곡을 연다.
+  window.close();
+  setTimeout(()=>location.replace(back.href),150);
+ });
+}
+find('backToStrip').onclick=()=>{
+ const current=strip.querySelector('button[aria-pressed="true"]');
+ current.focus({preventScroll:true});
+ current.scrollIntoView({block:'center'});
+};
 if(wanted){
  suite=identify(wanted)[0];selected.set(suite,wanted);
  const inst=q.get('instrument');

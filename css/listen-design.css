@@ -35,9 +35,28 @@ svg.ic { display:inline-block; flex:none; width:18px; height:18px; vertical-alig
 .ls-links { display:flex; gap:12px; flex:none; justify-content:space-between; border-top:1px solid var(--line); padding-block:4px }
 .ls-links a:last-child { color:var(--accent) }
 .floating-list #lsGroups { flex:1 }
-/* 감상 시작 전에는 방식 선택으로 바로 돌아간다. 재생 중 좁은 화면에서는 곡 목록에 같은 링크가 있다. */
-@media(max-width:960px) { body:not(.intro) .ls-choose { display:none } }
-@media(max-width:319px) { .ls-choose { display:none } }
+.ls-choose {
+  flex:none; color:var(--accent); background:var(--accent-tint);
+  padding-inline:12px; border-radius:9px; font-weight:650;
+}
+.ls-choose::before { content:"←"; font-size:17px; line-height:1; margin-right:5px }
+.ls-choose span { margin-inline: .25em }
+/* 좁은 화면에서는 보기 방식과 곁줄 조작을 가리지 않게 곡 제목 앞에 둔다. */
+.ls-head .ls-choose { display:none }
+@media(max-width:960px) {
+  .ls-choose { padding-inline:8px }
+  .ls-choose span { display:none }
+  body:not(.intro) #topBar .ls-choose { display:none }
+  body:not(.reading) .ls-head .ls-choose { display:inline-flex; margin:0 }
+}
+@media(max-width:960px) and (min-width:520px) and (max-height:540px) and (orientation:landscape) {
+  body:not(.intro) #topBar .ls-choose { display:inline-flex }
+  body:not(.reading) .ls-head .ls-choose, #topBar [data-view] span { display:none }
+}
+@media(max-width:359px) {
+  .ls-head .ls-choose { flex-direction:column; justify-content:center; gap:2px; padding-inline:5px; font-size:11px }
+  .ls-head .ls-choose::before { margin:0 }
+}
 .ls-head-txt { display:flex; flex-wrap:wrap; gap:3px 12px; align-items:baseline; margin-right:auto }
 .ls-suite { font:600 13px/1.4 -apple-system,sans-serif; color:var(--bronze); margin:0; letter-spacing:0 }
 .ls-head h2 { font:700 25px/1.26 var(--myeong); letter-spacing:-.045em; overflow-wrap:anywhere }
@@ -93,6 +112,14 @@ svg.ic { display:inline-block; flex:none; width:18px; height:18px; vertical-alig
   #topBar .ls-view button { padding-inline:5px; min-width:38px }
   body.listen #brandBox img { height:18px }
   .ls-credit { padding-inline:4px }
+}
+@media(max-width:319px){
+  #lsListToggle .lbl { display:none }
+  #topBar .ls-view button { padding-inline:2px; min-width:30px; font-size:11px }
+  #topBar .ls-bows { gap:2px; padding-inline:1px }
+  .ls-head { padding-inline:8px; gap:4px }
+  .intro-actions { gap:8px }
+  .introTop .go { padding-inline:12px }
 }
 
 /* 곡 목록과 검색 */
@@ -226,8 +253,11 @@ body.listen input[type=range]:active::-webkit-slider-thumb { box-shadow:0 0 0 6p
 .floating-list .listtitle { flex:none; height:50px }
 .floating-list #lsGroups { min-height:0; overflow:auto; overscroll-behavior:contain; padding:0 0 16px; scrollbar-width:thin }
 .floating-list .ls-list .ls-dismiss,.panel-open .panel .ls-dismiss { display:flex; margin-left:auto }
-.panel-open .panel :is(.panelhead,.kicker) { padding-right:49px; min-height:40px }
-.panel-open .panel .ls-dismiss { position:sticky; top:0; z-index:2; margin-bottom:-40px }
+.panel-open .panel :is(.panelhead,.kicker) { padding-right:78px; min-height:40px }
+.panel-open .panel .ls-dismiss {
+  position:sticky; top:0; z-index:2; margin-bottom:-40px; gap:4px; width:70px; border-radius:9px;
+  background:var(--accent-tint); color:var(--accent); font-size:13px; font-weight:650;
+}
 .panel-open .panelhead { position:sticky; top:0; z-index:1; background:var(--panel); box-shadow:0 -20px 0 var(--panel) }
 .panel-open .ls-track button { min-height:39px; padding-inline:10px; font-size:13px }
 .panel-open .ls-track input[type=range] { height:34px }

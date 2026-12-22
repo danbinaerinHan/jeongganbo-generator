@@ -107,7 +107,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
   $("lsLoop").insertAdjacentHTML("afterbegin", icon("loop"));
   $("lsMute").innerHTML = icon("vol");
   for (const button of document.querySelectorAll(".ls-dismiss")) {
-    button.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    button.insertAdjacentHTML("afterbegin", '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>');
   }
   document.querySelector(".search").insertAdjacentHTML("afterbegin", icon("search"));
   function step(direction) {
@@ -198,6 +198,7 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
       return i >= 0 && !cur.hidden.has(i);
     });
     $("lsPhotosLink").href = "instruments.html?song=" + song.num;
+    $("lsCreditPhotos").href = $("lsPhotosLink").href;
     if (intro()) {
       $("lsStartLength").textContent = fmtShort(song.duration);
       $("lsHowMany").textContent = names.length + "종";

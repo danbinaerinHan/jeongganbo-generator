@@ -10,7 +10,7 @@
      색 변수·상단바 꼴은 편집기와 같은 styles.css에서 받는다(테마·다크도 js/doc-brand.js가 따라간다). 정간보는 editor.html?embed=1 을 끼워 그린다. -->
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/listen.css?v=lanes1">
-<link rel="stylesheet" href="css/listen-design.css?v=stagehome1">
+<link rel="stylesheet" href="css/listen-design.css?v=return1">
 </head>
 <body class="listen loading">
 
@@ -39,7 +39,7 @@
   </div>
   <button type="button" class="ls-bows" id="lsBows" aria-pressed="false" hidden>곁줄</button>
   <span class="ls-grow"></span>
-  <a class="ls-choose" href="listen.html">감상 방식 선택</a>
+  <a class="ls-choose" href="listen.html" aria-label="감상 방식 선택으로 돌아가기">감상<span> 방식</span> 선택</a>
   <button type="button" class="ls-credit" id="lsCredit">출처</button>
   <a class="topbar-cmd" href="browse.html" title="공유마당" aria-label="공유마당">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -59,7 +59,7 @@
 
 <dialog class="ls-credits" id="lsCredits" aria-labelledby="lsCreditsTitle">
   <h2 id="lsCreditsTitle">음원과 정간보</h2>
-  <p><a href="instruments.html" target="_blank" rel="noopener">곡별 악기 사진과 출처 보기</a></p>
+  <p><a id="lsCreditPhotos" href="instruments.html" target="_blank" rel="noopener">곡별 악기 사진과 출처 보기</a></p>
   <h3>국립국악원 연주</h3>
   <p>과학기술정보통신부와 한국지능정보사회진흥원(NIA)의 지원으로 구축한
     <a href="https://www.aihub.or.kr/aihubdata/data/view.do?dataSetSn=71955" target="_blank" rel="noopener">AI Hub 「국악합주곡 디지털 음원 데이터」</a>를 사용했습니다.
@@ -121,6 +121,7 @@
     </section>
     <!-- 곡 머리 — 위 작은 줄은 모음곡 이름, 아래 큰 줄은 곡·장 -->
     <header class="ls-head" id="lsHead" hidden>
+      <a class="ls-choose" href="listen.html" aria-label="감상 방식 선택으로 돌아가기">감상 선택</a>
       <div class="ls-head-txt">
         <p class="ls-suite" id="lsSuite"></p>
         <h2 id="lsTitle"></h2>
@@ -153,7 +154,7 @@
     </section>
 
     <aside class="panel" id="lsPanel" hidden aria-label="악기 비교 및 음량 조절">
-      <button id="lsClosePanel" type="button" class="plain ls-dismiss" aria-label="패널 닫기"></button>
+      <button id="lsClosePanel" type="button" class="plain ls-dismiss" aria-label="악기 창 닫기">닫기</button>
       <div id="lsGuide"></div>
       <div class="panelhead" id="lsMixTitle"><b>악기별 음량</b><button class="plain reset" id="lsReset">초기화</button></div>
       <div id="lsInstruments"></div>
@@ -218,6 +219,6 @@
 <script src="js/listen-sync.js?v=take1"></script>
 <script src="js/listen-player.js?v=copy1"></script>
 <script src="js/listen-bows.js?v=lanes1"></script>
-<script src="js/listen.js?v=follow1"></script>
+<script src="js/listen.js?v=return1"></script>
 </body>
 </html>
