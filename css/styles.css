@@ -2780,6 +2780,44 @@
     --center: min(98cqw, 100cqh * var(--main-ratio));
     top: 50%; transform: translateY(-50%);
   }
+  /* 따라보기 — 세로로 이어진 악보만 움직이고, 악기 이름과 재생 조작부는 고정한다. */
+  #embedFocus .ef-heading { display:none; }
+  body.embed-follow #embedFocus { padding:4px clamp(5px,1.6vw,16px) 7px; }
+  body.embed-follow #embedFocus .ef-heading {
+    display:block; position:relative; flex:none; width:min(100%,var(--roll-width)); height:clamp(29px,7vh,40px);
+    margin:0 auto; background:white; border-radius:6px 6px 0 0; box-shadow:0 1px 0 #ddd9ce;
+    z-index:1;
+  }
+  #embedFocus .ef-heading > * {
+    display:grid; place-items:center; position:absolute; inset-block:0; border:0; border-radius:0;
+    background:none; margin:0; padding:0 0 3px; min-width:0; white-space:nowrap;
+    color:#3e3930; font:600 clamp(9px,2.85vw,13px)/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+  }
+  #embedFocus .ef-heading > *::after {
+    content:""; position:absolute; width:42%; bottom:4px; height:2px; border-radius:2px; background:var(--part);
+  }
+  #embedFocus .ef-heading button { cursor:pointer; }
+  #embedFocus .ef-heading button:hover { background:#f8f6f0; }
+  #embedFocus .ef-heading .dim { opacity:.48; }
+  body.embed-follow #embedFocus .ef-stage {
+    display:flex; flex-direction:column; align-items:center;
+    overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; overflow-anchor:none; scrollbar-width:none;
+  }
+  body.embed-follow #embedFocus .ef-stage::-webkit-scrollbar { display:none; }
+  body.embed-follow #embedFocus .ef-stage .ef-pane:not([hidden]) {
+    display:block; position:relative; flex:none; inset:auto; transform:none; width:min(100%,var(--roll-width));
+    background:white; z-index:auto;
+  }
+  body.embed-follow #embedFocus .ef-prev { order:-1; }
+  body.embed-follow #embedFocus .ef-cur { order:0; }
+  body.embed-follow #embedFocus .ef-next { order:1; }
+  body.embed-follow #embedFocus .ef-pane svg { box-shadow:none; opacity:1; }
+  body.embed-follow #embedFocus .ef-prev svg { opacity:.65; }
+  body.embed-follow #embedFocus .ef-pane::before {
+    content:attr(data-gak) "각"; position:static; display:block; text-align:center;
+    font:600 12px/23px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+    color:#326056; background:#f0f3ee; border-block:1px solid #dee6df;
+  }
   /* 악보에서 악기 끄고 켜기(감상 도구) — 누를 자리만 포인터를 받는다(#sheet는 통째로 pointer-events:none) */
   #embedFocus .ef-pane svg { pointer-events: none; }
   #embedFocus .ef-hit, body.embed #sheet .embed-tog .tog-hit {

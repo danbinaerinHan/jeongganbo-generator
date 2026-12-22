@@ -10,7 +10,7 @@
      색 변수·상단바 꼴은 편집기와 같은 styles.css에서 받는다(테마·다크도 js/doc-brand.js가 따라간다). 정간보는 editor.html?embed=1 을 끼워 그린다. -->
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/listen.css?v=lanes1">
-<link rel="stylesheet" href="css/listen-design.css?v=stage3">
+<link rel="stylesheet" href="css/listen-design.css?v=follow1">
 </head>
 <body class="listen loading">
 
@@ -32,10 +32,11 @@
     </svg>
     <span class="lbl">곡 목록</span>
   </button>
-  <!-- 보기 방식 — 지금 각 하나를 크게(장단과 함께) / 악보 전체 위로 막대가 흐르기 -->
+  <!-- 보기 방식 — 한 각씩, 재생에 맞춰 세로로 이어 보기, 악보 전체 -->
   <div class="ls-view" role="group" aria-label="보기 방식">
-    <button type="button" data-view="focus">각별 확대</button>
-    <button type="button" data-view="sheet">악보 전체</button>
+    <button type="button" data-view="focus" aria-label="각별 확대">각별<span> 확대</span></button>
+    <button type="button" data-view="follow" title="악보를 키워 재생 위치에 맞춰 아래로 이동합니다">따라보기</button>
+    <button type="button" data-view="sheet" aria-label="악보 전체"><span>악보 </span>전체</button>
   </div>
   <button type="button" class="ls-bows" id="lsBows" aria-pressed="false" hidden>곁줄</button>
   <span class="ls-grow"></span>
@@ -140,7 +141,7 @@
 
     <!-- 정간보 — 편집기 끼워 보기(읽기 전용) -->
     <section class="ls-score" id="lsScoreWrap" hidden>
-      <iframe id="lsScore" title="정간보" data-src="editor.html?embed=1&amp;v=lanes1"></iframe>
+      <iframe id="lsScore" title="정간보" data-src="editor.html?embed=1&amp;v=follow1"></iframe>
     </section>
     <section class="ls-noscore" id="lsNoScore" hidden>
       <div>
@@ -218,6 +219,6 @@
 <script src="js/listen-sync.js?v=take1"></script>
 <script src="js/listen-player.js?v=copy1"></script>
 <script src="js/listen-bows.js?v=lanes1"></script>
-<script src="js/listen.js?v=lanes1"></script>
+<script src="js/listen.js?v=follow1"></script>
 </body>
 </html>

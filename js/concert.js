@@ -59,7 +59,7 @@ if(rows.flat().concat(base.at(-1)).some((t,i,list)=>!Number.isFinite(t)||(i&&t<=
 let edits={};
 try{edits=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
 let player,ready=false,connected=false,drawn=false,mode='focus',version=0;
-let which=-1,gak=0,cursor=0,pending=null,last='',held=false;
+let which=-1,gak=0,cursor=0,pending=null,last='',lastBar='',held=false;
 const starts=pieces.map((p,i)=>pieces.slice(0,i).reduce((n,v)=>n+v.beats.length,0));
 const total=rows.length;
 function calibrate(custom){
@@ -229,19 +229,27 @@ function show(t){
    ...locate(p,t,v.cells),rest:v.rests.some(([a,b])=>t>=a&&t<b)
  }));
  gak=spot?.gak??(t<p.anchors[0].t?0:p.beats.length-1);
- const state=[index,mode,gak,spot?.cell,spot?.frac.toFixed(3),Math.floor(t),held,pending!=null].join('/');
+ const bar=[index,mode,gak,spot?.cell,Math.floor(t),held,pending!=null].join('/');
+ const state=bar+'/'+spot?.frac.toFixed(3);
  if(last===state)return;
- last=state;
- laneControl.available(!!p.plainLanes&&!(practice.enabled&&$('instrument').value));
- for(const b of $('sections').children){
-   const active=gak>=+b.dataset.start&&gak<=+b.dataset.end;
-   if(b.getAttribute('aria-pressed')!==String(active))b.setAttribute('aria-pressed',String(active));
+ if(!last||bar!==lastBar){
+   lastBar=bar;
+   laneControl.available(!!p.plainLanes&&!(practice.enabled&&$('instrument').value));
+   for(const b of $('sections').children){
+     const active=gak>=+b.dataset.start&&gak<=+b.dataset.end;
+     if(b.getAttribute('aria-pressed')!==String(active))b.setAttribute('aria-pressed',String(active));
+   }
+   $('pos').textContent=spot?(gak+1)+'각 '+(spot.cell+1)+'정간':t<p.anchors[0].t?'연주 시작 전':'연주 끝';
+   $('clock').textContent=(held?'악보 탐색 · ':pending!=null?'이동 중 · ':'')+fmt(t);
+   $('number').textContent=(gak+1)+' / '+p.beats.length+'각';
+   const original=p.doc.sourceGaks?.[gak];
+   $('number').title=original?'원보 '+original+'각':'';
+   $('back').disabled=which===0&&gak===0;
+   $('next').disabled=which===pieces.length-1&&gak===p.beats.length-1;
+   $('voiceState').hidden=!p.tracks;
  }
- $('pos').textContent=spot?(gak+1)+'각 '+(spot.cell+1)+'정간':t<p.anchors[0].t?'연주 시작 전':'연주 끝';
- $('clock').textContent=(held?'악보 탐색 · ':pending!=null?'이동 중 · ':'')+fmt(t);
- $('number').textContent=(gak+1)+' / '+p.beats.length+'각';
+ last=state;
  const status=$('voiceState');
- status.hidden=!p.tracks;
  if(p.tracks){
    const resting=voices?p.cols.filter((col,i)=>voices[i].rest&&(!solo||col.name===solo.name)):[];
    const label=resting.length===p.cols.length?'선율 쉼':resting.length?
@@ -252,10 +260,6 @@ function show(t){
      status.dataset.brief=label.length>7?resting.length+'개 악기 쉼':label;
    }
  }
- const original=p.doc.sourceGaks?.[gak];
- $('number').title=original?'원보 '+original+'각':'';
- $('back').disabled=which===0&&gak===0;
- $('next').disabled=which===pieces.length-1&&gak===p.beats.length-1;
  if(practice.enabled){practice.display(spot,voices);return}
  if(!drawn)return;
  send({type:'jgb-embed-head',soft:true,gak,voices,prevGak:gak-1,nextGak:gak+1===p.beats.length?-1:gak+1,
@@ -332,11 +336,21 @@ function save(change){
 }
 $('mark').onclick=()=>{if(ready&&!held&&pending==null)save(player.getCurrentTime())};
 $('clear').onclick=()=>save(null);
+const viewKey='jgb_concert_view_v1';
+try{
+ const saved=localStorage.getItem(viewKey);
+ if(saved==='follow'||saved==='sheet')mode=saved;
+}catch{}
+function markView(){
+ for(const x of document.querySelectorAll('[data-mode]')){
+   x.classList.toggle('on',x.dataset.mode===mode);x.setAttribute('aria-pressed',String(x.dataset.mode===mode));
+ }
+}
+markView();
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
  mode=b.dataset.mode;
- for(const x of document.querySelectorAll('[data-mode]')){
-   x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));
- }
+ try{localStorage.setItem(viewKey,mode)}catch{}
+ markView();
  sendView();last='';show(cursor);
 };
 const query=new URL(location.href).searchParams;
@@ -352,7 +366,9 @@ if(location.hash==='#practice'){
  if(initialPiece&&section)$('to').value=section.dataset.end;
  practice.updateLabel();
 }
-frame.src='editor.html?embed=1&practice=1&v=lanes1';
+frame.src='editor.html?embed=1&practice=1&v=follow1';
+let trackingFrame=0;
+const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)');
 function tick(){
  if(!ready||held)return;
  const state=player.getPlayerState();
@@ -365,7 +381,13 @@ function tick(){
  if(program.startAtScore&&state===1&&cursor<end&&t>=end){
    player.pauseVideo();show(end);return;
  }
- $('mark').disabled=false;show(t);
+ if($('mark').disabled)$('mark').disabled=false;
+ show(t);
+ // 따라보기에서만 화면 갱신에 맞춰 실제 영상 시각을 다시 읽는다.
+ if(state===1&&!trackingFrame&&!document.hidden&&!reduceMotion.matches&&
+    (practice.enabled?$('board').classList.contains('magnified'):mode==='follow')){
+   trackingFrame=requestAnimationFrame(()=>{trackingFrame=0;tick()});
+ }
 }
 let bufferingTimer;
 function watchBuffering(){
@@ -428,7 +450,7 @@ function reconnect(){
 }
 $('retry').onclick=reconnect;
 $('startOver').onclick=()=>{show(0);reconnect()};
-setInterval(tick,50);
+setInterval(()=>{if(!trackingFrame||document.hidden)tick()},50);
 document.body.classList.remove('initializing');
 $('concertLoad').hidden=true;
 const youtubeAPI=document.createElement('script');

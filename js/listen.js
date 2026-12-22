@@ -734,11 +734,10 @@ const icon=key=>'<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" strok
       cell: sp && sp.cell, frac: sp && sp.frac, follow: true, cols: columnInfo() }, location.origin);
   }
   // ---------- 보기 방식 · 곡 목록 여닫기 ----------
-  // 보기 둘: '악보 전체'(악보 위로 막대가 흐른다) · '각별 확대'(지금 각과 장단을 크게, 왼쪽에 다음 각, 오른쪽에 이전 각).
-  // 그리는 일은 끼워 보기가 한다(jgb-embed-view). 둘 다 이 브라우저에 기억한다 — 감상 페이지 전용 키.
+  // 각별 확대를 기본으로 두고 사용자가 고른 보기는 이 브라우저에 기억한다.
   const LS_VIEW = "jgb_listen_view_v1", LS_LIST = "jgb_listen_list_v1";
-  // 기본은 '각별 확대'(2026-12-20 사용자 확정) — '악보 전체'를 골라 둔 경우만 그쪽으로 연다.
-  let viewMode = localStorage.getItem(LS_VIEW) === "sheet" ? "sheet" : "focus";
+  const savedView = localStorage.getItem(LS_VIEW);
+  let viewMode = ["sheet", "follow"].includes(savedView) ? savedView : "focus";
   function sendView() {
     if (frameReady) frame.contentWindow.postMessage({
       type: "jgb-embed-view", mode: intro() ? "focus" : viewMode,

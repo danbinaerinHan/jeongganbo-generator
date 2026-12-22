@@ -363,8 +363,145 @@ async function check(p) {
   await p.tap('#lsBows');
   await focusLanes('#score',[0]);
   assert.ok(await p.frameLocator('#score').locator('.ef-cur .ef-lane image').count());
+
+  // Vertical follow is opt-in. Check the rendered paper, not the scroll
+  // offset alone, since the three mounted gaks are recycled at a boundary.
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  await resize(phone);
+  const pyeong='concert.html?v=Da_GbWOnw8E-pyeong&piece=1&gak=2';
+  await open(pyeong);
+  await p.waitForFunction(()=>typeof drawn!=='undefined' && drawn);
+  const roll=async()=>{
+    const state=await p.evaluate(()=>{
+      const frame=document.querySelector('#score,#lsScore');
+      const doc=frame.contentDocument, box=s=>doc.querySelector(s).getBoundingClientRect();
+      const svg=doc.querySelector('.ef-cur svg'),v=svg.viewBox.baseVal,r=svg.getBoundingClientRect();
+      const stage=box('.ef-stage'),header=box('.ef-heading');
+      const head=svg.lastElementChild.querySelector('path');
+      const pointer=head?.getBoundingClientRect();
+      const next=box('.ef-next svg');
+      return {cell:r.width*11/v.width,distortion:Math.abs(r.height/v.height-r.width/v.width),
+        y:r.top,head:header.top,position:pointer?.y+pointer?.height/2,
+        next:next.top,top:stage.top,bottom:stage.bottom,
+        inside:r.left>=-1&&r.right<=frame.clientWidth+1,
+        fixed:header.bottom<=stage.top+1&&header.height>0};
+    });
+    assert.ok(state.distortion<.01&&state.inside&&state.fixed,JSON.stringify(state));
+    return state;
+  };
+  const advance=async(g,c,f=0)=>{
+    await p.evaluate(([g,c,f])=>{
+      const a=pieces[0],i=a.offsets[g]+c;
+      show(a.cells[i]+f*(a.cells[i+1]-a.cells[i]));
+    },[g,c,f]);
+    // The parent posts the playhead to the score iframe asynchronously.
+    await p.waitForFunction(([g,c,f])=>{
+      const pane=document.querySelector('#score').contentDocument.querySelector('.ef-cur');
+      const pointer=pane.querySelector('svg>g:last-child path');
+      return +pane.dataset.gak===g+1 && pointer &&
+        Math.abs(pointer.transform.baseVal.getItem(0).matrix.f/11-c-f)<.001;
+    },[g,c,f]);
+    const r=await roll();
+    assert.ok(r.position-f*r.cell>=r.top-1 && r.position+(1-f)*r.cell<=r.bottom+1,
+      'current row visible '+JSON.stringify({g,c,f,r}));
+    return r;
+  };
+  const natural=await p.frameLocator('#score').locator('.ef-cur svg').evaluate(el=>
+    el.getBoundingClientRect().width*11/el.viewBox.baseVal.width);
+  const before=await p.evaluate(()=>cursor);
+  await p.tap('[data-mode=follow]');
+  await p.waitForFunction(()=>document.querySelector('#score').contentDocument.querySelector('.ef-heading span')?.textContent);
+  assert.equal(await p.evaluate(()=>cursor),before);
+  const first=await advance(1,0);
+  assert.ok(first.cell>natural*1.5);
+  const middle=await advance(1,9,.25),later=await advance(1,9,.75);
+  assert.ok(middle.y<first.y&&first.head===later.head);
+  assert.ok(Math.abs(middle.y-later.y-middle.cell*.5)<1.1,'fractional scroll');
+  const end=await advance(1,19,.999),start=await advance(2,0);
+  assert.ok(end.next<end.bottom&&Math.abs(end.next-start.y)<2,'no jump at gak boundary');
+  await focusLanes('#score',[2,3,4]);
+  await p.tap('#lsBows');
+  await focusLanes('#score',[]);
+  assert.ok((await roll()).cell>start.cell);
+  await p.tap('#lsBows');
+  await focusLanes('#score',[2,3,4]);
+  for(const size of [[320,568],wide,pad,phone]){
+    await resize(size);
+    await advance(2,12,.5);
+    await advance(2,19,.999);
+    await advance(1,0);
+  }
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await p.reload({waitUntil:'domcontentloaded'});
+  await p.waitForFunction(()=>typeof drawn!=='undefined' && drawn &&
+    document.querySelector('#score').contentWindow.matchMedia('(prefers-reduced-motion:reduce)').matches);
+  assert.equal(await p.getAttribute('[data-mode=follow]','aria-pressed'),'true');
+  const still=await advance(1,9,.1);
+  assert.equal((await advance(1,9,.9)).y,still.y);
+  await advance(1,19,.9);
+  await p.tap('[data-mode=focus]');
+  await p.waitForFunction(()=>!document.querySelector('#score').contentDocument.body.classList.contains('embed-follow'));
+  await geometry('#score','[data-mode=follow]');
+
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  await p.waitForFunction(()=>!document.querySelector('#score').contentWindow.matchMedia('(prefers-reduced-motion:reduce)').matches);
+  await p.tap('#practiceMode');
+  await p.tap('[data-count="1"]');
+  for(const size of [phone,[320,568],wide,phone]){
+    await resize(size);
+    for(const [g,c,f] of [[1,0,0],[1,10,.5],[1,19,.999],[2,0,0]]){
+      await p.evaluate(([g,c,f])=>{
+        const a=pieces[0],i=a.offsets[g]+c;
+        show(a.cells[i]+f*(a.cells[i+1]-a.cells[i]));
+      },[g,c,f]);
+      const r=await beat.boundingBox(),box=await p.locator('#board').boundingBox();
+      const names=await p.locator('.measure.active .names').boundingBox();
+      assert.ok(r.height>=30&&r.y>=names.y+names.height-1&&r.y+r.height<=box.y+box.height+1,'practice follows');
+    }
+  }
+  await p.selectOption('#instrument','가야금');
+  await p.selectOption('#grouping','1');
+  assert.deepEqual(await practiceLanes(),['가야금']);
+  assert.ok((await beat.boundingBox()).height>=40);
+  await p.selectOption('#grouping','2');
+  await p.selectOption('#instrument','');
+  await p.tap('[data-count="2"]');
+  await checkBoard();
+
+  // The first gak has 15 notes, the jangdan template has 20. Never scroll
+  // the final five empty rows past the current note.
+  await resize([320,568]);
+  await open('concert.html?v=Zp-PAXT3S5Y&piece=1&gak=1');
+  await p.waitForFunction(()=>typeof drawn!=='undefined' && drawn);
+  await p.tap('[data-mode=follow]');
+  await p.waitForFunction(()=>document.querySelector('#score').contentDocument.body.classList.contains('embed-follow'));
+  const shortEnd=await advance(0,14,.999),longStart=await advance(1,0);
+  assert.ok(Math.abs(shortEnd.next-longStart.y)<2);
+  await p.tap('[data-mode=focus]');
+  await resize(phone);
+
+  await open('listen-audio.html?mix=stems#0005');
+  await p.waitForFunction(()=>document.querySelector('#lsScore').contentDocument.querySelector('.ef-cur text.ef-name')?.textContent);
+  await p.tap('[data-view=follow]');
+  await p.waitForFunction(()=>document.querySelector('#lsScore').contentDocument.querySelector('.ef-heading button')?.textContent);
+  const fixedStart=await roll();
+  await p.locator('#lsSeek').evaluate(e=>{e.value=+e.max*.57;e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))});
+  await p.waitForFunction(()=>document.querySelector('#lsScore').contentDocument.querySelector('.ef-cur svg').getBoundingClientRect().top<0);
+  const fixedMiddle=await roll();
+  assert.ok(fixedMiddle.y<fixedStart.y&&fixedMiddle.head===fixedStart.head&&fixedMiddle.cell>=34);
+  const part=p.frameLocator('#lsScore').locator('.ef-heading button').first();
+  await part.tap();
+  await p.waitForFunction(()=>document.querySelector('#lsScore').contentDocument.querySelector('.ef-heading button.dim'));
+  await part.tap();
+  await p.tap('#lsExpand');
+  await resize(wide);await roll();
+  await resize(phone);await roll();
+  await p.tap('#lsExpand');
+  await p.tap('[data-view=focus]');
+  await p.waitForFunction(()=>!document.querySelector('#lsScore').contentDocument.body.classList.contains('embed-follow'));
+  await geometry('#lsScore','#lsPlay','#lsSeek');
   assert.deepEqual(errors,[]);
-  console.log(engine+' ✓ '+sizes.length+' viewports, navigation, legacy bookmarks, focus, sheet, controls, rotation, loop settings, practice and solo scores');
+  console.log(engine+' ✓ '+sizes.length+' viewports, navigation, legacy bookmarks, focus, follow, sheet, controls, rotation, loop settings, practice and solo scores');
 }
 
 (async()=>{

@@ -7,8 +7,8 @@
 <meta name="description" content="국립국악원 공연 영상과 정간보를 함께 제공합니다. 악기별 악보, 구간 반복, 재생 속도 조절을 지원합니다.">
 <link rel="stylesheet" href="css/styles.css?v=stage1">
 <link rel="stylesheet" href="css/listen.css?v=lanes1">
-<link rel="stylesheet" href="css/concert.css?v=lanes1">
-<link rel="stylesheet" href="css/concert-score.css?v=stage1">
+<link rel="stylesheet" href="css/concert.css?v=follow1">
+<link rel="stylesheet" href="css/concert-score.css?v=follow1">
 <link rel="stylesheet" href="css/concert-list.css?v=program2">
 </head>
 <body class="video initializing">
@@ -113,11 +113,19 @@
 </article>
 <aside><div class="bar"><div class="position"><b id="pos">정간보 불러오는 중</b><span id="clock"></span><span id="voiceState" hidden></span></div>
 <button type="button" class="ls-bows" id="lsBows" aria-pressed="false" hidden>곁줄</button>
-<div class="ls-view listeningOnly" role="group" aria-label="악보 보기"><button data-mode="focus" aria-pressed="true" class="on">각별 확대</button><button data-mode="sheet" aria-pressed="false">악보 전체</button></div>
+<div class="ls-view listeningOnly" role="group" aria-label="악보 보기">
+ <button data-mode="focus" aria-label="각별 확대" aria-pressed="true" class="on">각별<span> 확대</span></button>
+ <button data-mode="follow" aria-pressed="false" title="악보를 키워 재생 위치에 맞춰 아래로 이동합니다">따라보기</button>
+ <button data-mode="sheet" aria-label="악보 전체" aria-pressed="false"><span>악보 </span>전체</button>
+</div>
 <div class="practiceOnly viewTools">
  <select id="instrument" aria-label="악보에 표시할 악기"><option value="">합주 총보</option></select>
- <div class="ls-view" id="ensembleLayout" role="group" aria-label="화면당 각 수"><button data-count="2" aria-pressed="false">2각</button><button data-count="4" class="on" aria-pressed="true">4각</button></div>
+ <div class="ls-view" id="ensembleLayout" role="group" aria-label="총보 배열">
+   <button data-count="2" aria-pressed="false">2각</button><button data-count="4" class="on" aria-pressed="true">4각</button>
+   <button data-count="1" aria-pressed="false" title="악보를 키워 재생 위치에 맞춰 아래로 이동합니다">따라보기</button>
+ </div>
  <select id="grouping" aria-label="파트보 배열" hidden>
+   <option value="1">따라보기</option>
    <option value="2">2각 번갈아 보기</option><option value="4">4각 한 줄</option><option value="8" selected>8각 한 줄</option>
    <option value="4x2">4각씩 두 줄</option><option value="2x2">2각씩 두 줄</option>
  </select>
@@ -142,7 +150,7 @@
 <script src="js/concert-voices.js"></script>
 <script src="js/concert-catalog.js?v=program2"></script>
 <script src="js/concert-list.js?v=program2"></script>
-<script src="js/concert-practice.js?v=lanes1"></script>
-<script src="js/concert-load.js?v=local1"></script>
+<script src="js/concert-practice.js?v=follow1"></script>
+<script src="js/concert-load.js?v=follow1"></script>
 </body>
 </html>

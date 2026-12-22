@@ -116,6 +116,7 @@ aside {
   .bar { gap:6px; padding:6px 10px 2px; font-size:12px }
   .bar .ls-bows { padding-inline:2px; gap:4px }
   .bar .ls-view button { padding-inline:9px; font-size:12px }
+  #ensembleLayout button { padding-inline:6px }
   .viewTools select { padding:6px 19px 6px 7px; background-position:right 4px center; font-size:12px }
   #instrument { width:91px }
   .foot { min-height:24px; padding-bottom:7px }
@@ -123,13 +124,22 @@ aside {
 @container(max-width:369px) {
   .bar { padding-inline:7px; gap:4px }
   .bar .ls-view button { padding-inline:6px }
+  .bar [data-mode] span { display:none }
+  .bar [data-mode] { min-width:42px }
   .viewTools { gap:4px }
   #instrument { width:79px }
+  #ensembleLayout button { padding-inline:4px }
   #grouping { width:112px }
   .bar .ls-bows { gap:3px; font-size:11px }
 }
-@container(max-width:305px) {
+@container(max-width:349px) {
+  .bar { padding-inline:5px; gap:3px }
+  #pos { font-size:11px }
+  #instrument { width:70px; font-size:11px; padding-inline:4px 15px; background-position:right 2px center }
   .bar .ls-bows { gap:2px; padding-inline:0 }
+}
+@container(max-width:305px) {
+  .bar .ls-view [data-mode] { padding-inline:4px; min-width:38px }
 }
 @media(max-width:1100px), (max-height:810px) {
   .heading { margin-bottom:10px }

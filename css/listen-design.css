@@ -54,6 +54,10 @@ svg.ic { display:inline-block; flex:none; width:18px; height:18px; vertical-alig
 .ls-edit svg { width:17px; height:17px }
 @media(min-width:1450px){ .ls-edit { width:auto; padding-inline:9px } .ls-edit span { display:inline } }
 @media(max-width:1080px){ #topBar a.topbar-cmd .lbl { display:none } }
+@media(min-width:601px) and (max-width:830px){
+  body.listen #topBar { gap:8px; padding-inline:12px }
+  #topBar .ls-view button { padding-inline:10px }
+}
 @media(max-width:740px){ #topBar a.topbar-cmd, .ls-edit { display:none } }
 @media(max-width:600px){
   body.listen #topBar { padding-inline:10px; gap:5px; justify-content:space-between }
@@ -70,15 +74,20 @@ svg.ic { display:inline-block; flex:none; width:18px; height:18px; vertical-alig
   .ls-gak { font-size:12px; padding:5px 9px }
   .ls-edit { display:none }
 }
-@media(max-width:440px){
+@media(max-width:470px){
   body:not(.intro) #lsListToggle .lbl { display:none }
   body.listen #topBar { gap:3px; padding-inline:8px }
   #topBar .ls-bows { gap:4px; padding:3px }
+  #topBar .ls-view button { padding-inline:6px }
+}
+@media(max-width:389px){
+  #topBar [data-view] span { display:none }
+  #topBar [data-view] { min-width:42px }
 }
 @media(max-width:358px){
   body.listen #topBar { padding-inline:5px; gap:1px }
   #topBar #lsListToggle { padding-inline:6px }
-  .ls-view button { padding-inline:6px }
+  #topBar .ls-view button { padding-inline:5px; min-width:38px }
   body.listen #brandBox img { height:18px }
   .ls-credit { padding-inline:4px }
 }

@@ -37,7 +37,7 @@
       document.getElementById("timingControls").hidden = false;
     }
     const player = document.createElement("script");
-    player.src = "js/concert.js?v=lanes1";
+    player.src = "js/concert.js?v=follow1";
     player.onerror = failed;
     player.onload = () => { if (document.body.classList.contains("initializing")) failed(); };
     document.head.append(player);

@@ -65,8 +65,16 @@
 .short-names .names span { font-size:0 }
 .short-names .names span::before { content:attr(data-short); font-size:min(10px,var(--side)); letter-spacing:0 }
 #zoomHelp { color:var(--muted); font-size:12px }
-#board.magnified { overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none }
-#board.magnified .strip { min-height:var(--row-size) }
+#board.magnified { overflow-y:auto; overflow-anchor:none; overscroll-behavior:contain; scrollbar-width:none }
+#board.magnified:not(.rolling) .strip { min-height:var(--row-size) }
+#board.rolling { padding-top:0 }
+#board.rolling .strip { display:contents }
+#board.rolling .measure { flex:none; margin:0 auto }
+#board.rolling.single .measure { min-width:var(--side) }
+#board.rolling .cap { overflow:hidden }
+#board.rolling .names { font-size:clamp(10px,calc(var(--side) * .3),14px) }
+#board.rolling .names span { align-content:center; padding-bottom:4px }
+#board.rolling .grid .names { height:24px }
 .magnified .measure :is(.cap,.names) { position:sticky; top:0; z-index:3; background:var(--paper) }
 .magnified .measure .names { top:var(--cap-height) }
 .dark #board :is(.names,.cap,.cap b,.cap small) { color:var(--muted) }

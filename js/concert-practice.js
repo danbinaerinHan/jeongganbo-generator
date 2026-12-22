@@ -33,7 +33,12 @@ function practicePanel(){
    return el;
  });
  let enabled=false,size=2,chosen=false,previous=-1,activeRow=null,lastPiece=-1;
- let width=2,lines=2,activeNotes,bands;
+ let width=2,lines=2,activeNotes,bands,rolling=false,move,progress=0;
+ const followKey='jgb_practice_follow_v1';
+ try{
+   if(localStorage.getItem(followKey)==='on'){chosen=true;size=1}
+   if(localStorage.getItem(followKey+'_solo')==='on')$('grouping').value='1';
+ }catch{}
  // Prefer a two-row view only if there is enough room to read both lines.
  // Once the musician picks a layout, keep it even across rotation.
  function preferredSize(){
@@ -46,21 +51,37 @@ function practicePanel(){
    else fit();
  });
  resize.observe(board);
- const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)');
- // In the optional large print view both measures move as a unit. Leave room
- // above the current note for the sticky measure number and instrument names.
- function follow(row,instant=false){
-   if(!board.classList.contains('magnified')||!row||!board.contains(row))return;
-   const box=board.getBoundingClientRect(),r=row.getBoundingClientRect();
-   const relative=r.top-box.top, head=instrument.value?28:48;
-   if(!instant&&relative>=head&&relative+r.height<=box.height-12)return;
-   const top=board.scrollTop+relative-Math.max(head,(box.height+head)*.39);
-   if(instant||reduceMotion.matches||relative<head)board.scrollTop=top;
-   else board.scrollTo({top,behavior:'smooth'});
+ // Use the same playhead position as the listening view. The measure number
+ // and part names stay above the sounding row while the paper moves.
+ function measureFollow(cap,head){
+   if(!move)move=frame.contentWindow.jgbPracticeFollower(board);
+   board.style.setProperty('--cap-height',cap+'px');
+   const box=board.getBoundingClientRect(),notes=activeNotes.getBoundingClientRect();
+   const rows=activeNotes.childElementCount,cell=notes.height/rows;
+   const gap=rolling?head-3+parseFloat(getComputedStyle(board).rowGap):0;
+   const standard=+pieces[which].doc.controls.beats||rows;
+   move(progress,{cell,rows,standard,gap,y:board.scrollTop+notes.top-box.top,height:box.height,inset:head});
+ }
+ function fitRoll(){
+   const current=buttons[1],css=getComputedStyle(board);
+   const cap=current.querySelector('.cap').offsetHeight;
+   const head=cap+current.querySelector('.names').offsetHeight+3;
+   const width=board.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight);
+   const cols=Math.max(...buttons.slice(0,3).filter(el=>!el.hidden).map(el=>+el.dataset.cols));
+   const standard=+pieces[which].doc.controls.beats||activeNotes.childElementCount;
+   const size=Math.max(58,board.clientHeight/(2*standard));
+   const side=Math.max(1,Math.floor(4*Math.min(104,size,width/cols,(board.clientHeight-head-6)/3.4))/4);
+   const strip=strips[0];
+   strip.style.setProperty('--side',side+'px');
+   strip.classList.remove('tight','short-names');
+   board.classList.add('magnified');
+   $('zoomSetting').hidden=true;
+   measureFollow(cap,head);
  }
  // Size both rows together. A short gak must not magnify its glyphs.
  function fit(){
-   if(!enabled)return;
+   if(!enabled||!activeNotes||!board.contains(activeNotes))return;
+   if(rolling){fitRoll();return}
    const solo=!!instrument.value;
    const visible=strips.filter(el=>!el.hidden&&el.clientWidth);
    const displayed=visible.flatMap(strip=>[...strip.children]).filter(el=>!el.hidden&&el.dataset.index!=null);
@@ -80,7 +101,6 @@ function practicePanel(){
    const side=Math.max(1,Math.floor(4*Math.min(across,enlarge?30:down))/4);
    board.classList.toggle('magnified',enlarge);
    board.style.setProperty('--row-size',(n*side+head)+'px');
-   board.style.setProperty('--cap-height',cap+'px');
    for(const strip of visible){
      strip.style.setProperty('--side',side+'px');
      strip.style.setProperty('--gap',gap+'px');
@@ -88,7 +108,7 @@ function practicePanel(){
      strip.classList.toggle('tight',side<31);
      strip.classList.toggle('short-names',!solo&&side<22);
    }
-   if(enlarge)follow(activeRow,true);
+   if(enlarge)measureFollow(cap,head);
    else board.scrollTop=0;
  }
  let session=null,timer=0,expectedRate=1;
@@ -150,7 +170,9 @@ function practicePanel(){
  function layout(here){
    const half=width/2;
    let slots;
-   if(lines===1&&width===2){
+   if(rolling){
+     slots=[here-1,here,here+1];
+   }else if(lines===1&&width===2){
      // Slot 0 is on the right. Keep the incoming measure in its existing slot.
      const adjacent=here+1<total?here+1:here-1;
      slots=here%2===0?[here,adjacent]:[adjacent,here];
@@ -189,6 +211,7 @@ function practicePanel(){
    $('tip').textContent=extraSelected()?'양금 연습용 악보 · 공연 편성표에는 양금이 명시되어 있지 않습니다.':
      next?(program.chapters?'다음 장　':'다음 곡　')+pieces[next.i].name:
      instrument.value?instrument.value+' 파트보　·　합주 음원 재생':
+     rolling?'각을 선택하면 해당 위치로 이동합니다.':
      lines===1&&width===2?'홀수 각은 오른쪽에, 짝수 각은 왼쪽에 표시합니다.':'정간보는 오른쪽부터 읽습니다. 각을 선택하면 해당 위치로 이동합니다.';
    fit();
  }
@@ -197,8 +220,10 @@ function practicePanel(){
    const solo=!!instrument.value;
    if(enabled&&!chosen&&!solo)size=preferredSize();
    for(const b of document.querySelectorAll('[data-count]'))pressed(b,+b.dataset.count===size);
-   const group=solo?$('grouping').value:(size===2?'2':'2x2');
-   width=parseInt(group,10);lines=group.includes('x')?2:1;
+   const group=solo?$('grouping').value:(size===4?'2x2':String(size));
+   rolling=group==='1';
+   board.classList.toggle('rolling',rolling);
+   width=rolling?3:parseInt(group,10);lines=group.includes('x')?2:1;
    bands=pieces.flatMap((p,i)=>Array.from({length:Math.ceil(p.beats.length/width)},(_,r)=>
      Array.from({length:width},(_,j)=>r*width+j<p.beats.length?starts[i]+r*width+j:null)));
    $('ensembleLayout').hidden=solo;
@@ -234,6 +259,7 @@ function practicePanel(){
    if(lastPiece!==which)range();
    if(!connected||!frame.contentWindow.jgbPracticeCell)return;
    const here=starts[which]+gak;
+   progress=spot?spot.cell+spot.frac:cursor>=pieces[which].cells.at(-1)?measures[here].n:0;
    if(previous!==here){layout(here);previous=here}
    const el=activeNotes;
    const row=spot?el.children[spot.cell]:null;
@@ -251,12 +277,11 @@ function practicePanel(){
    for(const cell of nextLit)if(!lit.includes(cell))cell.classList.add('sounding');
    lit=nextLit;
    if(activeRow!==row){
-     const newMeasure=activeRow?.parentNode!==row?.parentNode;
      activeRow?.classList.remove('current');
      row?.classList.add('current');activeRow=row;
-     follow(row,newMeasure);
    }
-   if(row)el.style.setProperty('--y',100*(spot.cell+spot.frac)/measures[here].n+'%');
+   if(row)el.style.setProperty('--y',100*progress/measures[here].n+'%');
+   if(board.classList.contains('magnified'))move(progress);
  }
  function stop(pause=false){
    clearTimeout(timer);
@@ -363,11 +388,15 @@ function practicePanel(){
  $('practiceMode').onclick=()=>switchMode(true);
  $('listenMode').onclick=()=>switchMode(false);
  instrument.onchange=()=>{stop(true);updateAddress();redraw()};
- $('grouping').onchange=redraw;
+ $('grouping').onchange=()=>{
+   try{localStorage.setItem(followKey+'_solo',$('grouping').value==='1'?'on':'off')}catch{}
+   redraw();
+ };
  $('largeNotes').onchange=fit;
  for(const b of document.querySelectorAll('[data-count]'))b.onclick=()=>{
    chosen=true;
    size=+b.dataset.count;
+   try{localStorage.setItem(followKey,size===1?'on':'off')}catch{}
    redraw();
  };
  return {display,redraw,stop,intercept,switchMode,speed,updateLabel,get enabled(){return enabled}};

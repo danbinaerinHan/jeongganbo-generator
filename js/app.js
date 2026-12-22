@@ -9801,6 +9801,7 @@
     // 같은 출처의 연습 화면에서 쓰는 읽기 전용 정간. 편집기의 율명·시김새 그리기를 공유한다.
     if (new URLSearchParams(location.search).has("practice")) {
       window.jgbLaneRatio = LY_W_RATIO;
+      window.jgbPracticeFollower = scoreFollower;
       window.jgbPracticeGroups = function (n, controls) {
         return parseDaegang(daegangTextFor(n, controls.daegang || "", +controls.beats), n).groups || [];
       };
@@ -9876,11 +9877,64 @@
     // 열 차례는 악보와 같다(목록 위 파트가 오른쪽). 각 위에는 악기 이름 + 막대와 같은 색의 짧은 띠.
     let viewMode = "sheet", lastHead = null, sheetLanesDirty = false;
     const EF_C = 11;   // 그림 단위 정간 크기 — 선 굵기(T_*)가 악보 기본 정간(11mm)에 맞춰져 있어 같은 값
-    const ef = { box: null, stage: null, label: null, panes: {}, src: null, gak: -1 };
+    const ef = { box: null, stage: null, label: null, panes: {}, src: null, gak: -1, follow: false };
+    // 감상과 연습 모두 악보 안에서만 이동한다. 손으로 훑어보거나 일시정지한 동안에는
+    // 사용자가 보고 있는 곳에 머물고, 재생 위치가 바뀌면 다시 따라간다.
+    function scoreFollower(stage) {
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      let touching = false, holdUntil = 0, lastAt = 0, metrics;
+      const release = () => { touching = false; holdUntil = performance.now() + 900; };
+      stage.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+      for (const event of ["touchend", "touchcancel", "wheel"]) stage.addEventListener(event, release, { passive: true });
+      return function (at, layout) {
+        if (layout) metrics = layout;
+        if (!metrics || !metrics.cell) return;
+        if (!layout && (at === lastAt || touching || performance.now() < holdUntil && Math.abs(at - lastAt) < 1)) return;
+        lastAt = at;
+        const { cell, y, gap, height, rows, inset = 0, standard = rows } = metrics;
+        const space = height - inset;
+        // 동작 줄이기에서는 정간이 창을 벗어날 때만 한 번에 옮긴다.
+        if (reduced.matches) {
+          const top = y + Math.min(rows - 1, Math.floor(at)) * cell;
+          if (!layout && top >= stage.scrollTop + inset && top + cell <= stage.scrollTop + height) return;
+          stage.scrollTop = top - inset - space * .2;
+          return;
+        }
+        // 각 사이 여백도 마지막 두 정간에 걸쳐 나눠 이동시켜 다음 각에서 튀지 않게 한다.
+        const lead = Math.max(0, 1 - (rows - at) / Math.min(rows, 2));
+        const room = Math.min(space * .56, space - standard * cell);
+        const anchor = Math.min(space - cell - 2, Math.max(Math.min(space * .38, cell * 5), gap + cell + 2, room));
+        stage.scrollTop = y + at * cell + lead * gap - inset - anchor;
+      };
+    }
+    // 따라보기에서는 세 각을 같은 배율로 이어 붙인다. 각이 바뀌거나 창 크기가
+    // 달라질 때만 배치를 읽어 두고 재생 중에는 정간 안의 위치만 갱신한다.
+    function efMeasureRoll() {
+      const stage = ef.stage, cur = ef.panes.cur;
+      if (!cur.geo || !stage.clientHeight) return;
+      const height = stage.clientHeight, standard = defBeats();
+      // 작은 창에도 경계 양쪽의 정간과 각 번호가 들어가야 한다. 큰 창의 짧은 각은 두 각 높이까지 키운다.
+      const size = Math.max(1, Math.min(104, (height - 30) / 2.7, Math.max(58, height / (2 * standard))));
+      ef.box.style.setProperty("--roll-width", (cur.svg.viewBox.baseVal.width / EF_C * size) + "px");
+      const rect = cur.svg.getBoundingClientRect();
+      const unit = rect.width / cur.svg.viewBox.baseVal.width;
+      const cell = unit * EF_C, y = rect.top - stage.getBoundingClientRect().top + stage.scrollTop + cur.geo.top * unit;
+      // 마지막 각도 같은 기준으로 놓아 끝 각에 들어서는 순간 위치가 달라지지 않게 한다.
+      const gap = cur.wrap.getBoundingClientRect().height - cell * cur.geo.nb;
+      return { cell, y, gap, height, rows: cur.geo.nb, standard };
+    }
+    function efFollow(d, reset) {
+      const at = d.idle && d.nextGak === -1 ? ef.panes.cur.geo.nb : (d.cell | 0) + Math.max(0, Math.min(1, +d.frac || 0));
+      ef.move(at, reset && efMeasureRoll());
+    }
     // 가로·세로 배치 중 현재 각이 더 크게 보이는 쪽을 고른다. SVG 자체의 종횡비는 고정한다.
     function efArrange() {
       const w = ef.stage.clientWidth, h = ef.stage.clientHeight;
       if (!w || !h || !ef.ratio) return;
+      if (ef.follow) {
+        efFollow(lastHead || {}, true);
+        return;
+      }
       const side = Math.min(w * (innerWidth <= 540 ? .68 : .59), h * ef.ratio);
       const stacked = Math.min(w * .94, (h - 46) * .68 * ef.ratio);
       ef.stage.classList.toggle("stacked", stacked > side * 1.08);
@@ -9899,9 +9953,11 @@
       if (ef.box) return;
       ef.box = document.createElement("div"); ef.box.id = "embedFocus";
       ef.label = document.createElement("div"); ef.label.className = "ef-label";
+      ef.heading = document.createElement("div"); ef.heading.className = "ef-heading";
       ef.stage = document.createElement("div"); ef.stage.className = "ef-stage";
       ["next", "cur", "prev"].forEach(function (n) { ef.stage.appendChild(efPane(n).wrap); });
-      ef.box.appendChild(ef.label); ef.box.appendChild(ef.stage);
+      ef.box.append(ef.label, ef.heading, ef.stage);
+      ef.move = scoreFollower(ef.stage);
       document.body.appendChild(ef.box);
       new ResizeObserver(efArrange).observe(ef.stage);
     }
@@ -9919,7 +9975,10 @@
       const host = pane.holder, C = EF_C;
       host.textContent = "";
       pane.over.textContent = ""; pane.segs = [];
-      const P = parts.length, nb = beatsAt(g), jb = defBeats();
+      const P = parts.length, nb = beatsAt(g);
+      // 상령산의 첫 각처럼 짧은 각의 뒤로 장단 예시만 따라 내려가지 않는다.
+      // 표준 장단의 대강 위치는 유지하고 선율과 짝을 이루는 정간까지 표시한다.
+      const jb = ef.follow ? Math.min(defBeats(), nb) : defBeats();
       const hasJd = withJd && $("wantJangdan").checked && /[^\s|]/.test($("jangdan").value || "");
       const lanes = parts.map(function (p, pi) {
         const text = displayLyrics(pi);
@@ -9929,15 +9988,15 @@
       const jx = W + C * 0.55, right = hasJd ? jx + C : W;
       let edge = W;
       const rows = Math.max(nb, hasJd ? jb : 0);
-      const top = withJd ? C * 0.95 : C * 0.3, M = C * 0.35;
+      const top = withJd && !ef.follow ? C * 0.95 : C * 0.3, M = C * 0.35;
       const width = right + M * 2, height = rows * C + top + M;
       pane.svg.setAttribute("viewBox", [-M, -top, width, height].join(" "));
       pane.wrap.dataset.gak = String(g + 1);
       pane.wrap.style.setProperty("--ratio", width / height);
-      if (withJd && ef.ratio !== width / height) {
+      if (pane === ef.panes.cur) {
         ef.ratio = width / height;
         ef.stage.style.setProperty("--main-ratio", ef.ratio);
-        efArrange();
+        if (!ef.follow) efArrange();
       }
       host.appendChild(rect(-M, -top, right + M * 2, rows * C + top + M, 0, { fill: "#fff", stroke: "none" }));
       const cols = [];
@@ -9986,14 +10045,39 @@
           }
           host.appendChild(line(jx, 0, jx, jb * C, T_THICK));
           host.appendChild(line(jx + C, 0, jx + C, jb * C, T_THICK));
-          hLines(jx, jx + C, jb, efDgSet(jb));
-          const lab = svgMk("text", { x: jx + C / 2, y: -top * 0.44, "text-anchor": "middle",
-            "font-size": (C * 0.27).toFixed(3), "font-family": CJK, fill: "#a39a8e" });
-          lab.textContent = "장단";
-          host.appendChild(lab);
+          hLines(jx, jx + C, jb, efDgSet(defBeats()));
+          if (!ef.follow) {
+            const lab = svgMk("text", { x: jx + C / 2, y: -top * 0.44, "text-anchor": "middle",
+              "font-size": (C * 0.27).toFixed(3), "font-family": CJK, fill: "#a39a8e" });
+            lab.textContent = "장단";
+            host.appendChild(lab);
+          }
         }
       } finally { ornCollect = true; }
       pane.geo = { C: C, W: W, top: top, nb: nb, jb: jb, jx: hasJd ? jx : null, cols: cols };
+    }
+    // 따라보기의 악기 이름은 악보와 같은 열 좌표로 맞추고 스크롤 영역 밖에 고정한다.
+    function efHeading(pane, cols) {
+      const { C, jx } = pane.geo, view = pane.svg.viewBox.baseVal;
+      ef.heading.replaceChildren();
+      function title(x, info, pi) {
+        const el = document.createElement(info.toggle ? "button" : "span");
+        el.style.left = ((x - view.x) / view.width * 100) + "%";
+        el.style.width = (C / view.width * 100) + "%";
+        el.style.setProperty("--part", info.color || "transparent");
+        el.textContent = info.name || "";
+        if (info.dim) el.className = "dim";
+        if (info.toggle) {
+          el.type = "button";
+          el.title = el.textContent + (info.dim ? " 음소거 해제" : " 음소거");
+          el.setAttribute("aria-label", el.textContent + " 음소거");
+          el.setAttribute("aria-pressed", String(!!info.dim));
+          el.addEventListener("click", () => sendToggle(pi));
+        }
+        ef.heading.appendChild(el);
+      }
+      for (const c of pane.geo.cols) title(c.x, cols?.[c.pi] || {}, c.pi);
+      if (jx != null) title(jx, { name: "장단" });
     }
     // 지금 각 위의 악기 이름 — 이름은 먹색, 그 밑에 막대와 같은 색의 짧은 띠.
     // 열(이름 + 그 악기의 정간)을 누르면 그 악기 소리를 끄고 켠다(부모에게 jgb-embed-toggle). 소리가 꺼진
@@ -10010,12 +10094,14 @@
         const add = function (n) { pane.over.insertBefore(n, first); };
         if (info.dim) add(svgMk("rect", { class: "ef-name", x: c.x, y: 0, width: c.width, height: geo.nb * C,
           fill: "#fff", "fill-opacity": 0.6 }));
-        const t = svgMk("text", { class: "ef-name", x: cx, y: -top * 0.44, "text-anchor": "middle",
-          "font-size": (C * 0.27).toFixed(3), "font-family": CJK, fill: info.dim ? "#a39a8e" : "#3a332c" });
-        t.textContent = info.name || "";
-        const bar = svgMk("rect", { class: "ef-name", x: cx - C * 0.2, y: -top * 0.27, width: C * 0.4,
-          height: C * 0.045, rx: C * 0.022, fill: info.color || "#3a332c", "fill-opacity": info.dim ? 0.3 : 0.9 });
-        add(t); add(bar);
+        if (!ef.follow) {
+          const t = svgMk("text", { class: "ef-name", x: cx, y: -top * 0.44, "text-anchor": "middle",
+            "font-size": (C * 0.27).toFixed(3), "font-family": CJK, fill: info.dim ? "#a39a8e" : "#3a332c" });
+          t.textContent = info.name || "";
+          const bar = svgMk("rect", { class: "ef-name", x: cx - C * 0.2, y: -top * 0.27, width: C * 0.4,
+            height: C * 0.045, rx: C * 0.022, fill: info.color || "#3a332c", "fill-opacity": info.dim ? 0.3 : 0.9 });
+          add(t); add(bar);
+        }
         if (info.toggle) {
           const hit = svgMk("rect", { class: "ef-name ef-hit", x: c.x, y: -top, width: c.width, height: geo.nb * C + top });
           const tip = svgMk("title"); tip.textContent = (info.name || "") + (info.dim ? " 음소거 해제" : " 음소거");
@@ -10149,11 +10235,12 @@
       const g = typeof d.gak === "number" ? d.gak : 0;
       const next = Number.isInteger(d.nextGak) ? d.nextGak : g + 1;
       const prev = Number.isInteger(d.prevGak) ? d.prevGak : g - 1;
+      const changed = g !== ef.gak || prev !== ef.prev || next !== ef.next;
       let turn;
       if (g !== ef.gak) {
         const forward = ef.next === g && prev === ef.gak;
         const backward = ef.prev === g && next === ef.gak;
-        turn = efTurn(forward ? 1 : backward ? -1 : 0);
+        if (!ef.follow) turn = efTurn(forward ? 1 : backward ? -1 : 0);
         efDraw(ef.panes.cur, g, true);
         const nm = gakNames && gakNames[g] ? "  ·  " + gakNameDisplay(gakNames[g]) : "";
         ef.label.textContent = (g + 1) + "각" + nm;
@@ -10167,18 +10254,26 @@
           if (at === ef[name]) continue;
           const pane = ef.panes[name];
           pane.wrap.hidden = at < 0 || at >= count;
-          if (!pane.wrap.hidden) efDraw(pane, at, false);
+          if (!pane.wrap.hidden) efDraw(pane, at, ef.follow);
           else delete pane.wrap.dataset.gak;
           ef[name] = at;
         }
       }
       const key = JSON.stringify((d.cols || []).map(function (c) { return [c.name, c.color, c.dim, c.toggle]; }));
-      if (key !== ef.namesKey) { efNames(ef.panes.cur, d.cols); ef.namesKey = key; }
+      if (key !== ef.namesKey || ef.follow && changed) {
+        efNames(ef.panes.cur, d.cols);
+        if (ef.follow) {
+          efHeading(ef.panes.cur, d.cols);
+          for (const p of [ef.panes.prev, ef.panes.next]) if (!p.wrap.hidden) efNames(p, d.cols);
+        }
+        ef.namesKey = key;
+      }
       efLine(ef.panes.cur, d);
       for (const pane of [ef.panes.prev, ef.panes.next]) {
         if (pane.wrap.hidden) continue;
         if (d.voices || pane.segs.length) efLine(pane, d, true);
       }
+      if (ef.follow) efFollow(d, changed);
       if (turn) turn();
     }
     // 각별 확대 중에는 보이는 세 각만 갱신하고, 전체 쪽은 펼칠 때 그린다.
@@ -10198,7 +10293,18 @@
       sheetLanesDirty = false;
     }
     function setViewMode(m) {
-      viewMode = m === "focus" ? "focus" : "sheet";
+      const follow = m === "follow";
+      if (ef.follow !== follow) {
+        ef.follow = follow;
+        ef.src = null;
+        if (ef.stage) {
+          ef.stage.getAnimations?.({ subtree: true }).forEach(a => a.cancel());
+          ef.stage.classList.remove("stacked");
+          ef.stage.scrollTop = 0;
+        }
+        document.body.classList.toggle("embed-follow", follow);
+      }
+      viewMode = m === "focus" || follow ? "focus" : "sheet";
       document.body.classList.toggle("embed-focus", viewMode === "focus");
       if (viewMode === "focus") focusUpdate(lastHead || {});
       else if (sheetLanesDirty) refreshLanes();
