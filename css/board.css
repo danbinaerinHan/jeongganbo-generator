@@ -291,3 +291,42 @@
 @media (max-width: 350px) {
   .bd-ask-head .sc-sort { padding-inline: 8px; }
 }
+
+/* 게시글과 댓글에 공통으로 쓰는 이미지 첨부·확대 */
+.bd-attach-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.bd-attach small, .bd-picture-wrap { font-size: 13px; line-height: 1.6; color: var(--muted); }
+.bd-attach-choose {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); font: inherit; font-weight: 600; font-size: 14px;
+  padding: 7px 12px; min-height: 38px; border-radius: 7px; cursor: pointer;
+}
+.bd-attach-choose:hover { color: var(--accent); border-color: currentColor; }
+.bd-attach-choose:disabled { opacity: .6; cursor: progress; }
+.bd-attach-remove { padding: 8px 0; }
+.bd-attach-notice:not([hidden]) { display: block; margin-top: 6px; }
+.bd-attach-error { margin-top: 6px; }
+.bd-picture-wrap { margin: 12px 0; }
+.bd-picture {
+  display: block; max-width: 100%; padding: 0; background: #fff; border: 1px solid var(--line);
+  border-radius: 6px; overflow: hidden; cursor: zoom-in;
+}
+.bd-picture img { display: block; max-width: 100%; max-height: 520px; width: auto; height: auto; }
+.bd-attach-preview .bd-picture { margin-top: 8px; max-width: min(100%, 220px); }
+.bd-attach-preview img { max-height: 140px; }
+#bdZoom {
+  border: none; background: none; padding: 0; max-height: none; max-width: none;
+  width: 100%; height: 100%; margin: 0; overscroll-behavior: contain;
+}
+#bdZoom::backdrop { background: rgba(8, 13, 14, .89); }
+#bdZoom[open] { display: flex; }
+body:has(#bdZoom[open]) { overflow: hidden; }
+#bdZoom img {
+  flex: none; display: block; margin: auto; cursor: zoom-in; background: white;
+  max-width: 96vw; max-height: calc(100% - 108px); object-fit: contain;
+}
+#bdZoom img.actual { cursor: zoom-out; max-width: none; max-height: none; }
+#bdZoom button {
+  position: fixed; right: max(16px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top));
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); min-height: 40px;
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 7px 16px;
+}

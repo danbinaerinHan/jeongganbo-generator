@@ -269,6 +269,11 @@
   let staff = false;        // 운영자 확인이 끝났는가(admin_me)
   let cur = null;           // 지금 보는 글
 
+  const images = window.JGB_BOARD_IMAGES;
+  const replyImage = images.editor($("bdReplyForm"), rpc);
+  const postImage = images.editor($("bdNewForm"), rpc);
+  let viewVersion = 0;
+
   function replyEl(r) {
     const li = el("li", "bd-reply" + (r.is_staff ? " bd-reply-staff" : "") + (r.hidden ? " bd-reply-hidden" : ""));
     if (r.hidden) {
@@ -304,13 +309,20 @@
     }
     li.appendChild(head);
     li.appendChild(el("p", "bd-reply-body", r.body));
+    if (r.has_image) images.display(li, rpc, cur.id, r.id);
     return li;
   }
 
   function openPost(id) {
+    const version = ++viewVersion;
+    if (!cur || cur.id !== id) {
+      replyImage.reset();
+      $("bdReplyBody").value = "";
+    }
     $("bdPost").hidden = true; $("bdReplies").hidden = true;
     setMsg("bdViewMsg", "불러오는 중…");
     rpc("board_get", { p_id: id, p_key: me().key }).then(function (r) {
+      if (version !== viewVersion) return;
       const p = r.post;
       cur = p;
       setMsg("bdViewMsg", "");
@@ -323,6 +335,7 @@
       meta.appendChild(el("span", "", agoText(p.created_at) + (p.edited_at ? " · 수정됨" : "")));
       $("bdPostBody").textContent = p.body;          // 글자 그대로 — HTML로 읽지 않는다
 
+      if (p.has_image) images.display($("bdPostBody"), rpc, p.id);
       const vote = $("bdPostVote").cloneNode(false);   // 앞 글의 배선을 떼어 낸다
       $("bdPostVote").replaceWith(vote);
       wireVote(vote, p.id, { votes: p.votes, voted: p.voted });
@@ -339,6 +352,7 @@
       showErr("bdReplyErr", "");
       $("bdPost").hidden = false; $("bdReplies").hidden = false;
     }).catch(function (e) {
+      if (version !== viewVersion) return;
       cur = null;
       setMsg("bdViewMsg", e.message || "글을 불러오지 못했습니다.", "sc-error");
     });
@@ -346,23 +360,24 @@
 
   $("bdReplyForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!cur) return;
+    if (!cur || replyImage.blocked) return;
     const body = $("bdReplyBody").value.trim();
     const name = $("bdReplyName").value.trim();
     if (!body) return;
-    const btn = this.querySelector("button[type=submit]");
-    btn.disabled = true; showErr("bdReplyErr", "");
+    const id = cur.id;
+    showErr("bdReplyErr", "");
     const asStaff = staff && $("bdStaffReply").checked;
     const call = asStaff
-      ? staffRpc("admin_board_reply", { p_post: cur.id, p_body: body })
-      : rpc("board_reply", { p_post: cur.id, p_body: body, p_author: name, p_key: me().key });
+      ? replyImage.send("admin_board_reply", { p_post: id, p_body: body }, staffRpc)
+      : replyImage.send("board_reply", { p_post: id, p_body: body, p_author: name, p_key: me().key });
     call.then(function () {
       if (!asStaff) rememberName(name);
+      if (cur?.id !== id || $("bdView").hidden) return;
+      replyImage.reset();
       $("bdReplyBody").value = "";
       track("board_reply");
       openPost(cur.id);
-    }).catch(function (err) { showErr("bdReplyErr", err.message); })
-      .then(function () { btn.disabled = false; });
+    }).catch(function (err) { if (cur?.id === id) showErr("bdReplyErr", err.message); });
   });
 
   $("bdPostEdit").addEventListener("click", function () { if (cur) location.hash = "#edit=" + encodeURIComponent(cur.id); });
@@ -403,6 +418,7 @@
 
   function openNew(editId) {
     editing = editId || null;
+    postImage.reset(editing && cur?.id === editing ? cur : null);
     showErr("bdNewErr", "");
     $("bdNewHead").textContent = editing ? "글 수정" : "글쓰기";
     $("bdNewSubmit").textContent = editing ? "수정 내용 등록" : "등록";
@@ -425,21 +441,23 @@
 
   $("bdNewForm").addEventListener("submit", function (e) {
     e.preventDefault();
+    if (postImage.blocked) return;
     const title = $("bdNewTitle").value.trim();
     let body = $("bdNewBody").value.trim();
     const name = $("bdNewName").value.trim();
     if (!editing && $("bdEnv").checked) body += "\n\n— 사용 환경: " + envText();
-    const btn = $("bdNewSubmit");
-    btn.disabled = true; showErr("bdNewErr", "");
+    const editId = editing, version = viewVersion;
+    showErr("bdNewErr", "");
     const call = editing
-      ? rpc("board_update", { p_id: editing, p_key: me().key, p_title: title, p_body: body })
-      : rpc("board_post", { p_title: title, p_body: body, p_author: name, p_key: me().key });
+      ? postImage.send("board_update", { p_id: editing, p_key: me().key, p_title: title, p_body: body })
+      : postImage.send("board_post", { p_title: title, p_body: body, p_author: name, p_key: me().key });
     call.then(function (r) {
-      const id = editing || r.id;
+      if (version !== viewVersion) return;
+      const id = editId || r.id;
+      postImage.reset();
       if (!editing) { rememberName(name); track("board_post"); }
       location.hash = "#p=" + encodeURIComponent(id);
-    }).catch(function (err) { showErr("bdNewErr", err.message); })
-      .then(function () { btn.disabled = false; });
+    }).catch(function (err) { if (version === viewVersion) showErr("bdNewErr", err.message); });
   });
 
   // =========================================================================
@@ -641,6 +659,7 @@
   // 화면 고르기 (해시)
   // =========================================================================
   function route() {
+    viewVersion++;
     const h = location.hash;
     const mP = /^#p=([^&]+)/.exec(h), mE = /^#edit=([^&]+)/.exec(h);
     const inList = !(mP || mE || h === "#new");

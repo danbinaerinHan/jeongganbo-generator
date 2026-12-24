@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/brand-title.css?v=1">
 <link rel="stylesheet" href="css/browse.css?v=ink3">
-<link rel="stylesheet" href="css/board.css?v=toc2">
+<link rel="stylesheet" href="css/board.css?v=pic1">
 </head>
 <body class="browse board">
 
@@ -594,6 +594,25 @@
   </form>
 </section>
 
+<template id="bdAttachTemplate">
+  <div class="bd-attach">
+    <div class="bd-attach-line">
+      <input type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <button type="button" class="bd-attach-choose">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+          <rect x="2" y="3" width="16" height="14" rx="2"/><circle cx="7" cy="7.5" r="1.5"/><path d="m2 15 5-4 3 2 4-5 4 5"/>
+        </svg><span>이미지 첨부</span>
+      </button>
+      <button type="button" class="bd-attach-remove bd-link bd-danger" hidden>삭제</button>
+      <small aria-live="polite"></small>
+    </div>
+    <div class="bd-attach-preview" hidden></div>
+    <small class="bd-attach-notice" hidden></small>
+    <p class="bd-attach-error bd-err" role="alert" hidden></p>
+  </div>
+</template>
+<dialog id="bdZoom"><button type="button" autofocus>닫기</button><img alt=""></dialog>
+
 <footer class="sc-foot">
   운영 원칙에 어긋나는 글은 사유를 밝히고 게시를 중단합니다.
   권리를 침해하거나 개인정보가 포함된 글은
@@ -606,6 +625,7 @@
 <script src="js/analytics.js"></script>
 <script src="js/cloud-config.js"></script>
 <script src="js/admin-session.js?v=copy1"></script>
-<script src="js/board.js?v=faq2"></script>
+<script src="js/board-images.js?v=pic1"></script>
+<script src="js/board.js?v=pic1"></script>
 </body>
 </html>

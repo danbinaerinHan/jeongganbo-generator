@@ -9,11 +9,13 @@ with allowed(fn, who) as (values
   -- 익명 RPC 다섯(악보) — 브라우저(anon)가 부르는 것
   ('publish_score','anon'), ('update_score','anon'), ('delete_score','anon'),
   ('fetch_score','anon'),   ('list_scores','anon'),
-  -- 묻고 제안하기 여덟 — 브라우저(anon)가 부르는 것
+  -- 묻고 제안하기 열둘 — 브라우저(anon)가 부르는 것
   ('board_list','anon'),    ('board_get','anon'),     ('board_post','anon'),
   ('board_update','anon'),  ('board_delete','anon'),  ('board_reply','anon'),
   ('board_reply_delete','anon'), ('board_vote','anon'),
-  -- 관리자용 열넷 — 로그인 + admins 명단
+  ('board_image','anon'), ('board_post_image','anon'),
+  ('board_update_image','anon'), ('board_reply_image','anon'),
+  -- 관리자용 열다섯 — 로그인 + admins 명단
   ('admin_me','authenticated'),          ('admin_list_scores','authenticated'),
   ('admin_get_score','authenticated'),   ('admin_save_score','authenticated'),
   ('admin_set_hidden','authenticated'),  ('admin_versions','authenticated'),
@@ -21,7 +23,7 @@ with allowed(fn, who) as (values
   ('admin_delete_score','authenticated'),('admin_set_lint','authenticated'),
   ('admin_log_list','authenticated'),
   ('admin_board_set','authenticated'),   ('admin_board_reply','authenticated'),
-  ('admin_board_hide_reply','authenticated'),
+  ('admin_board_hide_reply','authenticated'), ('admin_board_reply_image','authenticated'),
   -- 계정 임자용 여덟 — 로그인 + 제 것
   ('owner_list_scores','authenticated'), ('owner_update_score','authenticated'),
   ('owner_delete_score','authenticated'),('owner_adopt_score','authenticated'),
